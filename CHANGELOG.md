@@ -6,6 +6,19 @@ Cada versión lista sus cambios agrupados por tipo:
 - **Change:** algo que ya existía y ahora funciona distinto.
 - **Fix:** un error corregido.
 
+## v2.45 — 2026-11-30
+* Feature
+    - **Borrar la cuenta:** en **Cuenta y nube**, «Borrar mi cuenta» borra la cuenta, sus partidas en la nube y esas partidas del ranking. Las ranuras del dispositivo quedan. Hay que crear la función `delete_account` en Supabase (docs/CLOUD.md).
+    - **Política de privacidad** en `privacidad.html`: qué se guarda, dónde y cómo borrarlo. Se enlaza desde **Cuenta y nube**. Muestra el mail de contacto que pongas en `contactEmail` de `src/config.js`.
+    - **Filtro de apodos:** el juego no acepta apodos ofensivos, aunque estén disfrazados con números, puntos o letras estiradas. Los que ya estaban en el ranking se muestran como «Jugador». Supabase puede aplicar la misma regla (docs/RANKING.md).
+    - **Seguí donde estabas:** en el celular, al minimizar el juego se guarda una copia de emergencia, aparte de las ranuras. Si el sistema cierra el juego, al abrirlo te ofrece seguir.
+    - **Sin conexión:** un service worker guarda los archivos del juego, así arranca aunque no haya internet. Con internet, siempre carga la versión más nueva.
+    - **Botón «atrás» de Android** en la app instalada: cierra la ventana abierta o pone pausa, en vez de cerrar el juego. En el menú avisa, y el segundo «atrás» sale.
+    - **Supabase despierto:** una tarea de GitHub lee el ranking los lunes y jueves para que el proyecto gratuito no se pause por falta de uso.
+* Change
+    - Al minimizar el juego se corta el sonido, y vuelve al regresar.
+    - docs/CLOUD.md explica cómo mandar los mails de la cuenta con un servidor propio (SMTP) gratuito.
+
 ## v2.44 — 2026-11-25
 * Change
     - **El corral de Monin es un pedacito de selva:** piso de césped y más plantas: cañas de bambú, enredadera en la pared, helechos, flores, hongos y una piedra con musgo, además de la palmera, la liana, el tronco y las bananas.

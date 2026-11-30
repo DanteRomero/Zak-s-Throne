@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.44**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+Versión actual: **v2.45**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ## Jugar
 
@@ -52,13 +52,15 @@ El juego se adapta al tamaño de pantalla; en teléfonos conviene usar orientaci
 
 ## Ranking de amigos
 
-Desde el menú principal o la pausa, **Ranking de amigos** muestra nivel, enemigos derrotados y jefes vencidos de cada partida, con pestañas para ordenar por cada uno. La pestaña **Récord Zak** muestra a quienes vencieron a Zak, del más rápido al más lento: cuenta el tiempo de la pelea, desde que termina su presentación hasta vaciarle la última vida, y guarda el mejor de cada partida. **Revancha Zak** hace lo mismo con la revancha contra Zak furioso, **Medallas** ordena por la cantidad de medallas y **Desafío** muestra quién cumplió el desafío de la semana, del primero al último. El apodo se elige al seleccionar el personaje y es de esa partida: empezar otra con otro apodo no le cambia el nombre a las demás. Se cambia desde la pausa, en **Nombre en el ranking**.
+Desde el menú principal o la pausa, **Ranking de amigos** muestra nivel, enemigos derrotados y jefes vencidos de cada partida, con pestañas para ordenar por cada uno. La pestaña **Récord Zak** muestra a quienes vencieron a Zak, del más rápido al más lento: cuenta el tiempo de la pelea, desde que termina su presentación hasta vaciarle la última vida, y guarda el mejor de cada partida. **Revancha Zak** hace lo mismo con la revancha contra Zak furioso, **Medallas** ordena por la cantidad de medallas y **Desafío** muestra quién cumplió el desafío de la semana, del primero al último. El apodo se elige al seleccionar el personaje y es de esa partida: empezar otra con otro apodo no le cambia el nombre a las demás. Se cambia desde la pausa, en **Nombre en el ranking**. Los apodos ofensivos no se aceptan: el juego los rechaza y, si alguno ya estaba en el ranking, lo muestra como «Jugador».
 
 Sin configuración, el ranking muestra las partidas de cada dispositivo. Para compartirlo entre todos los dispositivos, seguí [docs/RANKING.md](docs/RANKING.md): se conecta un proyecto gratuito de Supabase pegando dos valores en `src/config.js`.
 
 ## Guardar y recuperar partidas
 
-Hay **tres ranuras de guardado manual** accesibles desde la pausa. Con una cuenta (**Cuenta y nube**, en el menú o la pausa), se sincronizan solas entre tus dispositivos; prepararlo lleva unos minutos ([docs/CLOUD.md](docs/CLOUD.md)). Cada una muestra el personaje y el progreso de esa partida. Al comenzar una aventura nueva las ranuras existentes quedan intactas.
+Hay **tres ranuras de guardado manual** accesibles desde la pausa. Con una cuenta (**Cuenta y nube**, en el menú o la pausa), se sincronizan solas entre tus dispositivos; prepararlo lleva unos minutos ([docs/CLOUD.md](docs/CLOUD.md)). Cada una muestra el personaje y el progreso de esa partida. Al comenzar una aventura nueva las ranuras existentes quedan intactas. Desde **Cuenta y nube** también se puede **borrar la cuenta**, con sus partidas en la nube y en el ranking. Qué datos se guardan y cómo borrarlos está en la [política de privacidad](privacidad.html).
+
+En el celular, si minimizás el juego y el sistema lo cierra, al volver a abrirlo te ofrece **seguir donde estabas**. Esa copia no ocupa ninguna ranura: guardá la partida para no perderla. Una vez abierto, el juego anda sin conexión (el ranking y la nube esperan a que vuelva).
 
 Los guardados se conservan en el almacenamiento local del navegador usado para jugar. Sin cuenta, para trasladarlos a otro navegador o equipo, usá **Exportar** y **Importar**: se descarga o carga un archivo JSON de respaldo. Conservá una copia antes de borrar los datos del navegador.
 
@@ -590,7 +592,10 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
 - `src/ranking.js` y `src/config.js`: ranking local u online (Supabase).
-- `src/cloud.js`: cuentas y partidas en la nube (Supabase).
+- `src/cloud.js`: cuentas y partidas en la nube (Supabase), y el borrado de la cuenta.
+- `sw.js`: el service worker que guarda los archivos del juego para que arranque sin conexión.
+- `privacidad.html`: la política de privacidad (la pide Google Play).
+- `.github/workflows/supabase-keepalive.yml`: lee el ranking dos veces por semana para que Supabase no pause el proyecto.
 - `tests/rules.test.js`: 47 pruebas de reglas y casos límite.
 
 Si ya tenés Node instalado:
@@ -601,7 +606,7 @@ node tests/rules.test.js
 
 Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 253 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 109 pruebas de interfaz y de pixel art, 31 del ranking (con un servidor simulado), 36 de controles táctiles y 42 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 124 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 36 de controles táctiles y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js

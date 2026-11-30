@@ -49,7 +49,51 @@ En **Authentication → URL Configuration**:
 
 Si más adelante cambiás la dirección del juego (por ejemplo, a Cloudflare), actualizá estos dos valores.
 
-## 3. Publicar
+## 3. Borrar cuentas (v2.45)
+
+Google Play exige que cada persona pueda borrar su cuenta desde el juego. El botón **Borrar mi cuenta** de **Cuenta y nube** llama a esta función. Corré esto una vez en **SQL Editor**:
+
+```sql
+create or replace function public.delete_account() returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'sin sesión' using errcode = '28000'; end if;
+  -- Las partidas de la cuenta salen del ranking…
+  delete from public.scores where run_id in (select data->'player'->>'runId' from public.cloud_saves where user_id = me);
+  -- …y al borrar el usuario se borran solas sus partidas en la nube (on delete cascade).
+  delete from auth.users where id = me;
+end $$;
+
+revoke execute on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;
+```
+
+`security definer` hace que la función corra con permisos de administrador, pero solo puede borrar a quien la llama: usa `auth.uid()`, que sale del token de la sesión.
+
+Mientras no la crees, el botón avisa que falta este paso y no borra nada.
+
+**Pedidos por mail.** Play también pide una forma de pedir el borrado sin instalar el juego: está explicada en `privacidad.html`. Completá `contactEmail` en `src/config.js` para que la página muestre tu mail. Para borrar a mano una cuenta que te lo pidió: **Authentication → Users**, buscá el mail y borrá el usuario (sus partidas en la nube se van con él). Sus partidas del ranking se borran en **Table Editor → scores** por `run_id`.
+
+## 4. Mails de la cuenta con un servidor propio (SMTP)
+
+El servidor de mails que trae Supabase manda muy pocos por hora y está pensado solo para probar. Con el juego publicado, los mails de «Olvidé mi contraseña» o de confirmación se trabarían. Se arregla gratis conectando un servicio de mails, por ejemplo **Brevo** (300 mails por día gratis):
+
+1. Creá una cuenta en <https://www.brevo.com>.
+2. En **Senders, domains & dedicated IPs → Senders**, agregá el mail del juego como remitente y confirmalo desde el mail que te llega.
+3. En **SMTP & API → SMTP**, generá una **SMTP key**. Anotá también el **Login** que muestra esa página.
+4. En Supabase, abrí **Authentication → Emails → SMTP Settings** (en algunos paneles está en **Project Settings → Authentication**) y activá **Enable custom SMTP**:
+   - **Sender email:** el mail que confirmaste en Brevo. **Sender name:** `Zak's Throne`.
+   - **Host:** `smtp-relay.brevo.com`. **Port:** `587`.
+   - **Username:** el Login de Brevo. **Password:** la SMTP key.
+5. En **Authentication → Rate Limits**, subí **Rate limit for sending emails** a algo como 100 por hora.
+6. Probalo: en el juego, **Cuenta y nube → Olvidé mi contraseña** con tu propio mail.
+
+Con esto ya podés activar **Confirm email** (paso 2), que evita que alguien cree una cuenta con un mail ajeno.
+
+Si el remitente es un Gmail, algunos mails pueden ir a spam. Para que lleguen mejor hace falta un dominio propio verificado en Brevo (ahí sí hay que pagar el dominio).
+
+## 5. Publicar
 
 Subí el juego a GitHub como siempre. No hay claves nuevas: usa las de `src/config.js`.
 
@@ -65,5 +109,5 @@ Subí el juego a GitHub como siempre. No hay claves nuevas: usa las de `src/conf
 ## Límites
 
 - Cada cuenta guarda hasta 3 ranuras, de menos de 2 MB cada una. El plan gratuito de Supabase alcanza de sobra para un grupo de amigos.
-- Si un proyecto gratuito pasa una semana sin actividad, Supabase puede pausarlo. Se reactiva desde su panel; mientras tanto el juego sigue guardando en el dispositivo.
+- Si un proyecto gratuito pasa una semana sin actividad, Supabase puede pausarlo. Para evitarlo, el repo trae una tarea de GitHub que lee el ranking dos veces por semana (ver «Que Supabase no se pause» en [RANKING.md](RANKING.md)). Si igual se pausa, se reactiva desde su panel; mientras tanto el juego sigue guardando en el dispositivo.
 - La contraseña nunca se guarda en el juego: la maneja Supabase. El navegador conserva solo un token de sesión.

@@ -11,6 +11,22 @@ const int = (value, max) => Math.max(0, Math.min(max, Math.floor(Number(value) |
 function readJson(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value === null ? fallback : value; } catch (_) { return fallback; } }
 function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
 function cleanName(name) { return String(name || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+// Filtro de apodos ofensivos. El apodo se lleva a una forma simple (minúsculas, sin tildes, sin separadores y con los
+// números que imitan letras cambiados por la letra) y se busca cada raíz adentro, aceptando letras estiradas
+// («puuuto»). Raíces cortas que aparecen en nombres comunes (Vergara, pijama, Pete, Níger…) quedan afuera a propósito.
+// Supabase aplica la misma expresión (docs/RANKING.md, «Filtro de apodos»): si cambiás la lista, cambiala en los dos lados.
+const LEET = { 0: 'o', 1: 'i', 2: 'z', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'i' };
+function simplify(name) {
+  return String(name || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[0-9@$!|]/g, c => LEET[c]).replace(/[^a-z]/g, '');
+}
+const BLOCKED = ['puto', 'puta', 'trolo','pelotud', 'boludo', 'forro', 'forra', 'conchud', 'concha', 'culiad', 'culiao', 'culear',
+  'pajero', 'pajera', 'sorete', 'mierda', 'garca', 'mogolic', 'retrasad', 'petero', 'petera', 'maricon', 'pedofil', 'violad',
+  'nazi', 'hitler', 'nigger', 'nigga', 'faggot', 'fuck', 'bitch', 'whore'];
+// Cada letra puede repetirse: «forro» queda f+o+r+r+o+ (acepta «fooorrro»; las dos erres siguen haciendo falta, así que «Forastero» pasa).
+const NAME_FILTER = BLOCKED.map(stem => stem.split('').join('+') + '+').join('|');
+const NAME_PATTERN = new RegExp(NAME_FILTER);
+const offensive = name => NAME_PATTERN.test(simplify(name));
 function endpoint() { return String(config().supabaseUrl).replace(/\/+$/, '') + '/rest/v1/' + encodeURIComponent(config().table || 'scores'); }
 function headers() {
   const key = config().supabaseKey, result = { apikey: key };
@@ -22,7 +38,8 @@ function headers() {
 function normalize(entry) {
   if (!entry || typeof entry !== 'object' || !ID_PATTERN.test(String(entry.run_id || ''))) return null;
   return {
-    run_id: String(entry.run_id), player_id: String(entry.player_id || ''), name: cleanName(entry.name) || 'Anónimo',
+    // Un apodo ofensivo (de antes del filtro, o que alguien mandó salteándose el juego) se muestra y se publica como «Jugador».
+    run_id: String(entry.run_id), player_id: String(entry.player_id || ''), name: offensive(entry.name) ? 'Jugador' : cleanName(entry.name) || 'Anónimo',
     character: Z.CHARACTERS.some(c => c.id === entry.character) ? entry.character : 'gero',
     level: Math.max(1, int(entry.level, 500)), kills: int(entry.kills, 1e5), bosses: int(entry.bosses, 1e4),
     play_time: int(entry.play_time, 1e7), zak_time: Number(entry.zak_time) > 0 ? Math.max(1, int(entry.zak_time, 1e7)) : null,
@@ -54,13 +71,21 @@ const NEW_COLUMNS = ['zak_fury_time', 'medals'];
 // se reintenta sin ella para que el resto del ranking siga andando.
 const COLUMNS = 'run_id,player_id,name,character,level,kills,bosses,play_time,updated_at';
 Z.Ranking = {
-  online, SORTS,
+  online, SORTS, offensive, NAME_FILTER,
   profile() {
     let profile = readJson(PROFILE_KEY, null);
     if (!profile || !ID_PATTERN.test(String(profile.id || ''))) { profile = { id: uid(), name: '' }; writeJson(PROFILE_KEY, profile); }
     return profile;
   },
-  setName(name) { const profile = this.profile(); profile.name = cleanName(name); writeJson(PROFILE_KEY, profile); return profile.name; },
+  // Un apodo ofensivo no se guarda: queda vacío, como si no se hubiera escrito.
+  setName(name) { const profile = this.profile(), clean = cleanName(name); profile.name = offensive(clean) ? '' : clean; writeJson(PROFILE_KEY, profile); return profile.name; },
+  // Devuelve el apodo limpio, o un error en castellano si está vacío o no se permite.
+  checkName(name) {
+    const clean = cleanName(name);
+    if (!clean) return { name: '', error: 'Escribí tu apodo para el ranking antes de empezar.' };
+    if (offensive(clean)) return { name: clean, error: 'Ese apodo no está permitido en el ranking. Elegí otro.' };
+    return { name: clean, error: '' };
+  },
   entryFor(game) {
     const p = game.player; if (!ID_PATTERN.test(String(p.runId || ''))) p.runId = uid();
     const profile = this.profile();

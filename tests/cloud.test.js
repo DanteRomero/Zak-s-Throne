@@ -46,6 +46,15 @@
       if (body.user_id !== who) return reply(403, {code: '42501'}); // Lo que haría la política de la base.
       server.rows = server.rows.filter(r => !(r.user_id === who && r.slot === body.slot)); server.rows.push(JSON.parse(JSON.stringify(body))); return reply(201);
     }
+    // v2.45: borrar la cuenta. Imita la función delete_account de docs/CLOUD.md.
+    if (path === '/rest/v1/rpc/delete_account') {
+      if (server.noRpc) return reply(404, {code: 'PGRST202'});
+      if (!who) return reply(401, {});
+      server.deletedRuns = server.rows.filter(r => r.user_id === who).map(r => r.data.player.runId);
+      server.rows = server.rows.filter(r => r.user_id !== who);
+      Object.keys(server.users).filter(mail => server.users[mail].id === who).forEach(mail => delete server.users[mail]);
+      return reply(204);
+    }
     return reply(404, {});
   };
 
@@ -170,6 +179,22 @@
   await C.signOut(); location.hash = '#error=access_denied&error_description=expired';
   assert('Un enlace vencido avisa', (await C.consumeRedirect()).error.includes('venció') && !location.hash);
   location.hash = '#seccion'; assert('Otros enlaces no se tocan', await C.consumeRedirect() === null && location.hash === '#seccion'); location.hash = '';
+
+  // v2.45: borrar la cuenta desde el juego.
+  await C.signUp('caro@demo.com', 'clave-caro'); const caro = C.session().user.id; await saveInSlot(1); closeAll(); await wait(60);
+  const toastText = () => document.getElementById('toast-container').textContent;
+  openCloud();
+  const privacyLink = document.querySelector('#modal-content a[href="privacidad.html"]');
+  assert('Cuenta y nube enlaza la política de privacidad', !!privacyLink && privacyLink.target === '_blank');
+  server.noRpc = true; modalButton('Borrar mi cuenta').click();
+  assert('Borrar la cuenta pide confirmar y avisa que no se deshace', document.getElementById('modal-content').textContent.includes('No se puede deshacer'));
+  modalButton('Borrar cuenta').click(); await wait(60);
+  assert('Si falta la función en Supabase, avisa y no borra nada', !!C.session() && !!server.users['caro@demo.com'] && toastText().includes('docs/CLOUD.md'));
+  server.noRpc = false; modalButton('Borrar mi cuenta').click(); modalButton('Borrar cuenta').click(); await wait(60);
+  assert('Borrar la cuenta la borra con sus partidas en la nube', !server.users['caro@demo.com'] && !server.rows.some(r => r.user_id === caro) && server.deletedRuns.length > 0 && server.deletedRuns.every(Boolean));
+  assert('Y cierra la sesión sin tocar las ranuras de este dispositivo', !C.session() && !!localStorage.getItem(SAVE(1)) && !localStorage.getItem(SYNC) && toastText().includes('se borró'));
+  assert('Sin sesión, la pantalla vuelve a ofrecer entrar y sigue el enlace a la privacidad', !!modalButton('Crear cuenta') && !!document.querySelector('#modal-content a[href="privacidad.html"]'));
+  closeAll();
 
   // Sin Supabase configurado la opción no aparece.
   window.ZAK_CONFIG = {supabaseUrl: '', supabaseKey: ''};

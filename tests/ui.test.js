@@ -240,5 +240,38 @@
    assert('Las dos opciones se guardan',stored.hud==='tiny'&&stored.view==='normal');
    hud.click();hud.click();Zak.UI.hideModal();g.state=saved.state;
    assert('Y la interfaz vuelve a la normal',g.settings.hud==='normal'&&getComputedStyle(document.querySelector('.player-panel')).zoom==='1');}
+  // v2.45: celular y app de Android.
+  {const read=path=>{const x=new XMLHttpRequest();x.open('GET',path,false);x.send();return x.responseText;};
+   const sw=read('sw.js'),files=[...read('index.html').matchAll(/(?:src|href)="((?:src|icons)\/[^"]+|manifest\.webmanifest)"/g)].map(m=>m[1]);
+   assert('El service worker guarda todos los archivos que carga el juego',files.length>25&&files.every(f=>sw.includes("'"+f+"'")));
+   assert('Y la política de privacidad, que existe y explica cómo borrar los datos',sw.includes("'privacidad.html'")&&read('privacidad.html').includes('Cómo borrar tus datos'));
+   const RESUME='zak.throne.resume.v1',slotKeys=[1,2,3].map(n=>'zak.throne.save.'+n);
+   const setHidden=value=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>value});document.dispatchEvent(new Event('visibilitychange'));};
+   Zak.UI.hideModal();g.newGame('fede');g.player.rankName='Probador';g.touchMode=true;g.player.coins=4321;
+   const slots=slotKeys.map(k=>localStorage.getItem(k));
+   setHidden(true);const kept=JSON.parse(localStorage.getItem(RESUME)||'null');
+   assert('Al minimizar en el celular guarda una copia de emergencia',kept&&kept.data.player.characterId==='fede'&&kept.data.player.coins===4321);
+   assert('Sin tocar ninguna ranura',slotKeys.every((k,i)=>localStorage.getItem(k)===slots[i]));
+   setHidden(false);
+   assert('Al volver se descarta: la partida sigue en memoria',!localStorage.getItem(RESUME));
+   setHidden(true);g.newGame('gero');Zak.UI.offerResume(); // Android cerró la app y se vuelve a abrir.
+   assert('Si la app se cerró, al abrirla ofrece seguir',document.getElementById('modal-title').textContent.includes('quedó abierta'));
+   clickText('Seguir donde estaba');
+   assert('Y sigue donde estaba',g.state==='playing'&&g.player.characterId==='fede'&&g.player.coins===4321&&!localStorage.getItem(RESUME));
+   setHidden(false);save(1);clickText('Confirmar');close();setHidden(true);
+   assert('Recién guardada no hace falta copia',!localStorage.getItem(RESUME));
+   setHidden(false);Zak.UI.hideModal();g.touchMode=false;g.player.coins=7;setHidden(true);
+   assert('En la computadora no se hace copia',!localStorage.getItem(RESUME));
+   delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));Zak.UI.hideModal();
+   localStorage.setItem(RESUME,'{roto');Zak.UI.offerResume();
+   assert('Una copia dañada se descarta sin preguntar',!localStorage.getItem(RESUME)&&document.getElementById('modal-overlay').classList.contains('hidden'));
+   const back=()=>window.dispatchEvent(new PopStateEvent('popstate',{state:null})),modalOpen=()=>!document.getElementById('modal-overlay').classList.contains('hidden');
+   back();assert('En una pestaña común, «atrás» no se ataja',!modalOpen());
+   Zak.UI.enableBackGuard();
+   assert('En la app, «atrás» queda atajado',history.state&&history.state.zakBack===true);
+   back();assert('«Atrás» en plena partida pone pausa',modalOpen()&&document.getElementById('modal-title').textContent==='Un respiro en el camino');
+   back();assert('«Atrás» con una ventana abierta la cierra',!modalOpen()&&g.state==='playing');
+   document.getElementById('pause-button').click();clickText('Volver al inicio');clickText('Confirmar');
+   back();assert('En el menú avisa antes de salir',g.state==='menu'&&!modalOpen()&&document.getElementById('toast-container').textContent.includes('otra vez para salir'));}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

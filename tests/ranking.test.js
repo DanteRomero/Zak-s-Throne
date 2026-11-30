@@ -105,5 +105,22 @@
     assert('Sin conexión muestra las partidas locales', document.querySelector('.rank-list').textContent.includes('No se pudo cargar') && rows().length >= 1);
     close();
   } finally { window.fetch = realFetch; window.ZAK_CONFIG = {supabaseUrl: '', supabaseKey: ''}; }
+
+  // v2.45: filtro de apodos ofensivos.
+  const R = Z.Ranking;
+  assert('El filtro rechaza insultos aunque estén disfrazados', ['Pelotudo', 'P.u.t.o', 'b0lud0', 'fooorrro', 'Cúliao', 'CONCHUDA', 'N4zi', 'hijo de puta'].every(R.offensive));
+  assert('Y deja pasar nombres comunes y los de los personajes', ['Pulgar', 'Zak', 'Forastero', 'Controlador', 'Vergara', 'Pete', 'Pijama', 'Conchita', 'Nazareno', 'García', 'Forrest', ...Z.CHARACTERS.map(c => c.name)].every(n => !R.offensive(n)));
+  const runBefore = g.player.runId, nameInput = document.getElementById('player-name');
+  document.getElementById('new-game').click(); nameInput.value = 'Pelotudo'; nameInput.dispatchEvent(new Event('change'));
+  assert('Escribir un apodo ofensivo lo marca y no lo guarda', nameInput.classList.contains('invalid') && R.profile().name !== 'Pelotudo');
+  document.getElementById('begin-adventure').click();
+  assert('Con un apodo ofensivo no se puede empezar', g.player.runId === runBefore && g.state === 'characters' && document.getElementById('toast-container').textContent.includes('no está permitido'));
+  assert('Guardar un apodo ofensivo lo deja vacío', R.setName('Forro') === '' && R.profile().name === '');
+  const oldName = g.player.rankName; g.player.rankName = 'Forro';
+  assert('Una partida vieja con apodo ofensivo se publica como «Jugador»', R.entryFor(g).name === 'Jugador');
+  g.player.rankName = oldName;
+  const docs = new XMLHttpRequest(); docs.open('GET', 'docs/RANKING.md', false); docs.send();
+  const sqlFilter = (docs.responseText.match(/zak_simple_name\(name\) !~ '([^']+)'/) || [])[1];
+  assert('El filtro de Supabase (docs/RANKING.md) es el mismo del juego', sqlFilter === R.NAME_FILTER);
   return {passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, results};
 })()

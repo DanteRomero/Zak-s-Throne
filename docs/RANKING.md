@@ -96,6 +96,29 @@ alter table public.scores add constraint scores_character_check
 
 Mientras no lo corras, el resto del ranking sigue andando, pero las partidas de Mer no se publican.
 
+### Filtro de apodos (v2.45)
+
+El juego no deja usar apodos ofensivos, pero alguien con conocimientos técnicos podría mandarlos salteándose el juego. Esta regla hace que la base también los rechace. Corré esto una vez en **SQL Editor**:
+
+```sql
+create or replace function public.zak_simple_name(name text) returns text
+language sql immutable as $$
+  select regexp_replace(translate(lower(name),
+    'áàäâãéèëêíìïîóòöôõúùüûñç0123456789@$!|',
+    'aaaaaeeeeiiiiooooouuuuncoizeasgtbgasii'), '[^a-z]', '', 'g')
+$$;
+
+alter table public.scores drop constraint if exists scores_name_filter;
+alter table public.scores add constraint scores_name_filter
+  check (public.zak_simple_name(name) !~ 'p+u+t+o+|p+u+t+a+|t+r+o+l+o+|p+e+l+o+t+u+d+|b+o+l+u+d+o+|f+o+r+r+o+|f+o+r+r+a+|c+o+n+c+h+u+d+|c+o+n+c+h+a+|c+u+l+i+a+d+|c+u+l+i+a+o+|c+u+l+e+a+r+|p+a+j+e+r+o+|p+a+j+e+r+a+|s+o+r+e+t+e+|m+i+e+r+d+a+|g+a+r+c+a+|m+o+g+o+l+i+c+|r+e+t+r+a+s+a+d+|p+e+t+e+r+o+|p+e+t+e+r+a+|m+a+r+i+c+o+n+|p+e+d+o+f+i+l+|v+i+o+l+a+d+|n+a+z+i+|h+i+t+l+e+r+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|f+u+c+k+|b+i+t+c+h+|w+h+o+r+e+') not valid;
+```
+
+`not valid` deja tranquilas las filas que ya existen; las nuevas y las que se actualicen tienen que cumplirla. Igual, el juego muestra como «Jugador» cualquier apodo ofensivo que ya esté en la tabla, y lo publica así la próxima vez que esa partida se actualice.
+
+La expresión es la misma que usa el juego (`NAME_p+u+t+o+|p+u+t+a+|t+r+o+l+o+|p+e+l+o+t+u+d+|b+o+l+u+d+o+|f+o+r+r+o+|f+o+r+r+a+|c+o+n+c+h+u+d+|c+o+n+c+h+a+|c+u+l+i+a+d+|c+u+l+i+a+o+|c+u+l+e+a+r+|p+a+j+e+r+o+|p+a+j+e+r+a+|s+o+r+e+t+e+|m+i+e+r+d+a+|g+a+r+c+a+|m+o+g+o+l+i+c+|r+e+t+r+a+s+a+d+|p+e+t+e+r+o+|p+e+t+e+r+a+|m+a+r+i+c+o+n+|p+e+d+o+f+i+l+|v+i+o+l+a+d+|n+a+z+i+|h+i+t+l+e+r+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|f+u+c+k+|b+i+t+c+h+|w+h+o+r+e+` en `src/ranking.js`). Si cambiás la lista de palabras, generá la expresión nueva con `node tests/rules.test.js` (la imprime si no coincide) y volvé a correr las dos últimas líneas.
+
+Para sacar un apodo que se coló: **Table Editor → scores**, buscalo y cambiale el nombre o borrá la fila.
+
 ## 3. Copiar la URL y la clave pública
 
 En **Project Settings → API** (o **Connect**) copiá:
@@ -125,6 +148,14 @@ Subí el cambio a GitHub. Con GitHub Pages activo, en uno o dos minutos todos tu
 - El apodo es obligatorio: se escribe en la pantalla de personajes y queda recordado en ese dispositivo.
 - Al borrar una ranura guardada, esa partida también sale del ranking (salvo que siga guardada en otra ranura). Si no hay conexión, el borrado se reintenta más tarde.
 - Si no hay conexión, el juego sigue normalmente y muestra las partidas locales.
+
+## Que Supabase no se pause
+
+Un proyecto gratuito de Supabase se pausa si pasa una semana sin uso, y ahí se caen el ranking y la nube. La tarea `.github/workflows/supabase-keepalive.yml` lo evita: los lunes y jueves, GitHub lee una fila del ranking con la clave pública de `src/config.js`. Solo lee: no crea ni cambia nada.
+
+- Para ver si anda: en GitHub, pestaña **Actions → Supabase despierto**. También se puede correr a mano con **Run workflow**.
+- GitHub apaga las tareas programadas de un repo público si pasan 60 días sin commits. Si eso pasa, te avisa por mail y se vuelve a prender desde la misma pestaña.
+- Si cambiás de proyecto de Supabase, no hay que tocar nada: la tarea lee la URL y la clave de `src/config.js`.
 
 ## Límites
 

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e28">
+  <title>Política de privacidad — Zak's Throne</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root { color-scheme: dark; --paper: #efe6cf; --muted: #b9b09a; --gold: #eac779; --line: #b8aa7c44; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #11251f; color: var(--paper); font: 17px/1.6 Georgia, 'Times New Roman', serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+    .eyebrow { font: 12px 'Courier New', monospace; letter-spacing: 2px; color: var(--gold); }
+    h1 { font-size: 34px; line-height: 1.15; margin: 8px 0 4px; }
+    h2 { font-size: 21px; margin: 34px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--gold); }
+    p, li { color: var(--paper); }
+    .muted { color: var(--muted); font-size: 15px; }
+    ul { padding-left: 22px; } li { margin: 4px 0; }
+    a { color: var(--gold); }
+    strong { color: #fff6df; }
+    .box { border: 1px solid var(--line); background: #0d241c; padding: 14px 18px; margin: 14px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">ZAK'S THRONE</div>
+  <h1>Política de privacidad</h1>
+  <p class="muted">Última actualización: 30 de noviembre de 2026.</p>
+
+  <p>Zak's Throne es un juego hecho entre amigos. Guarda lo mínimo para que funcionen el ranking y las partidas en la nube. No tiene publicidad, no usa herramientas de analítica ni de seguimiento, y no vende ni comparte datos con nadie para usos comerciales.</p>
+
+  <h2>Qué se guarda en tu dispositivo</h2>
+  <p>Tus partidas (hasta tres ranuras), tus opciones, tu apodo y, si entrás con una cuenta, la sesión. Todo queda en el almacenamiento del navegador o de la app, y se borra al borrar los datos del juego o desinstalarlo.</p>
+
+  <h2>Qué se publica en el ranking</h2>
+  <p>Para mostrar el ranking de amigos, cada partida envía:</p>
+  <ul>
+    <li>el <strong>apodo</strong> que elegís (no hace falta que sea tu nombre real);</li>
+    <li>un <strong>identificador al azar</strong> del dispositivo y otro de la partida, que no dicen nada de vos;</li>
+    <li>el personaje, el nivel, los enemigos y jefes vencidos, el tiempo de juego, los récords contra Zak, las medallas y el desafío semanal.</li>
+  </ul>
+  <p>Cualquiera que abra el ranking puede ver esos datos. Los apodos ofensivos no se aceptan.</p>
+
+  <h2>Qué se guarda si creás una cuenta</h2>
+  <p>La cuenta es opcional y sirve para tener tus partidas en varios dispositivos. Se guardan:</p>
+  <ul>
+    <li>tu <strong>mail</strong>, para entrar y para recuperar la contraseña;</li>
+    <li>tu <strong>contraseña</strong>, guardada de forma cifrada (nadie, ni siquiera quien hizo el juego, puede leerla);</li>
+    <li>una copia de tus <strong>partidas guardadas</strong>.</li>
+  </ul>
+  <p>El mail solo se usa para los mensajes de la cuenta (confirmarla y recuperar la contraseña). Nunca se muestra en el ranking.</p>
+
+  <h2>Dónde se guardan</h2>
+  <p>El ranking y la nube usan <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>, un servicio de bases de datos. Como cualquier servidor, Supabase puede registrar datos técnicos de cada conexión, como la dirección IP, por seguridad y para que el servicio funcione. Los datos viajan cifrados (HTTPS).</p>
+
+  <h2>Cómo borrar tus datos</h2>
+  <div class="box">
+    <p><strong>Una partida del ranking:</strong> borrá su ranura desde «Cargar juego» o «Guardar partida» (botón 🗑). La partida también sale del ranking.</p>
+    <p><strong>Tu cuenta entera:</strong> en el juego, entrá a «Cuenta y nube» y tocá «Borrar mi cuenta». Se borran al instante tu cuenta, tu mail, tus partidas en la nube y esas partidas del ranking.</p>
+    <p id="contact"><strong>Sin instalar el juego:</strong> escribí al mail de contacto que figura en la ficha de Zak's Throne en Google Play, desde el mail de tu cuenta, pidiendo que se borre. Se borra todo dentro de los 30 días.</p>
+  </div>
+  <p>Las partidas que queden guardadas en tu dispositivo no se tocan: las borrás vos desde el juego o borrando los datos de la app.</p>
+
+  <h2>Menores</h2>
+  <p>El juego no está pensado para menores de 13 años y no les pide datos a sabiendas. Si sos padre, madre o tutor y creés que un menor creó una cuenta, escribinos y la borramos.</p>
+
+  <h2>Cambios</h2>
+  <p>Si esta política cambia, se actualiza esta página y su fecha.</p>
+
+  <p class="muted"><a href="./">← Volver al juego</a></p>
+</main>
+<script src="src/config.js"></script>
+<script>
+  (function () {
+    var mail = String((window.ZAK_CONFIG || {}).contactEmail || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return;
+    var p = document.getElementById('contact'), a = document.createElement('a');
+    a.href = 'mailto:' + mail + '?subject=' + encodeURIComponent("Borrar mis datos de Zak's Throne"); a.textContent = mail;
+    p.replaceChildren(Object.assign(document.createElement('strong'), { textContent: 'Sin instalar el juego: ' }), document.createTextNode('escribí a '), a, document.createTextNode(' desde el mail de tu cuenta, pidiendo que se borre. Se borra todo dentro de los 30 días.'));
+  })();
+</script>
+</body>
+</html>

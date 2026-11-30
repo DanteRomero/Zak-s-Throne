@@ -203,11 +203,16 @@
   $('new-game').addEventListener('click', showCharacters);
   document.querySelectorAll('[data-back="menu"]').forEach(node => node.addEventListener('click', showMenu));
   $('player-name').value = Zak.Ranking.profile().name;
-  $('player-name').addEventListener('change', () => { $('player-name').value = Zak.Ranking.setName($('player-name').value); });
+  // Un apodo no permitido queda escrito (para que se vea cuál fue) y marcado, pero no se guarda.
+  $('player-name').addEventListener('change', () => {
+    const check = Zak.Ranking.checkName($('player-name').value); $('player-name').value = check.name;
+    if (check.name && check.error) { $('player-name').classList.add('invalid'); toast(check.error,true); } else Zak.Ranking.setName(check.name);
+  });
   $('player-name').addEventListener('input', () => $('player-name').classList.remove('invalid'));
   $('begin-adventure').addEventListener('click', () => {
-    const name = Zak.Ranking.setName($('player-name').value); $('player-name').value = name;
-    if (!name) { $('player-name').classList.add('invalid'); $('player-name').focus(); toast('Escribí tu apodo para el ranking antes de empezar.',true); return; }
+    const check = Zak.Ranking.checkName($('player-name').value); $('player-name').value = check.name;
+    if (check.error) { $('player-name').classList.add('invalid'); $('player-name').focus(); toast(check.error,true); return; }
+    const name = Zak.Ranking.setName(check.name);
     updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; submitScore(); });
   function saveLabel(data) {
     const p = data.player || {};
@@ -232,7 +237,7 @@
       const data = imported || game.snapshot(); validate(data);
       const save = { ...data, savedAt: new Date().toISOString() };
       localStorage.setItem(SAVE_PREFIX + index,JSON.stringify(save));
-      if (!imported) { game.currentSlot = index; submitScore(); }
+      if (!imported) { game.currentSlot = index; lastStored = signature(save); submitScore(); }
       updateSaveCount(); toast((imported ? 'Partida importada' : 'Partida guardada') + ' en la ranura ' + index + '.');
       if (imported) showSlots('load'); else showPause();
       cloudAfterChange();
@@ -244,7 +249,7 @@
     const slot = readSlot(index);
     if (mode === 'load') {
       if (slot.state !== 'valid') return;
-      try { autoFullscreen(); game.restore(slot.data,index); keepRankName(); hideModal(false); showPlaying(); toast('Partida de la ranura ' + index + ' cargada.'); }
+      try { autoFullscreen(); game.restore(slot.data,index); keepRankName(); lastStored = signature(game.snapshot()); hideModal(false); showPlaying(); toast('Partida de la ranura ' + index + ' cargada.'); }
       catch (error) { toast('No se pudo cargar: ' + error.message,true); }
     } else if (mode === 'export') {
       if (slot.state === 'valid') download(slot.data);
@@ -284,8 +289,8 @@
       paragraph(parent,'Cada partida tiene su propio apodo. Cambiarlo acá no les cambia el nombre a tus otras partidas.');
       const label = el('label','cloud-field'), input = el('input'); label.append(el('span','','Apodo (hasta 16 letras)')); input.maxLength = 16; input.value = game.player.rankName || Zak.Ranking.profile().name; input.id = 'rank-name'; input.spellcheck = false; label.append(input); parent.append(label);
       const save = () => {
-        const name = String(input.value).replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
-        if (!name) { toast('Escribí un apodo.',true); return; }
+        const check = Zak.Ranking.checkName(input.value), name = check.name;
+        if (check.error) { input.classList.add('invalid'); toast(name ? check.error : 'Escribí un apodo.',true); return; }
         game.player.rankName = name; submitScore(); toast('Esta partida ahora figura como ' + name + '. Guardala para que no se pierda.'); showPause();
       };
       input.addEventListener('keydown',event => { if (event.key === 'Enter') { event.preventDefault(); save(); } });
@@ -403,6 +408,12 @@
         actions.append(button('Sincronizar ahora',async () => { await Zak.Cloud.sync(); updateCloudStatus(); if (Zak.Cloud.state.status !== 'ok') toast(Zak.Cloud.state.message,true); },'button primary'),
           button('Cerrar sesión',() => confirmAction('¿Cerrar sesión?','Tus partidas quedan guardadas en este dispositivo y en la nube. Si es una computadora ajena, borrá las ranuras antes de irte.',async () => { await Zak.Cloud.signOut(); updateCloudStatus(); toast('Sesión cerrada.'); showCloud(); },showCloud,'Cerrar sesión')));
         parent.append(actions);
+        const remove = button('Borrar mi cuenta',() => confirmAction('¿Borrar tu cuenta?','Se borran tu cuenta (' + Zak.Cloud.email() + '), tus partidas en la nube y esas partidas del ranking, también para tus otros dispositivos. No se puede deshacer. Las ranuras de este dispositivo quedan; si seguís jugándolas, vuelven a aparecer en el ranking.',async () => {
+          try { await Zak.Cloud.deleteAccount(); updateCloudStatus(); toast('Tu cuenta se borró.'); showCloud(); }
+          catch (error) { toast('No se pudo borrar la cuenta: ' + error.message,true); showCloud(); }
+        },showCloud,'Borrar cuenta'),'button quiet danger-link');
+        const privacy = el('p','hint'), link = el('a','','Política de privacidad'); link.href = 'privacidad.html'; link.target = '_blank'; link.rel = 'noopener';
+        privacy.append(link); parent.append(remove,privacy);
         return;
       }
       paragraph(parent,'Con una cuenta, tus partidas te siguen a cualquier dispositivo. Sin cuenta, el juego sigue guardando solo en este navegador.');
@@ -420,6 +431,8 @@
         form.append(actions);
         form.addEventListener('submit',event => { event.preventDefault(); run(async () => { await Zak.Cloud.signIn(fields(),password.value); entered('¡Hola de nuevo! Sincronizando tus partidas.'); }); });
       });
+      const privacy = el('p','hint'), link = el('a','','Política de privacidad: qué se guarda y cómo borrarlo'); link.href = 'privacidad.html'; link.target = '_blank'; link.rel = 'noopener';
+      privacy.append(link); parent.append(privacy);
     },inGame() ? showPause : null);
   }
   function showNewPassword() {
@@ -1137,6 +1150,61 @@
     updateCloudStatus(); cloudBackground();
   });
   document.addEventListener('visibilitychange',() => { if (!document.hidden) cloudBackground(); });
+  /* ---------- Celular y app de Android: segundo plano, botón «atrás» y sin conexión ---------- */
+  // Android puede cerrar una app minimizada sin avisar. Al minimizar se guarda una copia de emergencia (fuera de las
+  // ranuras: no pisa ningún guardado ni viaja a la nube) y, si al volver a abrir el juego sigue ahí, se ofrece seguir.
+  const RESUME_KEY = 'zak.throne.resume.v1', mobile = () => isTouch() || standalone();
+  const signature = data => JSON.stringify({ ...data, savedAt: 0 });
+  let lastStored = '';
+  function keepResume() {
+    if (!mobile() || !game.player || (game.state !== 'playing' && game.state !== 'paused')) return;
+    try {
+      const data = validate(game.snapshot());
+      if (signature(data) === lastStored) { dropResume(); return; } // Recién guardada: no hay nada que perder.
+      localStorage.setItem(RESUME_KEY, JSON.stringify({ slot: game.currentSlot || null, data }));
+    } catch (_) {}
+  }
+  function dropResume() { try { localStorage.removeItem(RESUME_KEY); } catch (_) {} }
+  function readResume() {
+    try { const value = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); if (value && value.data) { Zak.Game.migrateSave(value.data); validate(value.data); return value; } } catch (_) {}
+    dropResume(); return null;
+  }
+  function offerResume() {
+    const resume = readResume(); if (!resume) return;
+    openModal('Tu partida quedó abierta','SEGUÍ DONDE ESTABAS',parent => {
+      paragraph(parent,'El juego se cerró mientras jugabas con ' + saveLabel(resume.data) + '. Podés seguir desde ese momento.');
+      paragraph(parent,'Esta copia no está en ninguna ranura: guardá la partida para no perderla.','hint');
+      const actions = el('div','modal-actions');
+      actions.append(button('Seguir donde estaba',() => {
+        try { autoFullscreen(); game.restore(resume.data,[1,2,3].includes(resume.slot) ? resume.slot : null); keepRankName(); dropResume(); hideModal(false); showPlaying(); toast('Seguís donde estabas. Acordate de guardar.'); }
+        catch (error) { dropResume(); toast('No se pudo recuperar la partida: ' + error.message,true); hideModal(false); }
+      },'button primary'),button('Descartarla',() => confirmAction('¿Descartar la partida?','Se pierde lo que no guardaste en una ranura. Las ranuras quedan como están.',() => { dropResume(); hideModal(false); },offerResume,'Descartar')));
+      parent.append(actions);
+    });
+  }
+  document.addEventListener('visibilitychange',() => {
+    const ctx = game.sound && game.sound.ctx;
+    if (document.hidden) { keepResume(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    else { dropResume(); if (game.settings.sound && game.sound) game.sound.unlock(); }
+  });
+  // «Atrás» de Android en la app instalada: cierra la ventana abierta o pone pausa, en vez de cerrar el juego.
+  // En el menú, avisa y el segundo «atrás» sale. En una pestaña común del navegador no se activa.
+  let backGuard = false, leaving = false;
+  const guardBack = () => { if (backGuard && !(history.state && history.state.zakBack)) history.pushState({ zakBack: true },''); };
+  function enableBackGuard() { backGuard = true; guardBack(); }
+  window.addEventListener('popstate',() => {
+    if (!backGuard) return;
+    if (visibleModal()) closeModal();
+    else if (game.player && (game.state === 'playing' || game.state === 'paused')) showPause();
+    else if (game.state === 'characters') showMenu();
+    else if (!leaving) { leaving = true; toast('Tocá «atrás» otra vez para salir.'); setTimeout(() => { leaving = false; guardBack(); },2500); return; }
+    else return;
+    guardBack();
+  });
+  if (standalone() || document.referrer.startsWith('android-app://')) enableBackGuard();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!migrated.length) offerResume();
+  Zak.UI.enableBackGuard = enableBackGuard; Zak.UI.offerResume = offerResume;
   window.addEventListener('online',cloudBackground);
   window.addEventListener('beforeunload',event => {
     if (hasStarted && game.player && game.state !== 'menu') { event.preventDefault(); event.returnValue = ''; }

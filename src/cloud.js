@@ -85,6 +85,15 @@ const Cloud = Z.Cloud = {
     writeJson(SESSION_KEY, null); this.resetSync(); setState('idle');
     if (session) { try { await fetch(baseUrl() + '/auth/v1/logout', { method: 'POST', headers: { ...authHeaders(), Authorization: 'Bearer ' + session.access_token } }); } catch (_) {} }
   },
+  // Borra la cuenta, sus partidas en la nube y esas partidas del ranking (función delete_account, ver docs/CLOUD.md).
+  // Las ranuras de este dispositivo no se tocan: quedan como si se hubiera cerrado la sesión.
+  async deleteAccount() {
+    if (running) { try { await running; } catch (_) {} }
+    const response = await this.api('/rest/v1/rpc/delete_account', { method: 'POST', body: '{}' });
+    if (response.status === 404) throw new CloudError('Falta preparar el borrado de cuentas en Supabase (ver docs/CLOUD.md).', 'setup');
+    if (!response.ok) throw await failure(response);
+    writeJson(SESSION_KEY, null); this.resetSync(); setState('idle');
+  },
   resetSync() { writeJson(SYNC_KEY, null); snoozed.clear(); },
   // Lee lo que vuelve de los mails de Supabase (recuperar contraseña, confirmar cuenta) y lo saca de la dirección.
   async consumeRedirect() {

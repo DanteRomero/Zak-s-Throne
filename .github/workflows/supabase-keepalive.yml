@@ -1,0 +1,33 @@
+# Mantiene despierto el proyecto gratuito de Supabase: si pasa una semana sin uso, se pausa y se caen el ranking y la nube.
+# Lee una sola fila del ranking con la clave pública de src/config.js. No crea, cambia ni borra nada. Ver docs/RANKING.md.
+name: Supabase despierto
+
+on:
+  schedule:
+    - cron: '17 12 * * 1,4'   # lunes y jueves, 12:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src/config.js
+          sparse-checkout-cone-mode: false
+      - name: Leer una fila del ranking
+        run: |
+          url=$(sed -n "s/.*supabaseUrl: *'\([^']*\)'.*/\1/p" src/config.js | sed 's:/*$::')
+          key=$(sed -n "s/.*supabaseKey: *'\([^']*\)'.*/\1/p" src/config.js)
+          table=$(sed -n "s/.*table: *'\([^']*\)'.*/\1/p" src/config.js)
+          if [ -z "$url" ] || [ -z "$key" ]; then echo "src/config.js no tiene Supabase configurado: no hay nada que despertar."; exit 0; fi
+          # Las claves "anon" antiguas (eyJ…) también van como Bearer; las "publishable" nuevas, no.
+          bearer=(); case "$key" in eyJ*) bearer=(-H "Authorization: Bearer $key");; esac
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 \
+            -H "apikey: $key" "${bearer[@]}" "$url/rest/v1/${table:-scores}?select=run_id&limit=1")
+          echo "Supabase respondió $status"
+          if [ "$status" != "200" ]; then echo "::error::Supabase respondió $status. Si está pausado, reactivalo desde su panel."; exit 1; fi
