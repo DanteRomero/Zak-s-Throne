@@ -273,5 +273,38 @@
    back();assert('«Atrás» con una ventana abierta la cierra',!modalOpen()&&g.state==='playing');
    document.getElementById('pause-button').click();clickText('Volver al inicio');clickText('Confirmar');
    back();assert('En el menú avisa antes de salir',g.state==='menu'&&!modalOpen()&&document.getElementById('toast-container').textContent.includes('otra vez para salir'));}
+  // v2.48: apariencia.
+  {assert('Los dibujos de los conjuntos cargan',await Zak.Outfits.ready===true&&Zak.Outfits.loaded());
+   const options=()=>[...document.querySelectorAll('.look-option')],pick=id=>document.querySelector('.look-option[data-outfit="'+id+'"]').click();
+   const tabTo=label=>[...document.querySelectorAll('.looks-tabs .rank-tab')].find(b=>b.textContent===label).click(),kindTo=label=>[...document.querySelectorAll('.looks-kinds .rank-tab')].find(b=>b.textContent===label).click();
+   const summary=()=>document.querySelector('.looks-summary').textContent;
+   document.getElementById('new-game').click();document.querySelector('[data-character="paco"]').click();
+   assert('Elegir personaje tiene el botón de apariencia',!!document.getElementById('look-button'));
+   document.getElementById('look-button').click();
+   assert('La ventana muestra el personaje de frente, de costado y de espaldas',document.querySelectorAll('.looks-view').length===3&&summary().includes('original de Paco'));
+   assert('Conjuntos: la original y los 48',options().length===49&&options()[0].dataset.outfit==='original'&&options()[0].classList.contains('selected'));
+   kindTo('Masculinas');assert('Se pueden ver solo los masculinos',options().length===25);kindTo('Femeninas');assert('O solo los femeninos',options().length===25);kindTo('Todas');
+   assert('Los enterizos están marcados',document.querySelector('.look-option[data-outfit="espectro"] .look-tag').textContent==='Enterizo');
+   pick('caballero');assert('Elegir un conjunto pone cabeza y ropa',summary()==='Conjunto: Caballero de plata.'&&document.querySelector('.look-option[data-outfit="caballero"]').classList.contains('selected'));
+   tabTo('Cabeza');assert('Cabeza: solo las partes que se separan',options().length===39&&!document.querySelector('.look-option[data-outfit="espectro"]'));
+   pick('ronin');assert('La cabeza de uno con la ropa de otro',summary()==='Cabeza: Ronin · Ropa: Caballero de plata.');
+   tabTo('Conjuntos');pick('espectro');tabTo('Ropa');pick('traje');
+   assert('Cambiar una parte de un enterizo cambia el conjunto entero',summary()==='Conjunto: Traje violeta.');
+   tabTo('Cabeza');pick('original');assert('La cabeza puede ser la original del personaje',summary()==='Cabeza: Original · Ropa: Traje violeta.');
+   pick('ronin');clickText('Listo');
+   assert('Listo cierra la ventana',document.getElementById('modal-overlay').classList.contains('hidden')&&g.state==='characters');
+   document.getElementById('player-name').value='Probador';document.getElementById('begin-adventure').click();
+   assert('La aventura empieza con esa apariencia y las estadísticas de Paco',g.state==='playing'&&JSON.stringify(g.player.look)==='{"head":"ronin","body":"traje"}'&&g.player.characterId==='paco'&&g.player.stats.health===Zak.CHARACTERS.find(c=>c.id==='paco').stats.health);
+   const shot=look=>{const cv=document.createElement('canvas');cv.width=40;cv.height=50;const c=cv.getContext('2d');Zak.drawCharacter(c,{x:20,y:46,characterId:'paco',dir:'down',look},0,true);return [...c.getImageData(0,0,40,50).data].join();};
+   assert('Con apariencia se dibuja distinto que la original',shot({head:'ronin',body:'traje'})!==shot(null)&&shot({head:'ronin',body:'traje'})!==shot({head:'mago',body:'traje'}));
+   let drew=true;try{const c=document.createElement('canvas').getContext('2d');for(const dir of ['down','left','right','up'])for(const look of [{head:'ronin',body:'traje'},{head:null,body:'caballero'},{head:'caballero',body:null},{head:'espectro',body:'espectro'}])Zak.drawCharacter(c,{x:30,y:40,characterId:'mer',dir,look,hitFlash:1,roll:.2,rollX:1,moving:true,walk:3,weapon:'sword'},.3);}catch(e){drew=false;}
+   assert('Se dibuja en todas las direcciones, mezclado, rodando y con el destello del golpe',drew);
+   save(1);clickText('Confirmar');close();g.newGame('gero');document.getElementById('load-game').click();document.querySelectorAll('.save-slot')[0].click();
+   assert('La apariencia queda en la partida guardada',JSON.stringify(g.player.look)==='{"head":"ronin","body":"traje"}');
+   document.getElementById('pause-button').click();clickText('Apariencia');
+   assert('En la pausa se puede cambiar, empezando por la que tenés',summary()==='Cabeza: Ronin · Ropa: Traje violeta.');
+   pick('original');clickText('Listo');
+   assert('Volver a la original desde la pausa',g.player.look===null&&document.getElementById('modal-title').textContent==='Un respiro en el camino'&&document.getElementById('toast-container').textContent.includes('Guardá la partida'));
+   Zak.UI.hideModal();}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

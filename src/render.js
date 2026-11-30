@@ -324,6 +324,28 @@
     rect(c, -6, -8, 12, 2, dark); rect(c, -1, -8, 2, 2, light);
     c.restore();
   }
+  // Personaje con apariencia elegida (src/outfits.js). Si una parte es la original, sale del dibujo de siempre,
+  // recortado en el cuello y corrido para que encaje con el conjunto. La armadura no se dibuja encima: el conjunto manda.
+  const PLAIN_NECK = 15;
+  function clipped(c, from, to, draw) {
+    const S = Px.scale; c.save(); c.beginPath(); c.rect(-60 * S, from * S, 120 * S, (to - from) * S); c.clip(); draw(); c.restore();
+  }
+  function outfitBody(c, id, L, v, time, look) {
+    const view = v.side ? "side" : v.back ? "back" : "front", O = Z.Outfits, neck = O.NECK, rise = neck - PLAIN_NECK;
+    const weapon = v.weapon && !v.attacking ? v.weapon : null, still = { ...v, weapon: null, up: 0 };
+    c.translate(0, Math.round(v.up * Px.scale));
+    if (weapon && v.back) heldWeapon(c, weapon, 8, 0, time);
+    if (look.head && look.body) O.draw(c, look, view);
+    else if (look.body) {
+      O.piece(c, look.body, view, "body");
+      // Cabeza original sobre el conjunto: se sube lo que el conjunto es más alto hasta el cuello.
+      c.save(); c.translate(0, -rise * Px.scale); clipped(c, -60, -PLAIN_NECK, () => characterBody(c, id, L, still, time)); c.restore();
+    } else {
+      clipped(c, -PLAIN_NECK, 4, () => characterBody(c, id, L, still, time));
+      c.save(); c.translate(0, rise * Px.scale); O.piece(c, look.head, view, "head"); c.restore();
+    }
+    if (weapon && !v.back) heldWeapon(c, weapon, v.side ? 3 : 6, 0, time);
+  }
   function drawCharacter(c, player, time = 0, portrait = false) {
     const id = player.characterId || player.id || "dante", L = LOOKS[id] || LOOKS.pepe, dir = player.dir || "down";
     const side = dir === "left" || dir === "right", back = dir === "up", moving = !!player.moving && !portrait && !(player.roll > 0);
@@ -344,7 +366,8 @@
     c.save(); c.translate(Math.round(player.x || 0), Math.round(player.y || 0));
     if (!portrait) shadow(c, 0, 0, id === "dante" ? 19 : 16, 5);
     if (attacking) { const lunge = Math.sin(player.attackAnim / .24 * Math.PI) * 2; c.translate(Math.round(ax * lunge), Math.round(ay * lunge)); }
-    const body = () => { if (dir === "left") c.scale(-1, 1); characterBody(c, id, L, v, time); armorPlates(c, player, v); };
+    const look = Z.Outfits && Z.Outfits.active(player.look) ? Z.Outfits.clean(player.look) : null;
+    const body = () => { if (dir === "left") c.scale(-1, 1); if (look) outfitBody(c, id, L, v, time, look); else { characterBody(c, id, L, v, time); armorPlates(c, player, v); } };
     if (rolling) {
       // Vuelta en cuatro cuadros de 90°: girar de a cuartos no deforma los píxeles.
       const sign = (player.rollX || 0) < 0 ? -1 : 1, turn = (Math.floor((1 - player.roll / .3) * 4) * sign % 4 + 4) % 4, q = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn];
@@ -2897,7 +2920,8 @@
       c.restore();
     }
   }
-  function drawPortrait(canvas,id,scale) {
+  // look: la apariencia elegida (src/outfits.js); sin ella, el personaje se ve como siempre.
+  function drawPortrait(canvas,id,scale,look) {
     const c=canvas.getContext("2d"),size=canvas.width||96;
     if(!canvas.width)canvas.width=96;
     if(!canvas.height)canvas.height=96;
@@ -2908,7 +2932,7 @@
     for(let k=0;k<12;k++)rect(c,hash(k,2)*canvas.width,hash(k,8)*canvas.height,2,2,"#e7dcc42b");
     const bust=canvas.height<64,s=scale||(bust?2:Math.max(1,Math.floor(Math.min(canvas.width/17,canvas.height/29))));
     c.save();c.translate(Math.round(canvas.width/2),bust?s*(id==="mer"?32:29):canvas.height-5);Px.scale=s;
-    drawCharacter(c,{x:0,y:0,characterId:id,dir:"down"},0,true);Px.scale=1;c.restore();
+    drawCharacter(c,{x:0,y:0,characterId:id,dir:"down",look},0,true);Px.scale=1;c.restore();
   }
   Z.Renderer=Renderer;Z.drawPortrait=drawPortrait;Z.drawCharacter=drawCharacter;Z.drawEnemy=drawEnemy;Z.drawSmithPortrait=drawSmithPortrait;Z.drawNpc=drawNpc;Z.dialogLines=dialogLines;
   Renderer.drawPortrait=drawPortrait;

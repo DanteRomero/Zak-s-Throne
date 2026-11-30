@@ -6,6 +6,18 @@ Cada versión lista sus cambios agrupados por tipo:
 - **Change:** algo que ya existía y ahora funciona distinto.
 - **Fix:** un error corregido.
 
+## v2.48 — 2026-11-30
+* Feature
+    - **Apariencia:** al elegir el personaje, «✂ Apariencia» cambia cómo se ve sin tocar sus estadísticas ni su habilidad. También se cambia desde la pausa, y queda en la partida al guardarla.
+    - **48 conjuntos de ropa**, 24 masculinos y 24 femeninos, para cualquier personaje: caballeros, magos, ninjas, médicos de la peste, armaduras del abismo, paladines, espectros y más.
+    - **Cabeza y ropa por separado:** la cabeza de un conjunto con la ropa de otro, o con la cabeza o la ropa original del personaje.
+    - **Diez conjuntos enterizos** que no se separan, porque la capucha, el humo o el pelo largo pasan de la cabeza a la ropa.
+    - La vista previa muestra al personaje de frente, de costado y de espaldas, y se puede filtrar por ropa masculina o femenina.
+* Change
+    - El retrato del HUD, de la pausa y de la ficha muestran la apariencia elegida.
+    - Con un conjunto puesto no se dibuja la armadura de El Taller; sigue protegiendo igual.
+    - Las partidas de antes no tienen apariencia: se ven como siempre.
+
 ## v2.47 — 2026-11-30
 * Change
     - **La política de privacidad muestra el mail de contacto** (`contactEmail` en `src/config.js`) para pedir el borrado de datos.

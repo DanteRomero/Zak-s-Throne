@@ -747,6 +747,8 @@ class Game {
   for(const k of ['axe','pickaxe'])p[k]=Math.floor(clamp(Number(source[k])||0,0,5));p.armorTier=Math.floor(clamp(Number(source.armorTier)||0,0,Z.MAX_ARMOR));p.torch=source.torch===true;
   if(source.weaponLevels)for(const w of Object.keys(p.weaponLevels))p.weaponLevels[w]=Math.floor(clamp(Number(source.weaponLevels[w])||1,1,Z.MAX_WEAPON_LEVEL));if(typeof source.runId==='string'&&/^[\w-]{6,64}$/.test(source.runId))p.runId=source.runId;
   // Cada partida tiene su apodo en el ranking: empezar otra con otro nombre no le cambia el nombre a esta.
+  // Apariencia (v2.48): las partidas de antes no la tienen y se ven como siempre.
+  p.look=Z.Outfits?Z.Outfits.clean(source.look):null;
   if(typeof source.rankName==='string')p.rankName=source.rankName.replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
   p.weapon=source.weapon;p.weapons=[...new Set(source.weapons)];p.stoneAmmo=source.stoneAmmo===0?0:1;
   p.discovered=Array.isArray(source.discovered)?source.discovered.filter(z=>Object.hasOwn(names,z)):['village'];p.dir=Object.hasOwn(dirs,source.dir)?source.dir:'down';p.walk=0;p.moving=false;p.attackAnim=0;

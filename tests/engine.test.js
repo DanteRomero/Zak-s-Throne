@@ -1661,6 +1661,27 @@
       const archer = enemy('archer', p.x + 130); archer.cooldown = 99; archer.alert = true; const start = archer.x; advance(.3); ok(archer.x <= start + 1, 'at 130 it does not run away');
       archer.x = p.x + 80; const close = archer.x; advance(.3); ok(archer.x > close, 'at 80 it backs away');
     });
+    test('v2.48: outfit catalog: 48 sets with unique ids, 10 of them whole, each with its three views in the atlas', () => {
+      const O = Z.Outfits; equal(O.list.length, 48); equal(new Set(O.list.map(o => o.id)).size, 48); equal(O.list.filter(o => o.whole).length, 10);
+      equal(O.list.filter(o => o.kind === 'm').length, 24); equal(O.parts().length, 38);
+      ok(O.list.every(o => ['front', 'side', 'back'].every(v => Array.isArray(Z.OUTFIT_ART.pieces[o.cell][v]) && Z.OUTFIT_ART.pieces[o.cell][v][3] > O.NECK)), 'every view is taller than the neck line');
+    });
+    test('v2.48: a look keeps only known sets, and a whole set is never split', () => {
+      const O = Z.Outfits; equal(O.clean(null), null); equal(O.clean({head: null, body: null}), null); equal(O.clean('caballero'), null);
+      equal(JSON.stringify(O.clean({head: 'ronin', body: 'caballero'})), '{"head":"ronin","body":"caballero"}');
+      equal(JSON.stringify(O.clean({head: 'nada', body: 'caballero'})), '{"head":null,"body":"caballero"}', 'unknown head is the original one');
+      equal(JSON.stringify(O.clean({head: 'espectro', body: 'caballero'})), '{"head":"espectro","body":"espectro"}');
+      equal(JSON.stringify(O.clean({head: 'ronin', body: 'miko'})), '{"head":"miko","body":"miko"}');
+    });
+    test('v2.48: the look survives a save, old saves keep the original look and broken looks are cleaned', () => {
+      const p = fixture('pepe'); p.look = {head: 'ronin', body: 'caballero'};
+      const save = game.snapshot(); game.newGame('dante'); game.restore(save, 1);
+      equal(game.player.characterId, 'pepe'); equal(JSON.stringify(game.player.look), '{"head":"ronin","body":"caballero"}');
+      const old = game.snapshot(); delete old.player.look; game.restore(old, 1); equal(game.player.look, null, 'saves from before v2.48 look as always');
+      ok(Z.Game.validateSave(old) !== false, 'and are still valid');
+      const broken = game.snapshot(); broken.player.look = {head: 42, body: '<b>'}; game.restore(broken, 1); equal(game.player.look, null);
+      const stats = {...game.player.stats}; game.player.look = {head: 'paladin', body: 'paladin'}; equal(JSON.stringify(game.player.stats), JSON.stringify(stats), 'the look never touches the stats');
+    });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };

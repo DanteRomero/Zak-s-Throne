@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.47**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+Versión actual: **v2.48**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ## Jugar
 
@@ -416,6 +416,17 @@ Al vencerlo, Zak no muere: vuelve al trono, dice «Dejémoslo acá y volvé a tu
 
 **Revancha: Zak furioso.** Una vez que lo venciste, cada vez que abrís la puerta del trono elegís entre la pelea de siempre y la **revancha**: Zak viene furioso, con **50% más de vida**, hace todo **un 30% más rápido** y suelta más guita. El tiempo de la revancha no pisa tu Récord Zak: va a su propio ranking, **Revancha Zak**.
 
+## Apariencia
+
+Al elegir el personaje, **✂ Apariencia** cambia cómo se ve sin tocar sus estadísticas ni su habilidad. También se cambia en plena partida desde la pausa; queda en la partida al guardarla.
+
+- **Conjuntos:** 48 conjuntos de ropa (24 masculinos y 24 femeninos), que cualquier personaje puede usar.
+- **Cabeza y ropa por separado:** la cabeza de un conjunto con la ropa de otro, o con la cabeza o la ropa original del personaje.
+- **Enterizos:** diez conjuntos no se separan, porque la capucha, el humo o el pelo largo van de la cabeza a la ropa: Asesino y Asesina de la bufanda, Hechicero encapuchado, los dos Espectros, Encapuchado blanco, Sacerdote, Sacerdotisa, Sacerdotisa del santuario y Ángel. Si cambiás una parte de un enterizo, la otra pasa a ser del mismo conjunto.
+- Con un conjunto puesto no se ve la armadura de El Taller, pero sigue protegiendo igual.
+
+Los dibujos salen de `tools/outfits-sheet.png`. Si la cambiás o le sumás conjuntos, corré `python tools/build_outfits.py` (necesita Pillow) y anotá los nombres nuevos en `src/outfits.js`.
+
 ## Personajes
 
 | Personaje | Vida | Fuerza | Velocidad | Resistencia | Inteligencia |
@@ -566,7 +577,7 @@ Se interpretó «aumenta el daño en un ×0,5» como **50% adicional**, por lo q
 
 ## Desarrollo y pruebas
 
-Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se dibuja en Canvas 2D con gráficos pixel art creados por código; no requiere imágenes, tipografías ni sonidos descargados.
+Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se dibuja en Canvas 2D con gráficos pixel art creados por código; no requiere tipografías ni sonidos descargados.
 
 - `src/data.js`: personajes, enemigos, jefes, artículos del almacén y reglas puras de estadísticas, experiencia y mejoras.
 - `src/world.js`: mapa, biomas, objetos y colisiones.
@@ -591,6 +602,8 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
+- `src/outfits.js` y `src/outfits-art.js`: los conjuntos de apariencia, cómo se combinan y sus dibujos (generados por `tools/build_outfits.py`).
+- `src/ui-looks.js`: la ventana para elegir la apariencia.
 - `src/ranking.js` y `src/config.js`: ranking local u online (Supabase).
 - `src/cloud.js`: cuentas y partidas en la nube (Supabase), y el borrado de la cuenta.
 - `sw.js`: el service worker que guarda los archivos del juego para que arranque sin conexión.
@@ -604,9 +617,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 253 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 256 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 124 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 36 de controles táctiles y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 143 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 36 de controles táctiles y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js

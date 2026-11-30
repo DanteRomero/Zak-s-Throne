@@ -11,6 +11,8 @@
   const ICONS = { fists: '✊', bow: '➶', sword: '⚔', stone: '◆', elemental: '✧' };
   let selected = 'gero', modalResume = false, modalBack = null, lastFocus = null, modalVersion = 0, suppressPause = false, slotsView = null;
   let lastPortrait = '', lastHud = 0, hasStarted = false;
+  // Apariencia elegida en la pantalla de personajes para la próxima aventura (src/outfits.js, ventana en ui-looks.js).
+  let pendingLook = null;
   const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
   const fmt = value => Number(number(value).toFixed(1)).toLocaleString('es-AR');
   const character = id => Zak.CHARACTERS.find(c => c.id === id) || Zak.CHARACTERS[0];
@@ -193,7 +195,7 @@
     // Detalle: retrato grande en su marco, estadísticas y lo que lo hace único.
     const detail = $('character-detail'); detail.replaceChildren();
     const c = character(selected), hero = el('div','choose-hero'), frame = el('div','sheet-frame'), big = el('canvas','sheet-portrait'), info = el('div','choose-info');
-    big.width = 120; big.height = 150; big.setAttribute('aria-hidden','true'); Zak.drawPortrait(big,c.id); frame.append(big);
+    big.width = 120; big.height = 150; big.setAttribute('aria-hidden','true'); Zak.drawPortrait(big,c.id,undefined,pendingLook); frame.append(big);
     info.append(el('span','sheet-kicker',c.abilityPassive ? 'HABILIDAD PASIVA' : 'HABILIDAD ACTIVA'),el('strong','sheet-name',c.name),el('p','choose-look',c.appearance)); hero.append(frame,info);
     const stats = el('div','choose-stats'), right = el('div','choose-traits'), benefits = el('div','traits sheet-traits stack');
     stats.append(el('h3','sheet-heading','Estadísticas')); statRows(stats,c.stats);
@@ -209,11 +211,13 @@
     if (check.name && check.error) { $('player-name').classList.add('invalid'); toast(check.error,true); } else Zak.Ranking.setName(check.name);
   });
   $('player-name').addEventListener('input', () => $('player-name').classList.remove('invalid'));
+  // Apariencia: va en la barra de abajo para que también se vea en el celular, donde el retrato grande no entra.
+  $('look-button').addEventListener('click', () => Zak.UI.showLooks({ characterId: selected, look: pendingLook, onDone: look => { pendingLook = look; hideModal(false); renderCharacters(); $('begin-adventure').focus(); } }));
   $('begin-adventure').addEventListener('click', () => {
     const check = Zak.Ranking.checkName($('player-name').value); $('player-name').value = check.name;
     if (check.error) { $('player-name').classList.add('invalid'); $('player-name').focus(); toast(check.error,true); return; }
     const name = Zak.Ranking.setName(check.name);
-    updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; submitScore(); });
+    updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; game.player.look = Zak.Outfits.clean(pendingLook); submitScore(); });
   function saveLabel(data) {
     const p = data.player || {};
     return character(p.characterId).name + ' · Nivel ' + Math.max(1,number(p.level));
@@ -458,16 +462,21 @@
     openModal('Un respiro en el camino', 'PARTIDA EN PAUSA', parent => {
       if (game.player) {
         const p = game.player, card = el('div','pause-card'), face = el('canvas','pause-portrait'), info = el('div','pause-info');
-        face.width = 40; face.height = 48; face.setAttribute('aria-hidden','true'); Zak.drawPortrait(face,p.characterId);
+        face.width = 40; face.height = 48; face.setAttribute('aria-hidden','true'); Zak.drawPortrait(face,p.characterId,undefined,p.look);
         info.append(el('strong','',saveLabel({player:p})),el('small','',(game.currentSlot ? 'Ranura ' + game.currentSlot : 'Todavía sin guardar') + ' · ' + Zak.formatTime(p.playTime || 0) + ' de aventura'));
         card.append(face,info,el('span','pause-coins','◉ ' + fmt(p.coins || 0))); parent.append(card);
       }
       const actions = el('div','modal-actions');
       actions.append(iconed(button('Continuar la aventura', () => hideModal(), 'button primary'),'▶'));
       const grid = el('div','pause-grid');
-      grid.append(iconed(button('Guardar partida', () => showSlots('save')),'💾'), iconed(button('Ranking de amigos', () => showRanking('level', showPause)),'♛'), iconed(button('Nombre en el ranking: ' + (game.player && game.player.rankName || Zak.Ranking.profile().name || '—'), showRankName),'✎'), ...(Zak.Cloud.available() ? [iconed(button('Cuenta y nube',showCloud),'☁')] : []), iconed(button('Opciones y controles',showSettings),'⚙'), iconed(button('Volver al inicio',requestMenu,'button secondary leave'),'⌂'));
+      grid.append(iconed(button('Guardar partida', () => showSlots('save')),'💾'), ...(game.player ? [iconed(button('Apariencia', showLookPause),'✂')] : []), iconed(button('Ranking de amigos', () => showRanking('level', showPause)),'♛'), iconed(button('Nombre en el ranking: ' + (game.player && game.player.rankName || Zak.Ranking.profile().name || '—'), showRankName),'✎'), ...(Zak.Cloud.available() ? [iconed(button('Cuenta y nube',showCloud),'☁')] : []), iconed(button('Opciones y controles',showSettings),'⚙'), iconed(button('Volver al inicio',requestMenu,'button secondary leave'),'⌂'));
       actions.append(grid); parent.append(actions); paragraph(parent,'La partida se guarda manualmente. Cerrá la pausa para seguir explorando.','hint');
     });
+  }
+  // Cambiar la apariencia en plena partida: queda en la partida al guardarla.
+  function showLookPause() {
+    const p = game.player;
+    Zak.UI.showLooks({ characterId: p.characterId, look: p.look, back: showPause, onDone: look => { p.look = look; lastPortrait = ''; toast('Apariencia cambiada. Guardá la partida para que quede.'); showPause(); } });
   }
   function showSettings() {
     const returnToPause = !!game.player && (game.state === 'playing' || game.state === 'paused');
@@ -522,7 +531,7 @@
       sheetTabs(parent,petPage ? 'pet' : 'me',pet);
       if (petPage) { Zak.UI.petSheet(parent,pet,id => showStats('pet',id)); return; }
       const hero = el('div','sheet-hero'), frame = el('div','sheet-frame'), portrait = el('canvas','sheet-portrait');
-      portrait.width = 120; portrait.height = 150; portrait.setAttribute('aria-label','Retrato de ' + c.name); Zak.drawPortrait(portrait,c.id);
+      portrait.width = 120; portrait.height = 150; portrait.setAttribute('aria-label','Retrato de ' + c.name); Zak.drawPortrait(portrait,c.id,undefined,p.look);
       frame.append(portrait,el('span','sheet-frame-level','NVL ' + p.level)); hero.append(frame);
       const info = el('div','sheet-info'), need = Zak.xpNeeded(p.level), bar = el('div','sheet-xp'), fill = el('i');
       fill.style.width = Math.min(100,Math.round(100 * p.xp / need)) + '%'; bar.append(fill);
@@ -879,7 +888,8 @@
     const sky = game.weatherNow ? game.weatherNow() : null, rainy = sky === 'rain' || sky === 'storm';
     text('hud-time',zakDimension ? '☾ NOCHE ETERNA' + (bloodMoon ? ' · LUNA ROJA' : '') : bloodMoon ? '☾ LUNA ROJA · ' + clockText : (sky ? Zak.WEATHER_NAMES[sky] : phase.icon + ' ' + phase.name.toUpperCase()) + ' · ' + clockText);
     $('hud-time').classList.toggle('blood-moon',bloodMoon);
-    if (lastPortrait !== c.id) { Zak.drawPortrait($('hud-portrait'),c.id); lastPortrait = c.id; }
+    const portraitKey = c.id + JSON.stringify(Zak.Outfits.clean(game.player.look));
+    if (lastPortrait !== portraitKey) { Zak.drawPortrait($('hud-portrait'),c.id,undefined,game.player.look); lastPortrait = portraitKey; }
     const statuses = [];
     if (bloodMoon) statuses.push('☾ Luna roja: x2 EXP y ◉');
     if (sky === 'rain') statuses.push('🌧 Lluvia: los peces pican más rápido');
@@ -1139,6 +1149,7 @@
     });
   }
   renderWeapons(); updateSound(); updateSaveCount();
+  Zak.Outfits.ready.then(() => { lastPortrait = ''; if (game.state === 'characters') renderCharacters(); });
   const migrated = migrateSlots();
   if (migrated.length) showApology(migrated);
   updateCloudStatus();
