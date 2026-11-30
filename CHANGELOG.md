@@ -6,6 +6,11 @@ Cada versión lista sus cambios agrupados por tipo:
 - **Change:** algo que ya existía y ahora funciona distinto.
 - **Fix:** un error corregido.
 
+## v2.47 — 2026-11-30
+* Change
+    - **La política de privacidad muestra el mail de contacto** (`contactEmail` en `src/config.js`) para pedir el borrado de datos.
+    - docs/CLOUD.md trae las plantillas en castellano de los mails de Supabase: confirmar la cuenta y cambiar la contraseña.
+
 ## v2.46 — 2026-11-30
 * Change
     - **«Boludo» ya se puede usar como apodo:** salió de la lista del filtro, en el juego y en la regla de Supabase (docs/RANKING.md).

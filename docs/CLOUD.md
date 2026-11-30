@@ -93,6 +93,34 @@ Con esto ya podés activar **Confirm email** (paso 2), que evita que alguien cre
 
 Si el remitente es un Gmail, algunos mails pueden ir a spam. Para que lleguen mejor hace falta un dominio propio verificado en Brevo (ahí sí hay que pagar el dominio).
 
+### Mails en castellano
+
+Supabase manda los mails en inglés. Para cambiarlos, abrí **Authentication → Emails → Templates** y reemplazá el asunto y el cuerpo de estas dos plantillas (el juego no usa las otras). `{{ .ConfirmationURL }}` tiene que quedar igual: Supabase lo cambia por el enlace de cada persona.
+
+**Confirm signup.** Asunto: `Confirmá tu cuenta de Zak's Throne`
+
+```html
+<div style="font-family:Georgia,serif;max-width:520px;margin:auto;padding:24px;background:#11251f;color:#efe6cf">
+  <p style="font:12px 'Courier New',monospace;letter-spacing:2px;color:#eac779;margin:0">ZAK'S THRONE</p>
+  <h2 style="margin:8px 0 16px">¡Bienvenido a la aventura!</h2>
+  <p>Para terminar de crear tu cuenta y que tus partidas se sincronicen en todos tus dispositivos, confirmá tu mail:</p>
+  <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="background:#eac779;color:#11251f;padding:12px 20px;text-decoration:none;font-weight:bold">Confirmar mi cuenta</a></p>
+  <p style="color:#b9b09a;font-size:14px">Si no creaste una cuenta en Zak's Throne, ignorá este mail.</p>
+</div>
+```
+
+**Reset Password.** Asunto: `Cambiá tu contraseña de Zak's Throne`
+
+```html
+<div style="font-family:Georgia,serif;max-width:520px;margin:auto;padding:24px;background:#11251f;color:#efe6cf">
+  <p style="font:12px 'Courier New',monospace;letter-spacing:2px;color:#eac779;margin:0">ZAK'S THRONE</p>
+  <h2 style="margin:8px 0 16px">¿Te olvidaste la contraseña?</h2>
+  <p>Tocá el botón para elegir una nueva. El juego se abre y te la pide ahí mismo.</p>
+  <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="background:#eac779;color:#11251f;padding:12px 20px;text-decoration:none;font-weight:bold">Elegir una contraseña nueva</a></p>
+  <p style="color:#b9b09a;font-size:14px">Si no lo pediste, ignorá este mail: tu contraseña sigue igual.</p>
+</div>
+```
+
 ## 5. Publicar
 
 Subí el juego a GitHub como siempre. No hay claves nuevas: usa las de `src/config.js`.
