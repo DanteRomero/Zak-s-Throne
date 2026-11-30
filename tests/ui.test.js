@@ -244,6 +244,8 @@
   {const read=path=>{const x=new XMLHttpRequest();x.open('GET',path,false);x.send();return x.responseText;};
    const sw=read('sw.js'),files=[...read('index.html').matchAll(/(?:src|href)="((?:src|icons)\/[^"]+|manifest\.webmanifest)"/g)].map(m=>m[1]);
    assert('El service worker guarda todos los archivos que carga el juego',files.length>25&&files.every(f=>sw.includes("'"+f+"'")));
+   const changelog=read('CHANGELOG.md'),versions=(changelog.match(/^## v\d+\.\d+/gm)||[]).length;
+   assert('El registro de cambios tiene a lo sumo 15 versiones, la actual arriba ('+versions+')',versions>0&&versions<=15&&changelog.includes('## '+document.querySelector('#menu-footer span:last-child').textContent.trim().split(' ')[0]+' —'));
    assert('Y la política de privacidad, que existe y explica cómo borrar los datos',sw.includes("'privacidad.html'")&&read('privacidad.html').includes('Cómo borrar tus datos'));
    const RESUME='zak.throne.resume.v1',slotKeys=[1,2,3].map(n=>'zak.throne.save.'+n);
    const setHidden=value=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>value});document.dispatchEvent(new Event('visibilitychange'));};

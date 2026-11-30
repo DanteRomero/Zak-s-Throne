@@ -6,7 +6,7 @@ Juego de navegador en JavaScript puro, sin dependencias ni paso de compilación:
 
 1. **Corré los tests** (ver abajo). Si alguno falla, no hagas push: arreglalo o avisá qué falló.
 2. **Sumá la versión nueva** en estos tres lugares:
-   - `CHANGELOG.md`: entrada arriba de todo con `## vX.Y — AAAA-MM-DD`, seguida de `* Feature`, `* Change` o `* Fix`, cada uno con líneas `- cambio concreto`.
+   - `CHANGELOG.md`: entrada arriba de todo con `## vX.Y — AAAA-MM-DD`, seguida de `* Feature`, `* Change` o `* Fix`, cada uno con líneas `- cambio concreto`. Quedan solo las últimas 15 versiones: al sumar una, borrá la más vieja (las anteriores siguen en el historial de git).
    - `index.html`: la versión del pie de página.
    - `README.md`: la línea «Versión actual».
 3. **Hacé commit y push directo a `main`**, salvo que se pida una rama o un pull request. El mensaje del commit es la versión, por ejemplo `v2.17`.
