@@ -121,38 +121,51 @@
     }
   }
   // Cuerpo del personaje: un solo dibujo para el contorno, el color y el destello.
-  function characterBody(c, id, L, v, time) {
-    const { side, back, frame, moving, attacking, weapon, blink, up } = v, fat = L.fat;
+  // dress (src/outfits.js, Z.Outfits.dress): la ropa y la cabeza de un conjunto. Reemplazan las del personaje con la
+  // misma animación; lo que queda en null sale como siempre.
+  function characterBody(c, id, L, v, time, dress = null) {
+    const { side, back, frame, moving, attacking, weapon, blink, up } = v;
+    const B = dress && dress.body, H = dress && dress.head;
+    // Con ropa de conjunto el cuerpo no lleva los detalles del personaje, y todos usan el mismo talle.
+    const bid = B ? "" : id, fat = B ? 0 : L.fat, smoke = !!B && B.layers.some(l => l.type === "smoke");
+    const skin = H ? dress.skin : L.skin, skinShade = H ? dress.skinShade : L.skinShade;
+    const LB = B ? { shirt: B.shirt, shade: B.shade, light: B.light, pants: B.pants === "skin" ? skin : B.pants, pantsShade: B.pants === "skin" ? skinShade : B.pantsShade, boot: B.boot } : L;
     const swing = moving ? (frame === 0 ? 1 : frame === 2 ? -1 : 0) : 0;
-    // Piernas: de frente una se levanta; de costado se abren como un paso real.
-    if (side) {
+    // Piernas: de frente una se levanta; de costado se abren como un paso real. Los espectros flotan.
+    if (smoke) { /* sin piernas */ } else if (side) {
       const stride = swing * 3, passLift = moving && frame % 2 ? 1 : 0;
-      rect(c, -2 - stride, -7, 4, 5, L.pantsShade); rect(c, -2 - stride, -2, 5, 2, L.boot);
-      rect(c, -2 + stride, -7, 4, 5 - passLift, L.pants); rect(c, -2 + stride, -2 - passLift, 5, 2, L.boot);
+      rect(c, -2 - stride, -7, 4, 5, LB.pantsShade); rect(c, -2 - stride, -2, 5, 2, LB.boot);
+      rect(c, -2 + stride, -7, 4, 5 - passLift, LB.pants); rect(c, -2 + stride, -2 - passLift, 5, 2, LB.boot);
     } else {
       const liftL = swing > 0 ? 2 : 0, liftR = swing < 0 ? 2 : 0;
-      rect(c, -5 - fat, -7, 4, 5 - liftL, L.pants); rect(c, 1, -7, 4 + fat, 5 - liftR, L.pants);
-      rect(c, -2 - fat, -7, 1, 5 - liftL, L.pantsShade); rect(c, 4 + fat, -7, 1, 5 - liftR, L.pantsShade);
-      rect(c, id === "pepe" ? -6 : -5 - fat, -2 - liftL, id === "pepe" ? 6 : 5, 2, L.boot); rect(c, 1, -2 - liftR, id === "pepe" ? 6 : 5 + fat, 2, L.boot);
+      rect(c, -5 - fat, -7, 4, 5 - liftL, LB.pants); rect(c, 1, -7, 4 + fat, 5 - liftR, LB.pants);
+      rect(c, -2 - fat, -7, 1, 5 - liftL, LB.pantsShade); rect(c, 4 + fat, -7, 1, 5 - liftR, LB.pantsShade);
+      rect(c, bid === "pepe" ? -6 : -5 - fat, -2 - liftL, bid === "pepe" ? 6 : 5, 2, LB.boot); rect(c, 1, -2 - liftR, bid === "pepe" ? 6 : 5 + fat, 2, LB.boot);
     }
     c.translate(0, up);
-    const hand = id === "fede" ? "#b4424b" : id === "pepe" ? "#ebd776" : L.skin, sleeve = id === "pepe" ? "#ebd776" : id === "mer" ? L.skin : L.shade;
+    if (B) dressLayers(c, B, "lower", v, swing, time);
+    const bare = H ? skin : id === "pepe" ? "#ebd776" : L.skin;
+    const hand = B ? B.glove || bare : id === "fede" ? "#b4424b" : id === "pepe" ? "#ebd776" : L.skin;
+    const sleeve = B ? (B.sleeve === "skin" ? bare : B.sleeve || B.shade) : id === "pepe" ? "#ebd776" : id === "mer" ? L.skin : L.shade;
+    const sleeveBack = B ? (B.sleeve === "skin" ? skinShade : B.sleeveShade || B.shade) : L.shade, handBack = B ? B.gloveShade || skinShade : L.skinShade;
     const armL = moving ? swing : 0, armR = moving ? -swing : 0, reach = attacking ? (side ? 5 : 0) : 0;
     const showWeapon = weapon && !attacking && weapon !== "fists";
     if (back && showWeapon) heldWeapon(c, weapon, 9 + fat, armR, time);
-    if (side) { rect(c, -1 - swing * 2, -14, 3, 6, L.shade); rect(c, -1 - swing * 2, -9, 3, 2, L.skinShade); }
+    if (side) { rect(c, -1 - swing * 2, -14, 3, 6, sleeveBack); rect(c, -1 - swing * 2, -9, 3, 2, handBack); }
+    if (B) dressLayers(c, B, "behind", v, swing, time);
     // Torso
     const tx = side ? -4 - fat : -5 - fat, tw = side ? 8 + fat * 2 : 10 + fat * 2;
-    rect(c, tx, -15, tw, 9, L.shirt); rect(c, tx, -8, tw, 2, L.shade); rect(c, tx + tw - 1, -15, 1, 8, L.shade); rect(c, tx, -15, 1, 7, L.light);
+    rect(c, tx, -15, tw, 9, LB.shirt); rect(c, tx, -8, tw, 2, LB.shade); rect(c, tx + tw - 1, -15, 1, 8, LB.shade); rect(c, tx, -15, 1, 7, LB.light);
     if (!back && !side) {
-      if (id === "tena") { rect(c, -4, -15, 2, 8, "#b94e46"); rect(c, 1, -15, 2, 8, "#b94e46"); rect(c, 3, -13, 1, 2, "#dcbe72"); }
-      if (id === "dante") { rect(c, -2, -12, 4, 1, "#d1dfc7"); rect(c, -1, -11, 2, 2, "#93b7a7"); }
-      if (id === "fede") { rect(c, -1, -14, 2, 5, "#422e39"); rect(c, -3, -13, 6, 1, "#422e39"); rect(c, -2, -11, 4, 1, "#422e39"); rect(c, -5, -8, 3, 2, "#344e72"); rect(c, 2, -8, 3, 2, "#344e72"); }
+      if (bid === "tena") { rect(c, -4, -15, 2, 8, "#b94e46"); rect(c, 1, -15, 2, 8, "#b94e46"); rect(c, 3, -13, 1, 2, "#dcbe72"); }
+      if (bid === "dante") { rect(c, -2, -12, 4, 1, "#d1dfc7"); rect(c, -1, -11, 2, 2, "#93b7a7"); }
+      if (bid === "fede") { rect(c, -1, -14, 2, 5, "#422e39"); rect(c, -3, -13, 6, 1, "#422e39"); rect(c, -2, -11, 4, 1, "#422e39"); rect(c, -5, -8, 3, 2, "#344e72"); rect(c, 2, -8, 3, 2, "#344e72"); }
     } else if (side && !back) {
-      if (id === "tena") rect(c, 0, -15, 2, 8, "#b94e46");
-      if (id === "fede") { rect(c, -1, -14, 2, 5, "#422e39"); rect(c, -4, -8, 8, 2, "#344e72"); }
-    } else if (back && id === "tena") { rect(c, -3, -14, 1, 5, "#aa453f"); rect(c, 2, -14, 1, 5, "#aa453f"); rect(c, -1, -12, 2, 1, "#b69753"); }
-    if (id === "mer") merDress(c, v, tx, tw, swing);
+      if (bid === "tena") rect(c, 0, -15, 2, 8, "#b94e46");
+      if (bid === "fede") { rect(c, -1, -14, 2, 5, "#422e39"); rect(c, -4, -8, 8, 2, "#344e72"); }
+    } else if (back && bid === "tena") { rect(c, -3, -14, 1, 5, "#aa453f"); rect(c, 2, -14, 1, 5, "#aa453f"); rect(c, -1, -12, 2, 1, "#b69753"); }
+    if (bid === "mer") merDress(c, v, tx, tw, swing);
+    if (B) dressLayers(c, B, "torso", v, swing, time);
     // Brazos
     if (side) {
       const ax = -1 + swing * 2;
@@ -162,11 +175,13 @@
       rect(c, -8 - fat, -14 + armL, 3, 6, sleeve); rect(c, -8 - fat, -9 + armL, 3, 3, hand);
       if (attacking) { rect(c, 5 + fat, -15, 3, 5, sleeve); rect(c, 5 + fat, -11, 3, 2, hand); }
       else { rect(c, 5 + fat, -14 + armR, 3, 6, sleeve); rect(c, 5 + fat, -9 + armR, 3, 3, hand); if (!back && showWeapon) heldWeapon(c, weapon, 9 + fat, armR, time); }
-      if (id === "pepe") { rect(c, -9, -14 + armL, 3, 6, "#ebd776"); if (!attacking) rect(c, 7, -14 + armR, 3, 6, "#ebd776"); }
+      if (bid === "pepe") { rect(c, -9, -14 + armL, 3, 6, "#ebd776"); if (!attacking) rect(c, 7, -14 + armR, 3, 6, "#ebd776"); }
       // Mer: tiras de hoja en los hombros y brazaletes de cuero en los antebrazos.
-      if (id === "mer") { rect(c, -8, -14 + armL, 3, 1, MER.dress); rect(c, -8, -10 + armL, 3, 1, MER.wrap); rect(c, 5, -14 + (attacking ? -1 : armR), 3, 1, MER.dress); if (!attacking) rect(c, 5, -10 + armR, 3, 1, MER.wrap); }
+      if (bid === "mer") { rect(c, -8, -14 + armL, 3, 1, MER.dress); rect(c, -8, -10 + armL, 3, 1, MER.wrap); rect(c, 5, -14 + (attacking ? -1 : armR), 3, 1, MER.dress); if (!attacking) rect(c, 5, -10 + armR, 3, 1, MER.wrap); }
     }
+    if (B) dressLayers(c, B, "over", v, swing, time);
     // Cabeza
+    if (H) { dressedHead(c, H, v, skin, skinShade, time); return; }
     const fx = side ? 2 : 0;
     if (id === "fede") {
       rect(c, -5, -24, 10, 10, "#c54a4c"); rect(c, -6, -22, 12, 6, "#c54a4c"); rect(c, -5, -23, 10, 1, "#e1695b"); rect(c, -6, -19, 12, 1, "#8d3c48");
@@ -269,8 +284,8 @@
     } else if (weapon === "stone") {
       if (k < .5) { const r = 4 + k * 22; rect(c, Math.cos(angle) * r - 2, Math.sin(angle) * r - 2, 5, 4, "#606a70"); rect(c, Math.cos(angle) * r - 1, Math.sin(angle) * r - 2, 3, 2, "#a8b3ad"); }
     } else {
-      const look = LOOKS[p.characterId] || LOOKS.pepe, r = 7 + Math.sin(k * Math.PI) * 13, sx = -Math.sin(angle) * 6, sy = Math.cos(angle) * 4, fx = sx + Math.cos(angle) * r, fy = sy + Math.sin(angle) * r;
-      sprite(c, P.ink, false, () => { Px.line(c, sx + Math.cos(angle) * 3, sy + Math.sin(angle) * 3, fx, fy, p.characterId === "mer" ? look.skin : look.shade, 3); rect(c, fx - 3, fy - 3, 6, 6, p.characterId === "fede" ? "#b4424b" : look.skin); rect(c, fx - 2, fy - 3, 3, 1, "#ffffff55"); });
+      const look = LOOKS[p.characterId] || LOOKS.pepe, limb = Z.Outfits && Z.Outfits.limbs(p.look, p.characterId, look), r = 7 + Math.sin(k * Math.PI) * 13, sx = -Math.sin(angle) * 6, sy = Math.cos(angle) * 4, fx = sx + Math.cos(angle) * r, fy = sy + Math.sin(angle) * r;
+      sprite(c, P.ink, false, () => { Px.line(c, sx + Math.cos(angle) * 3, sy + Math.sin(angle) * 3, fx, fy, limb ? limb.sleeve : p.characterId === "mer" ? look.skin : look.shade, 3); rect(c, fx - 3, fy - 3, 6, 6, limb ? limb.hand : p.characterId === "fede" ? "#b4424b" : look.skin); rect(c, fx - 2, fy - 3, 3, 1, "#ffffff55"); });
       if (k >= .34 && k <= .67) for (let i = 0; i < 4; i++) { const a = angle + i * Math.PI / 2 + .78, d = 4 + k * 5; rect(c, fx + Math.cos(angle) * 6 + Math.cos(a) * d, fy + Math.sin(angle) * 6 + Math.sin(a) * d, 2, 2, "#f6e2b8"); }
     }
     c.restore();
@@ -293,7 +308,7 @@
     const right = p.dir === "right" || p.dir === "down", bs = right ? 1 : -1, { t, lift } = toolPose(g);
     const local = .6 + (-2.05 - .6) * lift, a = right ? local : Math.PI - local, cos = Math.cos(a), sin = Math.sin(a);
     const ox = Math.round(p.x) + bs * 4, oy = Math.round(p.y) - 12, hx = ox + cos * 13, hy = oy + sin * 13;
-    const look = LOOKS[p.characterId] || LOOKS.pepe, hand = p.characterId === "fede" ? "#b4424b" : p.characterId === "pepe" ? "#ebd776" : look.skin;
+    const look = LOOKS[p.characterId] || LOOKS.pepe, limb = Z.Outfits && Z.Outfits.limbs(p.look, p.characterId, look), hand = limb ? limb.hand : p.characterId === "fede" ? "#b4424b" : p.characterId === "pepe" ? "#ebd776" : look.skin;
     // Del lado que corta (hacia donde baja): `side(y, h)` da vuelta la cabeza cuando mira a la izquierda.
     const side = (y, h) => bs > 0 ? y : -y - h, head = (x, y, w, h, color) => rrect(c, hx, hy, a, x, side(y, h), w, h, color);
     sprite(c, P.ink, false, () => {
@@ -324,27 +339,289 @@
     rect(c, -6, -8, 12, 2, dark); rect(c, -1, -8, 2, 2, light);
     c.restore();
   }
-  // Personaje con apariencia elegida (src/outfits.js). Si una parte es la original, sale del dibujo de siempre,
-  // recortado en el cuello y corrido para que encaje con el conjunto. La armadura no se dibuja encima: el conjunto manda.
-  const PLAIN_NECK = 15;
-  function clipped(c, from, to, draw) {
-    const S = Px.scale; c.save(); c.beginPath(); c.rect(-60 * S, from * S, 120 * S, (to - from) * S); c.clip(); draw(); c.restore();
-  }
-  function outfitBody(c, id, L, v, time, look) {
-    const view = v.side ? "side" : v.back ? "back" : "front", O = Z.Outfits, neck = O.NECK, rise = neck - PLAIN_NECK;
-    const weapon = v.weapon && !v.attacking ? v.weapon : null, still = { ...v, weapon: null, up: 0 };
-    c.translate(0, Math.round(v.up * Px.scale));
-    if (weapon && v.back) heldWeapon(c, weapon, 8, 0, time);
-    if (look.head && look.body) O.draw(c, look, view);
-    else if (look.body) {
-      O.piece(c, look.body, view, "body");
-      // Cabeza original sobre el conjunto: se sube lo que el conjunto es más alto hasta el cuello.
-      c.save(); c.translate(0, -rise * Px.scale); clipped(c, -60, -PLAIN_NECK, () => characterBody(c, id, L, still, time)); c.restore();
-    } else {
-      clipped(c, -PLAIN_NECK, 4, () => characterBody(c, id, L, still, time));
-      c.save(); c.translate(0, rise * Px.scale); O.piece(c, look.head, view, "head"); c.restore();
+  // ---------- Apariencia: capas de los conjuntos (src/outfits.js) ----------
+  // Se dibujan dentro de characterBody, con el mismo balanceo, el contorno y el destello del personaje.
+  // stage: "lower" (sobre las piernas), "behind" (detrás del torso), "torso" (encima del torso) y "over" (sobre los brazos).
+  function dressLayers(c, B, stage, v, swing, time) {
+    const { side, back, moving, frame } = v, flap = moving && frame % 2 ? 1 : 0, front = !side && !back;
+    for (const l of B.layers) {
+      const C = l.color, CL = l.colorLight, CS = l.colorShade;
+      switch (l.type) {
+        case "robe": // túnica hasta los tobillos: el ruedo se mece al caminar y asoman las botas
+          if (stage !== "lower") break;
+          if (side) { rect(c, -4, -8, 9, 5, C); rect(c, -5 - swing, -4, 10, 2, C); rect(c, -5 - swing, -3, 10, 1, l.trim); rect(c, 4, -8, 1, 4, CS); }
+          else {
+            rect(c, -6, -8, 12, 5, C); rect(c, -7 + swing, -4, 14, 2, C); rect(c, -7 + swing, -3, 14, 1, l.trim); rect(c, -6, -8, 1, 4, CL); rect(c, 5, -8, 1, 4, CS);
+            if (l.center && front) rect(c, -1, -8, 2, 5, l.trim);
+            if (l.runes && front) { rect(c, -4, -6, 1, 1, l.runes); rect(c, 3, -5, 1, 1, l.runes); rect(c, -3, -4, 1, 1, l.runes); }
+          }
+          break;
+        case "dress": // pollera corta con vuelo
+          if (stage !== "lower") break;
+          if (side) { rect(c, -5, -8, 10, 2, C); rect(c, -6 - flap, -6, 11, 2, C); rect(c, -6 - flap, -5, 11, 1, l.trim); }
+          else {
+            rect(c, -6, -8, 12, 2, C); rect(c, -7, -6, 14, 2, C); rect(c, -7 + flap, -5, 14, 1, l.trim);
+            if (front) { rect(c, -4, -6, 1, 1, CS); rect(c, -1, -6, 1, 1, CS); rect(c, 2, -6, 1, 1, CS); }
+          }
+          break;
+        case "coat": // abrigo abierto: deja ver la ropa de abajo; el largo cubre los muslos y se abre al caminar
+          if (stage === "lower" && l.long) {
+            if (side) { rect(c, -5, -8, 7, 5, C); rect(c, -6 - flap, -4, 4, 1, C); rect(c, 1, -8, 1, 5, l.trim); }
+            else if (back) { rect(c, -6, -8, 12, 5, C); rect(c, 0, -6, 1, 3, CS); rect(c, -6, -8, 1, 4, CL); }
+            else { rect(c, -6 - flap, -8, 4, 5, C); rect(c, 2 + flap, -8, 4, 5, C); rect(c, -3 - flap, -8, 1, 5, l.trim); rect(c, 2 + flap, -8, 1, 5, l.trim); }
+          }
+          if (stage === "torso") {
+            if (side) { rect(c, -4, -15, 6, 9, C); rect(c, 2, -15, 1, 9, l.trim); rect(c, -4, -15, 1, 7, CL); }
+            else if (back) { rect(c, -5, -15, 10, 9, C); rect(c, -5, -15, 1, 7, CL); rect(c, 4, -15, 1, 8, CS); }
+            else { rect(c, -5, -15, 3, 9, C); rect(c, 2, -15, 3, 9, C); rect(c, -2, -15, 1, 9, l.trim); rect(c, 1, -15, 1, 9, l.trim); rect(c, -5, -15, 1, 7, CL); rect(c, 4, -15, 1, 8, CS); }
+          }
+          break;
+        case "cape": // capa: de frente se ven los bordes; de costado y de espaldas flamea al caminar
+          if (stage === "behind" && side) { rect(c, -7 - flap, -15, 4, 12, C); rect(c, -8 - flap, -6, 2, 3, C); rect(c, -4, -15, 1, 10, l.lining); }
+          else if (stage === "behind" && front) { rect(c, -7, -15, 2, 11, C); rect(c, 5, -15, 2, 11, C); rect(c, -6, -15, 1, 10, l.lining); rect(c, 5, -15, 1, 10, l.lining); }
+          else if (stage === "over" && back) { rect(c, -6, -16, 12, 13, C); rect(c, -6, -16, 12, 1, l.lining); rect(c, -6, -15, 1, 11, CL); rect(c, 5, -15, 1, 11, CS); rect(c, -5 + flap * 2, -3, 4, 1, CS); }
+          break;
+        case "armor": // peto y hombreras; glow: las luces de las armaduras mágicas
+          if (stage === "torso" && !l.pads) {
+            if (side) { rect(c, -3, -15, 6, 6, l.metal); rect(c, -2, -15, 4, 1, l.metalLight); if (l.glow) rect(c, 1, -12, 1, 2, l.glow); }
+            else if (back) { rect(c, -4, -15, 8, 6, l.metal); rect(c, -1, -15, 2, 6, l.metalShade); }
+            else { rect(c, -4, -15, 8, 6, l.metal); rect(c, -3, -15, 6, 1, l.metalLight); rect(c, -1, -13, 2, 3, l.metalShade); rect(c, -4, -10, 8, 1, l.metalShade); if (l.glow) rect(c, -1, -12, 2, 1, l.glow); }
+          }
+          if (stage === "over") {
+            if (side) { rect(c, -3, -17, 5, 3, l.metal); rect(c, -2, -17, 3, 1, l.metalLight); }
+            else {
+              rect(c, -9, -16, 4, 3, l.metal); rect(c, 5, -16, 4, 3, l.metal); rect(c, -8, -16, 2, 1, l.metalLight); rect(c, 6, -16, 2, 1, l.metalLight); rect(c, -9, -14, 4, 1, l.metalShade); rect(c, 5, -14, 4, 1, l.metalShade);
+              if (l.glow) { rect(c, -8, -15, 2, 1, l.glow); rect(c, 6, -15, 2, 1, l.glow); }
+            }
+          }
+          break;
+        case "tabard": // sobreveste con cruz
+          if (stage !== "torso") break;
+          if (side) { rect(c, -1, -15, 4, 11, C); if (l.cross) rect(c, 0, -13, 2, 4, l.cross); }
+          else { rect(c, -3, -15, 6, 11, C); rect(c, -3, -15, 1, 11, CL); if (l.cross) { rect(c, -1, -14, 2, 7, l.cross); rect(c, -3, -12, 6, 2, l.cross); } }
+          break;
+        case "belt":
+          if (stage !== "torso") break;
+          if (side) { rect(c, -4, -8, 8, 1, C); rect(c, 1, -8, 2, 1, l.buckle); } else { rect(c, -5, -8, 10, 1, C); if (front) rect(c, -1, -8, 2, 1, l.buckle); }
+          break;
+        case "tie":
+          if (stage !== "torso") break;
+          if (front) { rect(c, -1, -15, 2, 1, C); rect(c, 0, -14, 1, 5, C); } else if (side) rect(c, 3, -15, 1, 4, C);
+          break;
+        case "suspenders":
+          if (stage !== "torso") break;
+          if (front) { rect(c, -4, -15, 1, 7, C); rect(c, 3, -15, 1, 7, C); }
+          else if (back) { rect(c, -3, -15, 1, 7, C); rect(c, 2, -15, 1, 7, C); rect(c, -2, -12, 4, 1, C); }
+          else rect(c, 0, -15, 1, 7, C);
+          break;
+        case "lapels": // saco: solapas claras y corbata
+          if (stage !== "torso") break;
+          if (front) { rect(c, -2, -15, 4, 1, C); rect(c, -1, -14, 2, 3, C); rect(c, 0, -14, 1, 4, l.tie); rect(c, -3, -15, 1, 4, B.light); rect(c, 2, -15, 1, 4, B.shade); }
+          else if (side) rect(c, 2, -15, 2, 2, C);
+          break;
+        case "sash": // faja cruzada
+          if (stage !== "torso") break;
+          if (side) rect(c, -2, -12, 6, 1, C);
+          else for (let i = 0; i < 7; i++) rect(c, back ? 2 - i : -4 + i, -15 + i, 2, 1, C);
+          break;
+        case "leaves": // hojas cosidas
+          if (stage !== "torso") break;
+          if (side) { rect(c, -2, -12, 2, 1, C); rect(c, 1, -10, 2, 1, C); }
+          else { rect(c, -4, -13, 2, 1, C); rect(c, 2, -11, 2, 1, C); rect(c, -2, -9, 2, 1, C); rect(c, 3, -14, 1, 1, C); rect(c, -1, -12, 1, 1, CS); }
+          break;
+        case "bow": // moño
+          if (stage !== "torso") break;
+          if (front) { rect(c, -3, -15, 6, 2, C); rect(c, -1, -13, 2, 2, C); rect(c, -1, -15, 2, 1, CL); }
+          else if (side) rect(c, 2, -15, 2, 2, C);
+          else rect(c, -2, -9, 4, 2, C);
+          break;
+        case "apron": // delantal
+          if (stage !== "torso") break;
+          if (front) { rect(c, -3, -13, 6, 9, C); rect(c, -3, -15, 1, 2, C); rect(c, 2, -15, 1, 2, C); rect(c, -3, -5, 6, 1, CS); }
+          else if (side) rect(c, 2, -13, 2, 9, C);
+          else rect(c, -2, -9, 4, 2, C);
+          break;
+        case "collar": // cuello de piel o de tela
+          if (stage !== "over") break;
+          if (side) { rect(c, -4, -16, 8, 2, C); rect(c, -4, -16, 3, 1, CL); }
+          else { rect(c, -6, -16, 12, 2, C); rect(c, -6, -14, 2, 1, C); rect(c, 4, -14, 2, 1, C); rect(c, -5, -16, 4, 1, CL); }
+          break;
+        case "hooddown": // capucha bajada, en la espalda
+          if (stage !== "over") break;
+          if (back) { rect(c, -5, -17, 10, 4, C); rect(c, -5, -17, 10, 1, CL); rect(c, -4, -14, 8, 1, CS); }
+          else if (side) { rect(c, -5, -17, 4, 4, C); rect(c, -5, -17, 4, 1, CL); }
+          else { rect(c, -6, -16, 2, 2, C); rect(c, 4, -16, 2, 2, C); }
+          break;
+        case "scarf": // bufanda: la punta flamea al caminar
+          if (stage !== "over") break;
+          if (side) { rect(c, -3, -16, 7, 2, C); rect(c, -5 - flap, -15, 2, 5, C); rect(c, -3, -16, 7, 1, CL); }
+          else { rect(c, -5, -16, 10, 2, C); rect(c, -5, -16, 10, 1, CL); if (front) { rect(c, 2, -14, 2, 4, C); rect(c, 2, -11, 2, 1, CS); } else rect(c, -3 + flap, -14, 2, 5, C); }
+          break;
+        case "smoke": // humo en vez de piernas
+          if (stage !== "lower") break;
+          for (let k = 0; k < 5; k++) {
+            const t = (time * 1.4 + k * .21) % 1, x = -6 + k * 3 + Math.round(Math.sin(time * 3 + k * 1.7)), y = -4 + Math.round(t * 4);
+            rect(c, x, y, t > .6 ? 2 : 3, 2, k % 2 ? C : CS);
+          }
+          break;
+        case "wings": // alas: asoman de frente y se abren de espaldas
+          if (stage === "behind" && front) { rect(c, -11, -18 - flap, 4, 7, C); rect(c, 7, -18 - flap, 4, 7, C); rect(c, -11, -12 - flap, 3, 1, CS); rect(c, 8, -12 - flap, 3, 1, CS); }
+          else if (stage === "behind" && side) { rect(c, -10, -19 - flap, 6, 8, C); rect(c, -10, -13 - flap, 4, 1, CS); rect(c, -9, -19 - flap, 3, 1, CL); }
+          else if (stage === "over" && back) {
+            rect(c, -12, -19 - flap, 6, 10, C); rect(c, 6, -19 - flap, 6, 10, C);
+            rect(c, -11, -15 - flap, 4, 1, CS); rect(c, 7, -15 - flap, 4, 1, CS); rect(c, -12, -11 - flap, 3, 1, CS); rect(c, 9, -11 - flap, 3, 1, CS);
+          }
+          break;
+      }
     }
-    if (weapon && !v.back) heldWeapon(c, weapon, v.side ? 3 : 6, 0, time);
+  }
+  // Pelo de los conjuntos, sobre la forma de cabeza de siempre.
+  function hairStyle(c, H, v) {
+    const h = H.hair, hs = H.hairShade, { side, back } = v;
+    rect(c, -5, -24, 10, 3, h); rect(c, -6, -22, 2, 4, h);
+    if (back) rect(c, -5, -22, 11, 7, h); else if (side) rect(c, -5, -22, 4, 6, h); else rect(c, 4, -22, 2, 2, h);
+    rect(c, -3, -24, 5, 1, "#ffffff22");
+    if (H.style === "messy") { rect(c, -6, -25, 3, 3, h); rect(c, -2, -25, 3, 3, h); rect(c, 3, -24, 3, 3, h); rect(c, -6, -19, 2, 3, h); if (!side) rect(c, 5, -19, 2, 3, h); }
+    else if (H.style === "spiky") { rect(c, -6, -26, 2, 2, h); rect(c, -3, -27, 2, 3, h); rect(c, 1, -26, 2, 2, h); rect(c, 4, -25, 2, 2, h); rect(c, -3, -27, 1, 1, "#ffffff44"); }
+    else if (H.style === "bob") {
+      if (back) { rect(c, -6, -23, 12, 9, h); rect(c, -5, -15, 10, 1, hs); }
+      else if (side) { rect(c, -6, -22, 5, 8, h); rect(c, -6, -15, 4, 1, hs); }
+      else { rect(c, -7, -22, 2, 8, h); rect(c, 5, -22, 2, 8, h); rect(c, -5, -22, 10, 1, h); rect(c, -7, -15, 2, 1, hs); rect(c, 5, -15, 2, 1, hs); }
+    } else if (H.style === "long") {
+      if (back) { rect(c, -6, -22, 12, 15, h); rect(c, -2, -14, 1, 6, hs); rect(c, 2, -16, 1, 7, hs); }
+      else if (side) { rect(c, -6, -22, 5, 13, h); rect(c, -5, -12, 1, 4, hs); }
+      else { rect(c, -7, -22, 2, 11, h); rect(c, 5, -22, 2, 11, h); rect(c, -5, -22, 10, 1, h); rect(c, -7, -12, 2, 1, hs); rect(c, 5, -12, 2, 1, hs); }
+    } else if (H.style === "ponytail") {
+      if (back) { rect(c, -1, -21, 3, 10, h); rect(c, 0, -13, 1, 3, hs); }
+      else if (side) { rect(c, -8, -22, 3, 3, h); rect(c, -9, -20, 2, 8, h); rect(c, -9, -13, 2, 1, hs); }
+      else rect(c, -8, -21, 2, 6, h);
+    }
+  }
+  // Lo que se lleva en la cabeza: cascos, sombreros, capuchas, máscaras, coronas…
+  function headGear(c, g, v, skin, time) {
+    const { side, back, blink } = v, ink = "#1b2321", C = g.color, CL = g.colorLight, CS = g.colorShade;
+    switch (g.type) {
+      case "helmet": {
+        const M = g.metal, ML = g.metalLight, MS = g.metalShade, horn = g.hornColor;
+        if (g.visor === "open" && !back) {
+          rect(c, -4, -27, 8, 1, M); rect(c, -6, -26, 12, 4, M); rect(c, -4, -27, 3, 1, ML);
+          if (side) { rect(c, -6, -22, 5, 8, M); rect(c, -6, -15, 4, 1, MS); }
+          else { rect(c, -6, -22, 2, 7, M); rect(c, 4, -22, 2, 7, M); rect(c, -6, -16, 2, 1, MS); rect(c, 4, -16, 2, 1, MS); }
+        } else {
+          // Casco redondeado: las esquinas de arriba quedan libres.
+          rect(c, -4, -27, 8, 1, M); rect(c, -5, -26, 10, 1, M); rect(c, -6, -25, 12, 11, M); rect(c, -4, -27, 3, 1, ML); rect(c, -6, -24, 1, 8, ML); rect(c, -6, -15, 12, 1, MS); rect(c, 5, -25, 1, 10, MS);
+          if (back) rect(c, -1, -26, 2, 11, MS);
+          else if (side) { rect(c, 1, -20, 5, 1, ink); if (g.visor === "glow") rect(c, 3, -20, 2, 1, g.glow); }
+          else {
+            rect(c, -4, -20, 8, 1, ink); rect(c, -1, -25, 2, 4, MS);
+            if (g.visor === "t") rect(c, -1, -20, 2, 4, ink);
+            if (g.visor === "glow") { rect(c, -3, -20, 2, 1, g.glow); rect(c, 1, -20, 2, 1, g.glow); }
+          }
+        }
+        if (g.crest) rect(c, -1, -29, 2, 3, g.crest);
+        if (g.horns === "side") {
+          if (side) { rect(c, -3, -27, 2, 2, horn); rect(c, -4, -29, 2, 2, horn); }
+          else { rect(c, -8, -25, 2, 2, horn); rect(c, -9, -28, 2, 3, horn); rect(c, 6, -25, 2, 2, horn); rect(c, 7, -28, 2, 3, horn); }
+        } else if (g.horns === "up") {
+          // Cuernos cortos y gruesos que se curvan hacia afuera.
+          if (side) { rect(c, -3, -28, 3, 2, horn); rect(c, -4, -29, 2, 1, horn); }
+          else { rect(c, -8, -26, 3, 2, horn); rect(c, -9, -28, 2, 2, horn); rect(c, -9, -29, 1, 1, horn); rect(c, 5, -26, 3, 2, horn); rect(c, 7, -28, 2, 2, horn); rect(c, 8, -29, 1, 1, horn); }
+        }
+        break;
+      }
+      case "cone": case "witch": { // sombrero de mago (recto) o de bruja (ala ancha y la punta doblada)
+        const witch = g.type === "witch", brim = witch ? 10 : 8, tip = side ? -1 : 1;
+        rect(c, -brim, -24, brim * 2, 2, C); rect(c, -brim, -23, brim * 2, 1, CS);
+        rect(c, -5, -27, 10, 3, C); rect(c, -5, -26, 10, 1, g.band);
+        rect(c, -4, -29, 8, 2, C); rect(c, -3, -31, 6, 2, C); rect(c, -2, -33, 4, 2, C);
+        if (witch) { rect(c, tip > 0 ? -1 : -2, -35, 3, 2, C); rect(c, tip > 0 ? 2 : -4, -36, 2, 2, C); } else rect(c, -1, -35, 2, 2, C);
+        rect(c, -4, -29, 1, 2, CL); rect(c, -3, -31, 1, 2, CL);
+        if (g.star && !back) rect(c, 1, -30, 2, 2, g.star);
+        break;
+      }
+      case "straw": // sombrero de paja
+        rect(c, -10, -23, 20, 1, CS); rect(c, -9, -24, 18, 1, C); rect(c, -7, -25, 14, 1, C); rect(c, -5, -26, 10, 1, C); rect(c, -3, -27, 6, 1, C); rect(c, -1, -28, 2, 1, CL); rect(c, -6, -25, 3, 1, CL);
+        if (!back) rect(c, -5, -22, 10, 1, "#1b232144");
+        break;
+      case "plague": { // máscara de pico, antiparras y sombrero de ala
+        const M = g.mask, ML = g.maskLight, MS = g.maskShade, hat = g.hat, lens = "#9fb0a8";
+        if (back) rect(c, -6, -24, 12, 10, hat);
+        else if (side) { rect(c, -6, -24, 6, 10, hat); rect(c, 0, -23, 6, 8, M); rect(c, 1, -21, 2, 2, lens); rect(c, 6, -19, 3, 2, M); rect(c, 8, -18, 2, 2, MS); rect(c, 0, -16, 6, 1, MS); }
+        else {
+          rect(c, -6, -24, 12, 10, hat); rect(c, -5, -23, 10, 8, M); rect(c, -4, -21, 3, 2, lens); rect(c, 1, -21, 3, 2, lens); rect(c, -4, -21, 1, 1, "#e8f4ec"); rect(c, 1, -21, 1, 1, "#e8f4ec");
+          rect(c, -1, -18, 3, 3, M); rect(c, 0, -15, 2, 2, M); rect(c, 1, -14, 1, 1, MS); rect(c, -1, -18, 1, 3, ML);
+        }
+        rect(c, -8, -25, 16, 2, hat); rect(c, -5, -29, 10, 4, hat); rect(c, -5, -26, 10, 1, "#5a4a3a"); rect(c, -4, -29, 2, 1, "#ffffff22");
+        break;
+      }
+      case "hood": { // capucha puesta; rim: el borde de la abertura
+        const rim = g.rim || CS;
+        if (back) { rect(c, -7, -26, 14, 13, C); rect(c, -1, -27, 2, 1, C); rect(c, -7, -26, 1, 12, CL); rect(c, 6, -26, 1, 12, CS); }
+        else if (side) { rect(c, -7, -26, 12, 4, C); rect(c, -7, -23, 6, 10, C); rect(c, 4, -25, 2, 3, C); rect(c, -7, -26, 4, 1, CL); rect(c, 4, -23, 1, 8, rim); }
+        else { rect(c, -6, -26, 12, 4, C); rect(c, -7, -24, 3, 11, C); rect(c, 4, -24, 3, 11, C); rect(c, -6, -26, 4, 1, CL); rect(c, -4, -23, 8, 1, rim); rect(c, -4, -22, 1, 7, rim); rect(c, 3, -22, 1, 7, rim); }
+        break;
+      }
+      case "mask": // tapa boca
+        if (back) break;
+        if (side) { rect(c, 0, -18, 6, 4, C); rect(c, 0, -18, 6, 1, CL); } else { rect(c, -5, -18, 10, 4, C); rect(c, -5, -18, 10, 1, CL); }
+        break;
+      case "ninja": // capucha de ninja: solo se ven los ojos
+        rect(c, -6, -25, 12, 11, C); rect(c, -5, -25, 4, 1, CL);
+        if (back) { rect(c, -2, -20, 1, 5, CS); rect(c, 1, -20, 1, 5, CS); }
+        else if (side) { rect(c, 0, -21, 6, 3, skin); if (!blink) rect(c, 2, -20, 2, 1, "#303831"); rect(c, -8, -21, 2, 4, C); }
+        else { rect(c, -5, -21, 10, 3, skin); if (!blink) { rect(c, -4, -20, 2, 1, "#303831"); rect(c, 2, -20, 2, 1, "#303831"); } }
+        break;
+      case "skull": { // espectro: capucha y calavera
+        const hood = g.hood, bone = g.bone, eyes = g.eyes || "#14101a";
+        rect(c, -7, -26, 14, 13, hood); rect(c, -7, -26, 1, 12, g.hoodLight); rect(c, 6, -26, 1, 12, g.hoodShade);
+        if (back) rect(c, -1, -27, 2, 1, hood);
+        else if (side) { rect(c, 0, -23, 6, 8, bone); rect(c, 2, -21, 2, 2, eyes); rect(c, 1, -16, 4, 1, eyes); }
+        else { rect(c, -4, -23, 8, 8, bone); rect(c, -3, -21, 2, 2, eyes); rect(c, 1, -21, 2, 2, eyes); rect(c, 0, -18, 1, 1, eyes); rect(c, -2, -16, 5, 1, eyes); rect(c, -1, -16, 1, 1, bone); rect(c, 1, -16, 1, 1, bone); }
+        break;
+      }
+      case "crown":
+        rect(c, -4, -26, 8, 2, C); rect(c, -4, -28, 1, 2, C); rect(c, -1, -29, 2, 3, C); rect(c, 3, -28, 1, 2, C); rect(c, -4, -26, 8, 1, CL);
+        if (g.gem && !back) rect(c, -1, -26, 2, 1, g.gem);
+        break;
+      case "circlet":
+        rect(c, -5, -23, 10, 1, C); if (g.gem && !back) rect(c, side ? 3 : -1, -23, side ? 1 : 2, 2, g.gem);
+        break;
+      case "band": // vincha
+        rect(c, -5, -24, 10, 1, C); rect(c, -6, -23, 1, 2, C); if (!side) rect(c, 5, -23, 1, 2, C);
+        break;
+      case "halo": { // aureola que flota
+        const by = Math.round(Math.sin(time * 2.5));
+        rect(c, -4, -31 + by, 8, 1, C); rect(c, -5, -30 + by, 1, 1, C); rect(c, 4, -30 + by, 1, 1, C); rect(c, -4, -29 + by, 8, 1, CS);
+        break;
+      }
+      case "leaves": // corona de hojas
+        rect(c, -6, -25, 2, 2, C); rect(c, -3, -26, 2, 2, C); rect(c, 1, -26, 2, 2, C); rect(c, 4, -25, 2, 2, C); rect(c, -2, -26, 1, 1, CL); rect(c, 2, -26, 1, 1, CS);
+        break;
+    }
+  }
+  // Cabeza de un conjunto: la cara de siempre (con la piel del personaje), el pelo y lo que lleve puesto.
+  function dressedHead(c, H, v, skin, skinShade, time) {
+    const { side, back, blink } = v, face = H.face || "normal";
+    rect(c, -5, -24, 10, 10, skin); rect(c, -6, -22, 12, 6, skin); rect(c, -4, -16, 8, 2, skinShade); rect(c, -6, -18, 1, 2, skinShade);
+    if (!back && face === "soft") {
+      // Cara fina, como la de Mer: ojos grandes con brillo, boca chiquita y sin sombra de mandíbula.
+      rect(c, -4, -16, 8, 2, skin); rect(c, -3, -15, 6, 1, skinShade);
+      if (side) { rect(c, 3, -16, 2, 1, "#c9776a"); if (!blink) { rect(c, 1, -21, 2, 3, "#2b2420"); rect(c, 2, -21, 1, 1, "#ffffff"); } else rect(c, 1, -19, 2, 1, "#2b2420"); }
+      else {
+        rect(c, 0, -16, 2, 1, "#c9776a"); rect(c, -4, -17, 1, 1, "#e8a08c"); rect(c, 4, -17, 1, 1, "#e8a08c");
+        if (!blink) { rect(c, -4, -21, 2, 3, "#2b2420"); rect(c, 3, -21, 2, 3, "#2b2420"); rect(c, -4, -21, 1, 1, "#ffffff"); rect(c, 3, -21, 1, 1, "#ffffff"); }
+        else { rect(c, -4, -19, 2, 1, "#2b2420"); rect(c, 3, -19, 2, 1, "#2b2420"); }
+      }
+    } else if (!back && face === "normal") {
+      if (side) { rect(c, 1, blink ? -19 : -20, 2, blink ? 1 : 2, "#303831"); rect(c, 5, -19, 2, 2, skinShade); rect(c, 2, -16, 3, 1, "#855c4b"); }
+      else { rect(c, -4, blink ? -19 : -20, 2, blink ? 1 : 2, "#303831"); rect(c, 3, blink ? -19 : -20, 2, blink ? 1 : 2, "#303831"); rect(c, 0, -18, 1, 2, skinShade); rect(c, -1, -16, 3, 1, "#855c4b"); }
+    } else if (!back && face === "shadow") {
+      // Cara en sombra dentro de la capucha: solo brillan los ojos.
+      if (side) { rect(c, 0, -22, 6, 7, "#1b1622"); if (!blink) rect(c, 2, -19, 2, 1, H.glow); }
+      else { rect(c, -4, -22, 8, 7, "#1b1622"); if (!blink) { rect(c, -3, -19, 2, 1, H.glow); rect(c, 1, -19, 2, 1, H.glow); } }
+    }
+    if (H.style !== "none") hairStyle(c, H, v);
+    for (const g of H.gear || []) headGear(c, g, v, skin, time);
   }
   function drawCharacter(c, player, time = 0, portrait = false) {
     const id = player.characterId || player.id || "dante", L = LOOKS[id] || LOOKS.pepe, dir = player.dir || "down";
@@ -366,8 +643,9 @@
     c.save(); c.translate(Math.round(player.x || 0), Math.round(player.y || 0));
     if (!portrait) shadow(c, 0, 0, id === "dante" ? 19 : 16, 5);
     if (attacking) { const lunge = Math.sin(player.attackAnim / .24 * Math.PI) * 2; c.translate(Math.round(ax * lunge), Math.round(ay * lunge)); }
-    const look = Z.Outfits && Z.Outfits.active(player.look) ? Z.Outfits.clean(player.look) : null;
-    const body = () => { if (dir === "left") c.scale(-1, 1); if (look) outfitBody(c, id, L, v, time, look); else { characterBody(c, id, L, v, time); armorPlates(c, player, v); } };
+    // Apariencia elegida (src/outfits.js): con ropa de conjunto no se dibuja la armadura encima.
+    const dress = Z.Outfits ? Z.Outfits.dress(player.look, id, L) : null;
+    const body = () => { if (dir === "left") c.scale(-1, 1); characterBody(c, id, L, v, time, dress); if (!dress || !dress.body) armorPlates(c, player, v); };
     if (rolling) {
       // Vuelta en cuatro cuadros de 90°: girar de a cuartos no deforma los píxeles.
       const sign = (player.rollX || 0) < 0 ? -1 : 1, turn = (Math.floor((1 - player.roll / .3) * 4) * sign % 4 + 4) % 4, q = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn];

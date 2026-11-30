@@ -286,7 +286,7 @@
    kindTo('Masculinas');assert('Se pueden ver solo los masculinos',options().length===25);kindTo('Femeninas');assert('O solo los femeninos',options().length===25);kindTo('Todas');
    assert('Los enterizos están marcados',document.querySelector('.look-option[data-outfit="espectro"] .look-tag').textContent==='Enterizo');
    pick('caballero');assert('Elegir un conjunto pone cabeza y ropa',summary()==='Conjunto: Caballero de plata.'&&document.querySelector('.look-option[data-outfit="caballero"]').classList.contains('selected'));
-   tabTo('Cabeza');assert('Cabeza: solo las partes que se separan',options().length===39&&!document.querySelector('.look-option[data-outfit="espectro"]'));
+   tabTo('Cabeza');assert('Cabeza: solo las partes que se separan',options().length===46&&!document.querySelector('.look-option[data-outfit="espectro"]'));
    pick('ronin');assert('La cabeza de uno con la ropa de otro',summary()==='Cabeza: Ronin · Ropa: Caballero de plata.');
    tabTo('Conjuntos');pick('espectro');tabTo('Ropa');pick('traje');
    assert('Cambiar una parte de un enterizo cambia el conjunto entero',summary()==='Conjunto: Traje violeta.');

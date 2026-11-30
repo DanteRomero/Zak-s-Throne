@@ -6,6 +6,15 @@ Cada versión lista sus cambios agrupados por tipo:
 - **Change:** algo que ya existía y ahora funciona distinto.
 - **Fix:** un error corregido.
 
+## v2.49 — 2026-11-30
+* Change
+    - **Los conjuntos ahora tienen el estilo del juego:** se dibujan píxel por píxel con el mismo cuerpo, contorno y paleta que los personajes, en vez de usar las imágenes achicadas.
+    - **Caminan, atacan y ruedan con animación**, igual que los personajes. Las túnicas y las polleras se mecen al caminar; las capas, las alas y las bufandas flamean.
+    - El puño y las herramientas usan los colores de la manga y el guante del conjunto.
+    - Las cabezas de la ropa femenina tienen la cara fina, con ojos grandes, como la de Mer.
+    - **Casi todo se puede separar:** quedan tres enterizos (los dos Espectros y el Hechicero encapuchado); los otros 45 conjuntos se combinan por cabeza y ropa.
+    - Las partidas guardadas con la v2.48 conservan la apariencia elegida.
+
 ## v2.48 — 2026-11-30
 * Feature
     - **Apariencia:** al elegir el personaje, «✂ Apariencia» cambia cómo se ve sin tocar sus estadísticas ni su habilidad. También se cambia desde la pausa, y queda en la partida al guardarla.

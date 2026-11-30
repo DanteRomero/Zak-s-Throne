@@ -4,7 +4,7 @@
 const CACHE = 'zak-throne-v1';
 const FILES = [
   './', 'index.html', 'privacidad.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'src/style.css',
-  'src/config.js', 'src/data.js', 'src/npcs.js', 'src/world.js', 'src/pixel.js', 'src/outfits-art.js', 'src/outfits.js', 'src/render.js', 'src/game.js', 'src/bosses.js',
+  'src/config.js', 'src/data.js', 'src/npcs.js', 'src/world.js', 'src/pixel.js', 'src/outfits.js', 'src/render.js', 'src/game.js', 'src/bosses.js',
   'src/dimension.js', 'src/items.js', 'src/realm.js', 'src/weather.js', 'src/companions.js', 'src/companions-art.js',
   'src/companion-levels.js', 'src/kennel.js', 'src/truco.js', 'src/medals.js', 'src/wanderer.js', 'src/weekly.js', 'src/bestiary.js',
   'src/counter.js', 'src/forest.js', 'src/ranking.js', 'src/cloud.js', 'src/ui.js', 'src/ui-extras.js', 'src/ui-looks.js', 'src/ui-codex.js'
