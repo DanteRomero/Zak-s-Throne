@@ -6,7 +6,7 @@
   const clickText=text=>{const b=[...document.querySelectorAll('#modal-content button')].find(b=>b.textContent.trim()===text);if(!b)throw Error('No existe botón: '+text);b.click();};
   const close=()=>document.getElementById('close-modal').click();
   const wait=()=>new Promise(resolve=>setTimeout(resolve,40));
-  cancelAnimationFrame(g.frame);g.settings.tutorial=false;
+  cancelAnimationFrame(g.frame);g.settings.tutorial=false;g.settings.intro=false;
   assert('Menú inicial',g.state==='menu');
   document.getElementById('load-game').click();
   assert('Tres ranuras vacías deshabilitadas',document.querySelectorAll('.save-slot:disabled').length===3);close();
@@ -308,5 +308,29 @@
    pick('original');clickText('Listo');
    assert('Volver a la original desde la pausa',g.player.look===null&&document.getElementById('modal-title').textContent==='Un respiro en el camino'&&document.getElementById('toast-container').textContent.includes('Guardá la partida'));
    Zak.UI.hideModal();}
+  // v2.52: la intro de las partidas nuevas.
+  {const begin=()=>{Zak.UI.hideModal(false);document.getElementById('new-game').click();document.getElementById('player-name').value='Probador';document.getElementById('begin-adventure').click();};
+   g.settings.intro=true;g.settings.tutorial=true;begin();g.player.look={head:'mago',body:'caballero'};
+   const s=g.cutscene,T=Zak.INTRO_SCENE,spawn={x:g.player.x,y:g.player.y};
+   assert('Una partida nueva empieza con la intro, en la pieza',!!s&&s.id==='intro'&&s.room===true);
+   assert('Y el tutorial espera a que termine',document.getElementById('modal-overlay').classList.contains('hidden'));
+   let drew=true;try{const cv=document.createElement('canvas');cv.width=640;cv.height=360;const c=cv.getContext('2d');
+     for(const t of [1,T.voice+1,T.cursor+.5,T.portal+1,T.suck+.8,T.flash+.3,T.land+.2])Zak.SCENES.intro.stage.call(g,c,{...s,t,room:t<T.flash,arriveAt:t>=T.flash?T.flash:undefined},640,360,t);}catch(e){drew=false;}
+   assert('La pieza, la compu, el portal y la llegada se dibujan en cada momento',drew);
+   g.advanceCutscene(true);
+   assert('Primero habla una voz desconocida, con la voz de Zak',!!g.cutscene.line&&g.cutscene.line.speaker==='???'&&g.cutscene.line.voice==='zak'&&g.cutscene.line.text.includes('Juega a mi juego'));
+   const seen=[];for(let k=0;k<60&&g.cutscene;k++){if(g.cutscene.line)g.cutscene.line.at=-99;g.advanceCutscene(true);if(g.cutscene&&g.cutscene.line)seen.push({who:g.cutscene.line.speaker,text:g.cutscene.line.text,zone:g.biome});}
+   const said=text=>seen.some(l=>l.text===text),zones=new Set(seen.filter(l=>l.who==='Don Ramón').map(l=>l.zone));
+   assert('El jugador piensa que es un anuncio, grita, y pregunta dónde está',seen.some(l=>l.who===Zak.CHARACTERS.find(c=>c.id===g.player.characterId).name&&l.text.includes('anuncio'))&&said('¿Dónde estoy?')&&seen.some(l=>/AAAA/.test(l.text)));
+   assert('Don Ramón le contesta y muestra las siete zonas de la dimensión inicial',said('En Palihue City, pa.')&&['village','weeds','forest','cave','cave2','cave3','altar'].every(z=>zones.has(z))&&!['throne','magic','sanctum','gargoyles','library','bazaar'].some(z=>zones.has(z)));
+   assert('Y termina con el consejo',seen.some(l=>l.text.startsWith('Te recomiendo quedarte acá')));
+   assert('Al terminar quedás en la plaza, con la apariencia elegida (en pausa por los consejos)',!g.cutscene&&g.state==='paused'&&g.biome==='village'&&g.player.x===spawn.x&&g.player.y===spawn.y&&g.player.look.head==='mago');
+   assert('Y recién ahí salen los consejos',document.getElementById('modal-title').textContent.includes('pies en la tierra'));
+   g.settings.tutorial=false;begin();g.emit('escape');
+   assert('Esc saltea la intro',!g.cutscene&&g.state==='playing'&&g.biome==='village'&&document.getElementById('modal-overlay').classList.contains('hidden'));
+   begin();document.getElementById('skip-intro').click();
+   assert('El botón Saltear también',!g.cutscene&&g.state==='playing');
+   g.settings.intro=false;begin();
+   assert('Con la opción apagada, la partida empieza directo',!g.cutscene&&g.state==='playing');}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

@@ -67,6 +67,9 @@ class Sound {
   // Voces de los diálogos: grave para Zak, clara para el narrador.
   if(kind==='voice')this.tone(110+Math.random()*30,.05,'sawtooth',.025);
   if(kind==='blip')this.tone(540+Math.random()*80,.03,'square',.012);
+  // La intro (src/intro.js): la compu que se apaga de golpe y el clic del mouse.
+  if(kind==='powerdown'){this.tone(880,.5,'square',.03,0,55);this.tone(60,.25,'sine',.05,.45);}
+  if(kind==='click')this.tone(1400,.02,'square',.02);
   // Los animales de la aldea, y el mate del gaucho.
   if(kind==='neigh')[880,1000,780,620].forEach((n,i)=>this.tone(n,.15,'sawtooth',.016,i*.1,n*.85));
   if(kind==='cluck')[430,560,400].forEach((n,i)=>this.tone(n,.07,'square',.018,i*.09));
@@ -89,7 +92,7 @@ class Sound {
 class Game {
  constructor(canvas){
   this.canvas=canvas;this.renderer=new Z.Renderer(canvas);this.sound=new Sound();
-  this.settings={sound:false,particles:true,shake:true,tutorial:true,tips:true,notices:true,fullscreen:true,controls:'small',hud:'normal',view:'normal'};this.keys=new Set();this.camera={x:0,y:0};this.state='menu';this.time=0;
+  this.settings={sound:false,particles:true,shake:true,tutorial:true,intro:true,tips:true,notices:true,fullscreen:true,controls:'small',hud:'normal',view:'normal'};this.keys=new Set();this.camera={x:0,y:0};this.state='menu';this.time=0;
   this.onEvent=()=>{};this.aim=null;this.mouseHeld=false;this.stick={x:0,y:0};this.attackStick=null;this.runToggle=false;this.touchMode=false;this.effects=[];this.projectiles=[];this.drops=[];this.shakeTime=0;this.shakePower=0;this.hurtFlash=0;
   this.world=Z.createWorld();this.player=Z.createPlayer('paco');
   Object.assign(this.player,{x:770,y:950,dir:'down',walk:0,moving:false,attackAnim:0});

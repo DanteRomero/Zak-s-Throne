@@ -6,7 +6,7 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const assert = (name, condition) => results.push({name, pass: !!condition});
   const pointer = (node, type, x, y, id = 7) => node.dispatchEvent(new PointerEvent(type, {bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true}));
-  g.settings.tutorial = false;
+  g.settings.tutorial = false; g.settings.intro = false;
   document.getElementById('new-game').click();
   document.getElementById('player-name').value = 'Pulgar';
   document.getElementById('begin-adventure').click();

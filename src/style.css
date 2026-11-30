@@ -141,6 +141,9 @@ canvas{image-rendering:crisp-edges;image-rendering:pixelated}
 .location-panel #hud-time.blood-moon{color:#ff6a5e;text-shadow:0 0 6px #ff2030}
 /* v2.15: cuenta y nube. */
 .cloud-form{display:flex;flex-direction:column;gap:12px;margin-top:6px}.cloud-field{display:flex;flex-direction:column;gap:5px;font:10px 'Courier New',monospace;letter-spacing:.5px;color:var(--muted)}.cloud-field input{background:#0d241c;border:1px solid #b8aa7c88;color:var(--paper);font:16px Georgia;padding:10px 12px;width:100%}.cloud-field input:focus{outline:2px solid var(--gold);outline-offset:1px}
+/* v2.52: botón para saltear la intro. */
+.skip-intro{display:none;position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:30;background:#120f18cc;border:1px solid #a77bff88;color:#e6d6ff;font:12px 'Courier New',monospace;letter-spacing:1px;padding:7px 12px}
+.skip-intro kbd{margin-left:6px}body.intro .skip-intro{display:block}@media(pointer:coarse){.skip-intro kbd{display:none}}
 /* v2.48: apariencia. */
 .looks-stage{display:flex;justify-content:center;gap:14px;background:#0d241c;border:1px solid #b8aa7c44;padding:8px 0 4px;margin:6px 0 8px}
 .looks-view{width:66px;height:120px;image-rendering:pixelated}

@@ -423,7 +423,7 @@ Object.assign(Z.Game.prototype, {
   while(s.done<scene.steps.length&&scene.steps[s.done].at<=s.t){scene.steps[s.done++].run.call(this,s);if(this.cutscene!==s)return;}
   if(scene.tick)scene.tick.call(this,s,dt);
   // Cada dos letras nuevas suena la voz de quien habla.
-  const l=s.line;if(l){const shown=Math.min(l.text.length,Math.floor((s.t-l.at)*CPS));if(shown>l.shown){if(Math.floor(shown/2)>Math.floor(l.shown/2)&&shown<l.text.length)this.sound.play(l.speaker==='Zak'?'voice':'blip');l.shown=shown;}}
+  const l=s.line;if(l){const shown=Math.min(l.text.length,Math.floor((s.t-l.at)*CPS));if(shown>l.shown){if(Math.floor(shown/2)>Math.floor(l.shown/2)&&shown<l.text.length)this.sound.play(l.speaker==='Zak'||l.voice==='zak'?'voice':'blip');l.shown=shown;}}
  },
  // Primero completa el texto que se está escribiendo; si ya está completo, salta al siguiente momento.
  advanceCutscene(force=false){

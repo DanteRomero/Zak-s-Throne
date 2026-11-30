@@ -217,7 +217,9 @@
     const check = Zak.Ranking.checkName($('player-name').value); $('player-name').value = check.name;
     if (check.error) { $('player-name').classList.add('invalid'); $('player-name').focus(); toast(check.error,true); return; }
     const name = Zak.Ranking.setName(check.name);
-    updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; game.player.look = Zak.Outfits.clean(pendingLook); submitScore(); });
+    updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; game.player.look = Zak.Outfits.clean(pendingLook); submitScore();
+    // La intro (src/intro.js): la pieza, la compu, el portal y la llegada. El tutorial sale cuando termina.
+    if (game.settings.intro) game.startIntro(); });
   function saveLabel(data) {
     const p = data.player || {};
     return character(p.characterId).name + ' · Nivel ' + Math.max(1,number(p.level));
@@ -482,7 +484,7 @@
     const returnToPause = !!game.player && (game.state === 'playing' || game.state === 'paused');
     openModal('A tu manera', 'OPCIONES Y CONTROLES', parent => {
       parent.append(el('h3','sheet-heading','Pantalla y sonido'));
-      [['sound','Sonido ambiental y combate'],['particles','Partículas y efectos'],['shake','Sacudida de pantalla'],['tutorial','Consejos al empezar'],['tips','Tips: tecla para interactuar'],['notices','Avisos durante el juego'],['fullscreen','Pantalla completa al jugar (celular)']].forEach(([key,label]) => {
+      [['sound','Sonido ambiental y combate'],['particles','Partículas y efectos'],['shake','Sacudida de pantalla'],['tutorial','Consejos al empezar'],['intro','Escena de llegada en las partidas nuevas'],['tips','Tips: tecla para interactuar'],['notices','Avisos durante el juego'],['fullscreen','Pantalla completa al jugar (celular)']].forEach(([key,label]) => {
         const row = el('div','setting-row'); row.append(el('span','',label));
         const toggle = button(game.settings[key] ? 'ACTIVADO' : 'DESACTIVADO', () => { game.settings[key] = !game.settings[key]; persistSettings(); toggle.textContent = game.settings[key] ? 'ACTIVADO' : 'DESACTIVADO'; toggle.setAttribute('aria-pressed',String(game.settings[key])); },'toggle');
         toggle.setAttribute('aria-label',label); toggle.setAttribute('aria-pressed',String(game.settings[key])); row.append(toggle); parent.append(row);
@@ -1094,17 +1096,19 @@
     modalResume = false;
   }
   $('exit-game').addEventListener('click',exitGame);
+  $('skip-intro').addEventListener('click',() => { game.finishIntro(); $('world').focus(); });
   document.querySelector('.brand').addEventListener('click',event => { event.preventDefault(); if (game.state === 'characters') showMenu(); });
   // Lo que usan las ventanas nuevas (ui-extras.js).
   Zak.UI = Object.assign(Zak.UI || {}, { iconed, journalBlock, showMissions, el, button, paragraph, openModal, hideModal, closeModal, toast, updateHud, showNpc, showBag, isTouch, showPause, showJournal, confirmAction });
   game.onEvent = (type, detail = {}) => {
-    if (type === 'tick') { document.body.classList.toggle('cutscene', !!game.cutscene && game.state === 'playing'); updateHud(); if (game.player && game.state === 'playing' && game.player.kills - lastKills >= 5) submitScore(); }
+    if (type === 'tick') { document.body.classList.toggle('cutscene', !!game.cutscene && game.state === 'playing'); document.body.classList.toggle('intro', !!game.cutscene && game.cutscene.id === 'intro' && game.state === 'playing'); updateHud(); if (game.player && game.state === 'playing' && game.player.kills - lastKills >= 5) submitScore(); }
     else if (type === 'toast') { if (game.settings.notices || detail.error) toast(detail.message,detail.error); }
     else if (type === 'start') {
       hasStarted = true;
       hideModal(false); showPlaying(); updateSound();
-      if (!detail.loaded && game.settings.tutorial) showTutorial();
-    } else if (type === 'escape') { if (visibleModal()) closeModal(); else if (game.player && game.state !== 'menu' && game.state !== 'characters') showPause(); }
+      if (!detail.loaded && game.settings.tutorial && !game.settings.intro) showTutorial();
+    } else if (type === 'introEnd') { if (game.settings.tutorial) showTutorial(); }
+    else if (type === 'escape') { if (game.cutscene && game.cutscene.id === 'intro' && !visibleModal()) game.finishIntro(); else if (visibleModal()) closeModal(); else if (game.player && game.state !== 'menu' && game.state !== 'characters') showPause(); }
     else if (type === 'pause' && !suppressPause) showPause();
     else if (type === 'stats') showStats();
     else if (type === 'journal') showJournal();

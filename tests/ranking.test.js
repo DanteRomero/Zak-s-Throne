@@ -8,7 +8,7 @@
   const assert = (name, condition) => results.push({name, pass: !!condition});
   const rows = () => [...document.querySelectorAll('.rank-row:not(.rank-head)')];
   const close = () => document.getElementById('close-modal').click();
-  cancelAnimationFrame(g.frame); g.settings.tutorial = false;
+  cancelAnimationFrame(g.frame); g.settings.tutorial = false; g.settings.intro = false;
 
   document.getElementById('new-game').click();
   document.getElementById('player-name').value = '  <b>Dantecito</b> con nombre larguísimo ';

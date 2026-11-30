@@ -8,7 +8,7 @@
   const assert = (name, condition) => results.push({name, pass: !!condition});
   const wait = (ms = 20) => new Promise(resolve => setTimeout(resolve, ms));
   const SAVE = n => 'zak.throne.save.' + n, SESSION = 'zak.throne.cloud.session.v1', SYNC = 'zak.throne.cloud.sync.v1';
-  cancelAnimationFrame(g.frame); g.settings.tutorial = false;
+  cancelAnimationFrame(g.frame); g.settings.tutorial = false; g.settings.intro = false;
 
   // Decisiones por ranura.
   const plans = [

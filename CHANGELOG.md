@@ -8,6 +8,15 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.52 — 2026-11-30
+* Feature
+    - **Escena de llegada:** cada partida nueva empieza en tu pieza, jugando a la compu. La pantalla se apaga y una voz desconocida te invita a su juego; tocás «Jugar», un portal violeta sale de la pantalla y te chupa.
+    - **Caés en la plaza de Palihue City** y Don Ramón te muestra las zonas de la dimensión inicial: la aldea, Los Yuyos, el Bosque profundo, la Cueva del Eco, la Cueva Profunda, Las Entrañas y el Altar del gobernante. La cámara va a cada una, con su luz y sus enemigos.
+    - Tu personaje aparece con la apariencia que elegiste.
+    - Se adelanta con E, Espacio, Enter o tocando la pantalla, y se saltea con Esc o el botón «Saltear». Se apaga en Opciones: «Escena de llegada en las partidas nuevas».
+* Change
+    - Los consejos del principio salen cuando termina la escena de llegada.
+
 ## v2.51 — 2026-11-30
 * Change
     - **El registro de cambios muestra solo las últimas 15 versiones.** Las anteriores siguen en el historial de git.
@@ -108,11 +117,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 ## v2.38 — 2026-11-18
 * Change
     - **La armadura sirve contra Zak:** antes sus golpes la ignoraban y siempre se llevaban el 52% de tu vida. Ahora cada punto de armadura baja 1,6 ese porcentaje: con la de diamante se lleva el 37,6% y con la de piedra elemental, el 31,2%, así que aguantás tres golpes y caés con el cuarto. El vino de la abuela también cuenta. Los bumeranes y el Terremoto morado bajan en la misma proporción. El rayo de la Tormenta de agonía sigue matando de un toque.
-
-## v2.37 — 2026-11-18
-* Feature
-    - **Contragolpe:** si un enemigo te pega mientras rodás, además de esquivarlo le devolvés un golpe al instante que hace 2,5 veces el daño de tu arma. A los enemigos comunes también los empuja; a los jefes, no. Tu personaje brilla dorado. Sale una vez por rodada y contra el que te atacó, si está al alcance de tu arma.
-* Change
-    - **Esqueletos arqueros más lentos:** caminan un 30% más despacio y recién se alejan cuando estás a menos de 110 píxeles (antes, 150). Disparan igual que antes.
-* Fix
-    - **Pruebas del navegador:** el verificador esperaba como mucho 10 s una respuesta de Chrome y en una máquina cargada cortaba las pruebas del motor. Ahora espera hasta 60 s.

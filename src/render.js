@@ -2831,7 +2831,8 @@
       for(const o of objects)if(!FLOOR.includes(o.type)&&visible(o.x+o.w/2,o.y+o.h/2,Math.max(o.w||0,o.h||0)+80))renderables.push({y:o.y+o.h,kind:"object",data:o});
       for(const npc of world.npcs||[])if(visible(npc.x,npc.y,50))renderables.push({y:npc.y,kind:"npc",data:npc});
       for(const e of game.enemies||[])if(!e.dead&&visible(e.x,e.y,35))renderables.push({y:e.y,kind:"enemy",data:e});
-      if(game.player&&!menu)renderables.push({y:p.y,kind:"player",data:p});
+      // En el recorrido de la intro la cámara muestra otras zonas: el jugador no aparece.
+      if(game.player&&!menu&&!(scene&&scene.hidePlayer))renderables.push({y:p.y,kind:"player",data:p});
       if(!menu)for(const s of game.spirits||[])if(visible(s.x,s.y,30))renderables.push({y:s.y+14,kind:"spirit",data:s});
       // Compañeros, la viborita en brazos y otros agregados: cada uno trae su propia función de dibujo.
       if(!menu&&Z.extraRenderables)for(const r of Z.extraRenderables(game,visible,time))renderables.push(r);
@@ -2942,6 +2943,8 @@
       if(area.w<W||area.h<H){const ax=area.x-ox,ay=area.y-oy;c.fillStyle="#0b1512";
         if(ax>0)c.fillRect(0,0,ax,H);if(ax+area.w<W)c.fillRect(ax+area.w,0,W-ax-area.w,H);
         if(ay>0)c.fillRect(0,0,W,ay);if(ay+area.h<H)c.fillRect(0,ay+area.h,W,H-ay-area.h);}
+      // La luz de las cuevas y del bosque sale del jugador; en el recorrido de la intro, de lo que muestra la cámara.
+      const lp=scene&&scene.hidePlayer&&focus?focus:p;
       const hour=Z.dayClock(menu?0:p.playTime).hour,night=Math.max(0,Math.cos((hour-1)*Math.PI/12)),outdoors=!Z.isZakDimension(game.biome)&&game.biome!=="altar"&&!isCaveZone(game.biome);
       if(game.settings?.particles!==false&&!Z.isZakDimension(game.biome)){c.save();c.translate(-ox,-oy);drawAmbient(c,game,ox,oy,W,H,time,outdoors||menu?night:0);c.restore();}
       // Luna roja: aparece y se va de a poco durante la primera y la última hora de la noche.
@@ -2964,7 +2967,7 @@
         ambientCells(ox,oy,W,H,(bx,by,cx,cy)=>{for(let k=0;k<2;k++){const h=hash(cx,cy,80+k),period=8+h*6,t=time/period+h,ph=t-Math.floor(t),ex=bx+hash(cx,cy,82+k)*AMBIENT_CELL+Math.sin(time*.8+h*9)*6-ox,ey=by+hash(cx,cy,84+k)*AMBIENT_CELL-ph*period*(14+k*3)-oy;
           c.globalAlpha=(.35+Math.sin(time*3+h*9)*.2)*Math.sin(ph*Math.PI);rect(c,ex,ey,(cx+k)%4?1:2,(cx+k)%4?1:2,(cy+k)%3?"#a77bff":"#e6d6ff");}});
         c.globalAlpha=1;
-        if(game.darkness>0)Px.shade(c,p.x-ox,p.y-oy-10,W,H,[[30,0],[63,.75],[105,.985]],"#040208");
+        if(game.darkness>0)Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[30,0],[63,.75],[105,.985]],"#040208");
         const zak=(game.enemies||[]).find(e=>e.type==="zak"&&e.act&&e.act.id==="purple");
         if(zak){const a=zak.act,sx=a.safe.x-ox,sy=a.safe.y-oy,pulse=.18+Math.abs(Math.sin(time*10))*.14;
           c.fillStyle="rgba(120,40,190,"+pulse+")";c.beginPath();c.rect(0,0,W,H);c.ellipse(sx,sy,a.r,a.r*.8,0,0,Math.PI*2);c.fill("evenodd");
@@ -2977,10 +2980,10 @@
         // Bruma anclada al cementerio: va y viene despacio en su lugar, no sigue a la cámara.
         ambientCells(ox,oy,W,H,(bx,by,cx,cy)=>{if(hash(cx,cy,90)>.6)return;const h=hash(cx,cy,91),fx=bx+hash(cx,cy,92)*AMBIENT_CELL+Math.sin(time*.07+h*9)*50-ox,fy=by+hash(cx,cy,93)*AMBIENT_CELL-oy;c.globalAlpha=.05;Px.oval(c,fx,fy,90,14,"#cfc8e0");c.globalAlpha=.04;Px.oval(c,fx+12,fy+2,60,8,"#cfc8e0");});
         c.globalAlpha=1;
-        Px.shade(c,p.x-ox,p.y-oy-10,W,H,[[120,0],[340,.55]],"#0a0810");
+        Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[120,0],[340,.55]],"#0a0810");
         redSky();
       } else if(isCaveZone(game.biome)&&game.biome!=="cave"&&!menu){
-        const px=Math.round(p.x-ox),py=Math.round(p.y-oy-10),flicker=Math.sin(time*13)*3+Math.sin(time*7)*2,outer=235+Math.round(flicker/3)*3,seer=Z.hasAmulet(p,"eye");
+        const px=Math.round(lp.x-ox),py=Math.round(lp.y-oy-10),flicker=Math.sin(time*13)*3+Math.sin(time*7)*2,outer=235+Math.round(flicker/3)*3,seer=Z.hasAmulet(p,"eye");
         // Con el Ojo de Cerbero se ve casi todo, con un tinte rojizo.
         if(seer){Px.shade(c,px,py,W,H,[[180,0],[460,.3]],"#1a0608");c.fillStyle="rgba(120,20,30,.06)";c.fillRect(0,0,W,H);}
         else Px.shade(c,px,py,W,H,[[55,0],[Math.round(outer*.72),.36],[outer,.88]],"#07080a");
@@ -2993,16 +2996,16 @@
         // Adentro de una casa (la guardería): ni noche ni sol, luz tibia de lámparas (kennel.js).
         if(Z.drawIndoorLight)Z.drawIndoorLight(c,game,ox,oy,W,H,time);
       } else if(game.biome==="cave"&&!menu){
-        Px.shade(c,p.x-ox,p.y-oy-10,W,H,[[50,0],[162,.18],[270,.6]],"#0d121a");
+        Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[50,0],[162,.18],[270,.6]],"#0d121a");
         for(const o of objects)if(o.type==="lantern"&&visible(o.x,o.y,60))Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,40,"#f3bc59",.3+Math.sin(time*7+o.x)*.03);
       } else {
         Px.shade(c,W/2,H*.445,W,H,[[135,0],[380,.16]],"#1d2d1e");
         // Bosque profundo: verde oscuro y cerrado; se ve bien solo cerca tuyo.
-        if(game.biome==="forest"){c.fillStyle="rgba(6,30,14,.3)";c.fillRect(0,0,W,H);Px.shade(c,p.x-ox,p.y-oy-10,W,H,[[130,0],[340,.42]],"#03140a");}
+        if(game.biome==="forest"){c.fillStyle="rgba(6,30,14,.3)";c.fillRect(0,0,W,H);Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[130,0],[340,.42]],"#03140a");}
         // Tarde: la luz se vuelve dorada desde las 14:00, llega al máximo a las 18:00 y se apaga a las 20:00.
         const sunset=hour<14||hour>=20?0:hour<18?(hour-14)/4:(20-hour)/2;
         // Noche cerrada (v2.32): un azul profundo y, alrededor tuyo, la poca luz que da la luna.
-        if(night>.01){c.fillStyle="rgba(10,14,38,"+(night*.64)+")";c.fillRect(0,0,W,H);Px.shade(c,p.x-ox,p.y-oy-10,W,H,[[60,0],[170,.4],[320,.62]],"#03050f",night);}
+        if(night>.01){c.fillStyle="rgba(10,14,38,"+(night*.64)+")";c.fillRect(0,0,W,H);Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[60,0],[170,.4],[320,.62]],"#03050f",night);}
         if(sunset>.01){c.fillStyle="rgba(217,122,69,"+(sunset*.18)+")";c.fillRect(0,0,W,H);}
         redSky();
         if(night>.05)for(const o of objects){
@@ -3069,10 +3072,12 @@
       // La pantalla se va a blanco justo antes del cambio de zona, y el destello la devuelve.
       if(s&&s.id==="portal"&&!s.arrived){const f=(s.t-(Z.PORTAL_SCENE.travel-.35))/.35;if(f>0){c.fillStyle="rgba(244,236,255,"+Math.min(1,f)+")";c.fillRect(0,0,W,H);}}
       if(s&&s.flashAt!==undefined){const f=1-(s.t-s.flashAt)/.9;if(f>0){c.fillStyle="rgba("+s.flashColor+","+f+")";c.fillRect(0,0,W,H);}}
+      // Escenas con escenario propio (la habitación de la intro): se dibuja sobre el mundo y debajo de las franjas.
+      const stage=s&&Z.SCENES&&Z.SCENES[s.id]&&Z.SCENES[s.id].stage;if(stage)stage.call(game,c,s,W,H,time);
       if(bar>0){rect(c,0,0,W,bar,"#050308");rect(c,0,H-bar,W,bar,"#050308");}
       const l=s&&s.line;
       if(l){
-        const shown=Math.min(l.text.length,Math.max(0,Math.floor((s.t-l.at)*(Z.CUTSCENE_CPS||32)))),zak=l.speaker==="Zak";
+        const shown=Math.min(l.text.length,Math.max(0,Math.floor((s.t-l.at)*(Z.CUTSCENE_CPS||32)))),zak=l.speaker==="Zak"||l.voice==="zak";
         // El texto se parte una sola vez, con la frase completa: así no salta de renglón mientras se escribe.
         const bw=Math.min(W-32,470),rows=dialogLines(l.text,bw-28),bh=44+Math.max(0,rows.length-2)*14,bx=Math.round((W-bw)/2),by=H-bar-bh-10,accent=zak?"#a77bff":"#e7be72";
         c.globalAlpha=.94;rect(c,bx-2,by-2,bw+4,bh+4,"#050308");rect(c,bx,by,bw,bh,"#1a1424");c.globalAlpha=1;rect(c,bx,by,bw,2,accent);
@@ -3212,7 +3217,7 @@
     c.save();c.translate(Math.round(canvas.width/2),bust?s*(id==="mer"?32:29):canvas.height-5);Px.scale=s;
     drawCharacter(c,{x:0,y:0,characterId:id,dir:"down",look},0,true);Px.scale=1;c.restore();
   }
-  Z.Renderer=Renderer;Z.drawPortrait=drawPortrait;Z.drawCharacter=drawCharacter;Z.drawEnemy=drawEnemy;Z.drawSmithPortrait=drawSmithPortrait;Z.drawNpc=drawNpc;Z.dialogLines=dialogLines;
+  Z.Renderer=Renderer;Z.drawPortal=drawPortal;Z.drawPortrait=drawPortrait;Z.drawCharacter=drawCharacter;Z.drawEnemy=drawEnemy;Z.drawSmithPortrait=drawSmithPortrait;Z.drawNpc=drawNpc;Z.dialogLines=dialogLines;
   Renderer.drawPortrait=drawPortrait;
   // Pinceles compartidos con los módulos que dibujan cosas nuevas (compañeros, clima, medallas y cartas).
   Z.Draw={ambientCells,AMBIENT_CELL,P,hash,rect,poly,sprite,shadow,heart,pixelText,blob,eye,tone,box,dogBody,tuft,flower,zoneAt,isCaveZone,enemyBody,drawEnemy};

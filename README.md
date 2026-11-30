@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.51**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.52**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -416,6 +416,12 @@ Al vencerlo, Zak no muere: vuelve al trono, dice «Dejémoslo acá y volvé a tu
 
 **Revancha: Zak furioso.** Una vez que lo venciste, cada vez que abrís la puerta del trono elegís entre la pelea de siempre y la **revancha**: Zak viene furioso, con **50% más de vida**, hace todo **un 30% más rápido** y suelta más guita. El tiempo de la revancha no pisa tu Récord Zak: va a su propio ranking, **Revancha Zak**.
 
+## La llegada
+
+Cada partida nueva empieza con una escena: estás en tu pieza jugando a la compu, la pantalla se apaga y una voz desconocida te invita a su juego. Tocás «Jugar», un portal violeta te chupa y caés en la plaza de Palihue City. Ahí **Don Ramón** te muestra las zonas de la dimensión inicial (la aldea, Los Yuyos, el Bosque profundo, las tres cuevas y el Altar del gobernante), con sus enemigos y sus jefes. Tu personaje aparece con la apariencia que elegiste.
+
+Con **E**, **Espacio**, **Enter** o tocando la pantalla se adelanta; **Esc** o el botón **Saltear** la cortan. Se apaga en **Opciones y controles → Escena de llegada en las partidas nuevas**. Las partidas cargadas no la muestran.
+
 ## Apariencia
 
 Al elegir el personaje, **✂ Apariencia** cambia cómo se ve sin tocar sus estadísticas ni su habilidad. También se cambia en plena partida desde la pausa; queda en la partida al guardarla.
@@ -605,6 +611,7 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
 - `src/outfits.js`: los conjuntos de apariencia y cómo se combinan.
 - `src/ui-looks.js`: la ventana para elegir la apariencia.
+- `src/intro.js`: la escena de llegada de las partidas nuevas.
 - `src/ranking.js` y `src/config.js`: ranking local u online (Supabase).
 - `src/cloud.js`: cuentas y partidas en la nube (Supabase), y el borrado de la cuenta.
 - `sw.js`: el service worker que guarda los archivos del juego para que arranque sin conexión.
@@ -620,7 +627,7 @@ node tests/rules.test.js
 
 Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 257 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 144 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 156 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
