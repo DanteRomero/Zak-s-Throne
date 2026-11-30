@@ -20,7 +20,7 @@ function simplify(name) {
   return String(name || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[0-9@$!|]/g, c => LEET[c]).replace(/[^a-z]/g, '');
 }
-const BLOCKED = ['puto', 'puta', 'trolo','pelotud', 'boludo', 'forro', 'forra', 'conchud', 'concha', 'culiad', 'culiao', 'culear',
+const BLOCKED = ['puto', 'puta', 'trolo','pelotud','forro', 'forra', 'conchud', 'concha', 'culiad', 'culiao', 'culear',
   'pajero', 'pajera', 'sorete', 'mierda', 'garca', 'mogolic', 'retrasad', 'petero', 'petera', 'maricon', 'pedofil', 'violad',
   'nazi', 'hitler', 'nigger', 'nigga', 'faggot', 'fuck', 'bitch', 'whore'];
 // Cada letra puede repetirse: «forro» queda f+o+r+r+o+ (acepta «fooorrro»; las dos erres siguen haciendo falta, así que «Forastero» pasa).

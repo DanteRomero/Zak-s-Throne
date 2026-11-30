@@ -108,8 +108,8 @@
 
   // v2.45: filtro de apodos ofensivos.
   const R = Z.Ranking;
-  assert('El filtro rechaza insultos aunque estén disfrazados', ['Pelotudo', 'P.u.t.o', 'b0lud0', 'fooorrro', 'Cúliao', 'CONCHUDA', 'N4zi', 'hijo de puta'].every(R.offensive));
-  assert('Y deja pasar nombres comunes y los de los personajes', ['Pulgar', 'Zak', 'Forastero', 'Controlador', 'Vergara', 'Pete', 'Pijama', 'Conchita', 'Nazareno', 'García', 'Forrest', ...Z.CHARACTERS.map(c => c.name)].every(n => !R.offensive(n)));
+  assert('El filtro rechaza insultos aunque estén disfrazados', ['Pelotudo', 'P.u.t.o', 'fooorrro', 'Cúliao', 'CONCHUDA', 'N4zi', 'hijo de puta'].every(R.offensive));
+  assert('Y deja pasar nombres comunes y los de los personajes', ['Pulgar', 'Zak', 'Forastero', 'Controlador', 'Vergara', 'Pete', 'Pijama', 'Conchita', 'Nazareno', 'García', 'Forrest', 'Boludo', ...Z.CHARACTERS.map(c => c.name)].every(n => !R.offensive(n)));
   const runBefore = g.player.runId, nameInput = document.getElementById('player-name');
   document.getElementById('new-game').click(); nameInput.value = 'Pelotudo'; nameInput.dispatchEvent(new Event('change'));
   assert('Escribir un apodo ofensivo lo marca y no lo guarda', nameInput.classList.contains('invalid') && R.profile().name !== 'Pelotudo');

@@ -110,12 +110,12 @@ $$;
 
 alter table public.scores drop constraint if exists scores_name_filter;
 alter table public.scores add constraint scores_name_filter
-  check (public.zak_simple_name(name) !~ 'p+u+t+o+|p+u+t+a+|t+r+o+l+o+|p+e+l+o+t+u+d+|b+o+l+u+d+o+|f+o+r+r+o+|f+o+r+r+a+|c+o+n+c+h+u+d+|c+o+n+c+h+a+|c+u+l+i+a+d+|c+u+l+i+a+o+|c+u+l+e+a+r+|p+a+j+e+r+o+|p+a+j+e+r+a+|s+o+r+e+t+e+|m+i+e+r+d+a+|g+a+r+c+a+|m+o+g+o+l+i+c+|r+e+t+r+a+s+a+d+|p+e+t+e+r+o+|p+e+t+e+r+a+|m+a+r+i+c+o+n+|p+e+d+o+f+i+l+|v+i+o+l+a+d+|n+a+z+i+|h+i+t+l+e+r+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|f+u+c+k+|b+i+t+c+h+|w+h+o+r+e+') not valid;
+  check (public.zak_simple_name(name) !~ 'p+u+t+o+|p+u+t+a+|t+r+o+l+o+|p+e+l+o+t+u+d+|f+o+r+r+o+|f+o+r+r+a+|c+o+n+c+h+u+d+|c+o+n+c+h+a+|c+u+l+i+a+d+|c+u+l+i+a+o+|c+u+l+e+a+r+|p+a+j+e+r+o+|p+a+j+e+r+a+|s+o+r+e+t+e+|m+i+e+r+d+a+|g+a+r+c+a+|m+o+g+o+l+i+c+|r+e+t+r+a+s+a+d+|p+e+t+e+r+o+|p+e+t+e+r+a+|m+a+r+i+c+o+n+|p+e+d+o+f+i+l+|v+i+o+l+a+d+|n+a+z+i+|h+i+t+l+e+r+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|f+u+c+k+|b+i+t+c+h+|w+h+o+r+e+') not valid;
 ```
 
 `not valid` deja tranquilas las filas que ya existen; las nuevas y las que se actualicen tienen que cumplirla. Igual, el juego muestra como «Jugador» cualquier apodo ofensivo que ya esté en la tabla, y lo publica así la próxima vez que esa partida se actualice.
 
-La expresión es la misma que usa el juego (`NAME_p+u+t+o+|p+u+t+a+|t+r+o+l+o+|p+e+l+o+t+u+d+|b+o+l+u+d+o+|f+o+r+r+o+|f+o+r+r+a+|c+o+n+c+h+u+d+|c+o+n+c+h+a+|c+u+l+i+a+d+|c+u+l+i+a+o+|c+u+l+e+a+r+|p+a+j+e+r+o+|p+a+j+e+r+a+|s+o+r+e+t+e+|m+i+e+r+d+a+|g+a+r+c+a+|m+o+g+o+l+i+c+|r+e+t+r+a+s+a+d+|p+e+t+e+r+o+|p+e+t+e+r+a+|m+a+r+i+c+o+n+|p+e+d+o+f+i+l+|v+i+o+l+a+d+|n+a+z+i+|h+i+t+l+e+r+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|f+u+c+k+|b+i+t+c+h+|w+h+o+r+e+` en `src/ranking.js`). Si cambiás la lista de palabras, generá la expresión nueva con `node tests/rules.test.js` (la imprime si no coincide) y volvé a correr las dos últimas líneas.
+La expresión es la misma que usa el juego (`NAME_p+u+t+o+|p+u+t+a+|t+r+o+l+o+|p+e+l+o+t+u+d+|f+o+r+r+o+|f+o+r+r+a+|c+o+n+c+h+u+d+|c+o+n+c+h+a+|c+u+l+i+a+d+|c+u+l+i+a+o+|c+u+l+e+a+r+|p+a+j+e+r+o+|p+a+j+e+r+a+|s+o+r+e+t+e+|m+i+e+r+d+a+|g+a+r+c+a+|m+o+g+o+l+i+c+|r+e+t+r+a+s+a+d+|p+e+t+e+r+o+|p+e+t+e+r+a+|m+a+r+i+c+o+n+|p+e+d+o+f+i+l+|v+i+o+l+a+d+|n+a+z+i+|h+i+t+l+e+r+|n+i+g+g+e+r+|n+i+g+g+a+|f+a+g+g+o+t+|f+u+c+k+|b+i+t+c+h+|w+h+o+r+e+` en `src/ranking.js`). Si cambiás la lista de palabras, generá la expresión nueva con `node tests/rules.test.js` (la imprime si no coincide) y volvé a correr las dos últimas líneas.
 
 Para sacar un apodo que se coló: **Table Editor → scores**, buscalo y cambiale el nombre o borrá la fila.
 

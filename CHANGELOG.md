@@ -6,6 +6,10 @@ Cada versión lista sus cambios agrupados por tipo:
 - **Change:** algo que ya existía y ahora funciona distinto.
 - **Fix:** un error corregido.
 
+## v2.46 — 2026-11-30
+* Change
+    - **«Boludo» ya se puede usar como apodo:** salió de la lista del filtro, en el juego y en la regla de Supabase (docs/RANKING.md).
+
 ## v2.45 — 2026-11-30
 * Feature
     - **Borrar la cuenta:** en **Cuenta y nube**, «Borrar mi cuenta» borra la cuenta, sus partidas en la nube y esas partidas del ranking. Las ranuras del dispositivo quedan. Hay que crear la función `delete_account` en Supabase (docs/CLOUD.md).
