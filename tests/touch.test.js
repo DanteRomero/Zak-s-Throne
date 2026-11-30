@@ -107,5 +107,13 @@
   assert('Tocar la pantalla completa el texto', !!g.cutscene);
   pointer(screen, 'pointerdown', middle.width / 2, middle.height / 2); pointer(screen, 'pointerup', middle.width / 2, middle.height / 2);
   assert('Tocar otra vez cierra la charla, sin atacar', !g.cutscene && !g.mouseHeld);
+  // v2.50: los botones de los menús no se enciman con los paneles ni con los controles.
+  {const box = node => node.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+   const shown = node => node.offsetParent !== null && getComputedStyle(node).display !== 'none';
+   // El panel lleno, como en una partida avanzada: es lo que lo ensancha.
+   cancelAnimationFrame(g.frame); document.getElementById('hud-level').textContent = 'NVL. 98'; document.getElementById('hud-coins').textContent = '◉ 87200'; document.getElementById('hud-item').textContent = '🧪 12'; document.getElementById('hud-herbs').textContent = '5/5';
+   const menus = [...document.querySelectorAll('.bottom-hud .hud-button')].filter(shown).map(box);
+   const others = [document.querySelector('#hud .player-panel'), document.querySelector('#hud .location-panel'), ...document.querySelectorAll('#touch-controls button')].filter(shown).map(box);
+   assert('Los botones de los menús no se enciman con los paneles ni con los controles', menus.length >= 4 && menus.every(m => others.every(o => !hit(m, o))));}
   return {passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, results};
 })()

@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.49**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+Versión actual: **v2.50**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ## Jugar
 
@@ -620,7 +620,7 @@ node tests/rules.test.js
 
 Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 257 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 143 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 36 de controles táctiles y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 143 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
@@ -628,6 +628,7 @@ python tests/browser_check.py index.html --script tests/ui.test.js
 python tests/browser_check.py index.html --script tests/ranking.test.js
 python tests/browser_check.py index.html --script tests/cloud.test.js
 python tests/browser_check.py index.html --touch --width 844 --height 390 --script tests/touch.test.js
+python tests/browser_check.py index.html --touch --width 400 --height 850 --script tests/touch.test.js
 python tests/browser_check.py index.html --screenshot .screenshots/menu.png
 ```
 

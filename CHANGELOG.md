@@ -6,6 +6,14 @@ Cada versión lista sus cambios agrupados por tipo:
 - **Change:** algo que ya existía y ahora funciona distinto.
 - **Fix:** un error corregido.
 
+## v2.50 — 2026-11-30
+* Fix
+    - **Celular en vertical:** los botones de los menús (Personaje, Bolsa, Diario, Pausa y Pantalla completa) tapaban el objeto elegido del panel de vida. Ahora van en columna, a la derecha, debajo del lugar. La barra del jefe y los avisos se corrieron para no quedar debajo de esa columna.
+    - **El compañero ya no se te encima:** te sigue un poco más separado (el gólem, que es más ancho, un poco más todavía).
+    - **Elegir personaje en el celular:** «Tu nombre en el ranking» quedaba encima de las estadísticas.
+* Change
+    - En la pausa, si queda un botón solo en el último renglón, ocupa el ancho entero.
+
 ## v2.49 — 2026-11-30
 * Change
     - **Los conjuntos ahora tienen el estilo del juego:** se dibujan píxel por píxel con el mismo cuerpo, contorno y paleta que los personajes, en vez de usar las imágenes achicadas.

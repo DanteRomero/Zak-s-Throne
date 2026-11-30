@@ -213,7 +213,9 @@ Object.assign(P, {
   if (!target && near.length) target = near.slice().sort((a, b) => distance(a, pet) - distance(b, pet))[0];
   pet.target = target ? target.id : null;
   const facing = {down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0]}[p.dir] || [0, 1];
-  let tx = p.x - facing[0] * 18 + (facing[1] ? 14 : 0), ty = p.y - facing[1] * 14 + 4, speed = def.speed;
+  // Va a tu lado, con lugar para los dos: antes quedaba pegado y se te encimaba (el gólem es más ancho).
+  const gap = pet.id === 'golem' ? 28 : 22;
+  let tx = p.x - facing[0] * gap + (facing[1] ? gap : 0), ty = p.y - facing[1] * 14 + 4, speed = def.speed;
   if (target && !def.range) { const side = pet.x <= target.x ? -1 : 1; tx = target.x + side * (def.reach - 6); ty = target.y; }
   else if (target && def.range) { const len = distance(target, p) || 1; tx = p.x + (p.x - target.x) / len * 16; ty = p.y + (p.y - target.y) / len * 10 + 4; }
   const dx = tx - pet.x, dy = ty - pet.y, len = Math.hypot(dx, dy), before = {x: pet.x, y: pet.y};

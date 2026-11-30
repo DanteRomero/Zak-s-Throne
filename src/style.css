@@ -32,7 +32,7 @@
  .character-detail{margin-top:10px;padding:12px 16px;gap:16px}.character-bottom{margin:8px auto 0;bottom:0}
  #modal{padding:20px 22px;max-height:94svh}#modal h2{font-size:22px;margin:6px 0 12px}
 }
-@media(max-width:700px){.character-bottom{bottom:0;margin-bottom:0}#character-screen{padding-bottom:0}}
+@media(max-width:700px){.character-bottom{bottom:0;margin-bottom:0;background:#122b24;box-shadow:0 -14px 14px #122b24}#character-screen{padding-bottom:0}}
 @media(pointer:coarse){
  html,body{overscroll-behavior:none}
  .playing,.playing #app{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -71,10 +71,13 @@
  #app:has(#boss-bar:not(.hidden)) #toast-container{top:120px}
 }
 @media(pointer:coarse) and (orientation:portrait){
- .bottom-hud{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;top:74px;width:auto}
- #boss-bar{top:124px;width:calc(100% - 16px)}
- #app:has(#boss-bar:not(.hidden)) #status-effects{top:186px}
- #toast-container{top:128px}#app:has(#boss-bar:not(.hidden)) #toast-container{top:190px}
+ /* v2.50: en vertical no entran el panel y los botones en un renglón: los botones van en columna, a la derecha,
+    debajo del lugar. Antes iban en fila a 74 px del borde y tapaban el objeto elegido del panel. */
+ .bottom-hud{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;top:82px;width:auto;flex-direction:column;align-items:flex-end}
+ #boss-bar{top:150px;left:max(8px,env(safe-area-inset-left));right:62px;width:auto;transform:none}
+ #app:has(#boss-bar:not(.hidden)) #status-effects{top:206px}
+ /* Los avisos, al lado de la columna de botones y no encima. */
+ #toast-container{top:150px;left:max(8px,env(safe-area-inset-left));right:62px;transform:none;width:auto;max-width:none;display:flex;flex-direction:column;align-items:center}#app:has(#boss-bar:not(.hidden)) #toast-container{top:212px}
  #interaction-hint{bottom:240px}
  #joystick-zone{width:50%;height:48%}
 }
@@ -346,6 +349,8 @@ canvas{image-rendering:crisp-edges;image-rendering:pixelated}
 .pause-info{flex:1;min-width:0}.pause-info strong{display:block;font:normal 18px Georgia}.pause-info small{display:block;font:10px 'Courier New',monospace;color:var(--muted);margin-top:4px}
 .pause-coins{font:bold 15px 'Courier New',monospace;color:#f2cb5b}
 .pause-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* v2.50: con una cantidad impar de botones, el último ocupa el renglón entero en vez de dejar un hueco. */
+.pause-grid>.button:last-child:nth-child(odd){grid-column:1/-1}
 #modal .pause-grid .button{font-size:14px;padding:11px 12px;gap:10px}
 #modal .pause-grid .button::after{display:none}#modal .pause-grid .button{justify-content:flex-start;text-align:left}
 .medal-progress{display:flex;align-items:center;gap:12px;background:#10281f;border:1px solid var(--line);padding:10px 14px;margin:4px 0 10px}.medal-progress .sheet-xp{flex:1;max-width:none}.medal-progress b{font:bold 14px 'Courier New',monospace;color:var(--gold);white-space:nowrap}

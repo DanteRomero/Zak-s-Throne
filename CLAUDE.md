@@ -20,6 +20,7 @@ python tests/browser_check.py index.html --script tests/ui.test.js
 python tests/browser_check.py index.html --script tests/ranking.test.js
 python tests/browser_check.py index.html --script tests/cloud.test.js
 python tests/browser_check.py index.html --touch --width 844 --height 390 --script tests/touch.test.js
+python tests/browser_check.py index.html --touch --width 400 --height 850 --script tests/touch.test.js
 ```
 
 Los tests de navegador imprimen un JSON con `passed` y `failed`. Usan Chrome: toman la ruta de `CHROME_PATH` y, si no está definida, la de Windows. Si agregás pruebas, actualizá los totales de la sección de tests del `README.md`.
