@@ -70,6 +70,8 @@ class Sound {
   // La intro (src/intro.js): la compu que se apaga de golpe y el clic del mouse.
   if(kind==='powerdown'){this.tone(880,.5,'square',.03,0,55);this.tone(60,.25,'sine',.05,.45);}
   if(kind==='click')this.tone(1400,.02,'square',.02);
+  // La risa malévola de la voz misteriosa: «ja» graves que van bajando.
+  if(kind==='laugh'){this.tone(70,1.6,'sine',.04,0,45);[150,142,136,128,120,110,100].forEach((n,i)=>this.tone(n,.13,'sawtooth',.05,.25+i*.19,n*.8));}
   // Los animales de la aldea, y el mate del gaucho.
   if(kind==='neigh')[880,1000,780,620].forEach((n,i)=>this.tone(n,.15,'sawtooth',.016,i*.1,n*.85));
   if(kind==='cluck')[430,560,400].forEach((n,i)=>this.tone(n,.07,'square',.018,i*.09));

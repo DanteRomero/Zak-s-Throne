@@ -1,12 +1,13 @@
 /* Intro de las partidas nuevas: estás en tu pieza jugando a la compu, la pantalla se apaga, una voz desconocida
    (la de Zak) te invita a su juego, tocás «Jugar» y un portal violeta te chupa. Caés en Palihue City y Don Ramón te
    muestra cada zona de la dimensión inicial. El personaje se dibuja con su apariencia real (src/outfits.js).
-   Es una escena más del motor de escenas (Z.SCENES, en bosses.js): E, Espacio, Enter o tocar adelantan; Esc la saltea. */
+   Es una escena más del motor de escenas (Z.SCENES, en bosses.js): Cada diálogo espera a que toques E, Espacio, Enter o la pantalla; Esc la saltea. */
 (function () {
 'use strict';
 const Z = window.Zak, CPS = Z.CUTSCENE_CPS || 32, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VOICE = '¿Quieres divertirte un rato? Juega a mi juego. Créeme: no podrás dejar de jugarlo.';
 const THINK = '¿Un anuncio? Qué creativo… Dale, toco «Jugar».';
+const LAUGH = 'Je, je, je… ¡JA, JA, JA, JA, JA!';
 const SCREAM = '¡AAAAAAAAAAAH!';
 const WHERE = '¿Dónde estoy?';
 const ANSWER = 'En Palihue City, pa.';
@@ -22,30 +23,34 @@ const TOUR = [
   { biome: 'cave3', text: 'Y al fondo de todo, Las Entrañas: gusanos que salen de la tierra, vetas de diamante y El Gólem Minero.' },
   { biome: 'altar', text: 'Al oeste está el Altar del gobernante, un cementerio lleno de esqueletos con escudo y arqueros. Cerbero cuida el altar. Dicen que ahí se abre un portal… mejor ni pensarlo.' }
 ];
-const read = text => text.length / CPS + 2.4;
+// Lo que tarda en escribirse un diálogo, más un respiro. Los diálogos esperan a que el jugador toque E o la pantalla.
+const read = text => text.length / CPS + .6;
+const wait = s => { s.line.wait = true; };
 const heroName = game => (Z.CHARACTERS.find(c => c.id === game.player.characterId) || Z.CHARACTERS[0]).name;
 
 // Momentos de la escena (segundos). Los pasos con `skip` son los que adelanta el jugador.
 const T = Z.INTRO_SCENE = {};
 const steps = [], at = (time, run, skip = false) => steps.push({ at: time, skip, run });
 T.off = 2.8; T.voice = T.off + 1.3; T.ad = T.voice + read(VOICE); T.think = T.ad + .7; T.cursor = T.think + read(THINK);
-T.click = T.cursor + 1; T.portal = T.click + .5; T.suck = T.portal + 1.5; T.flash = T.suck + 1.8; T.land = T.flash + .7;
+T.click = T.cursor + 1; T.laugh = T.click + .4; T.portal = T.laugh + read(LAUGH); T.suck = T.portal + 1.5; T.flash = T.suck + 1.8; T.land = T.flash + .7;
 T.where = T.land + 1; T.answer = T.where + read(WHERE) + .4; T.tour = T.answer + read(ANSWER);
 at(T.off, function () { this.sound.play('powerdown'); });
-at(T.voice, function (s) { this.say(s, '???', VOICE); s.line.voice = 'zak'; }, true);
+at(T.voice, function (s) { this.say(s, '???', VOICE); s.line.voice = 'zak'; wait(s); }, true);
 at(T.ad, function (s) { s.line = null; this.sound.play('blip'); });
-at(T.think, function (s) { this.say(s, heroName(this), THINK); }, true);
+at(T.think, function (s) { this.say(s, heroName(this), THINK); wait(s); }, true);
 at(T.click, function (s) { s.line = null; this.sound.play('click'); });
+// Al tocar «Jugar», la voz se ríe y recién ahí sale el portal.
+at(T.laugh, function (s) { this.say(s, '???', LAUGH); Object.assign(s.line, { voice: 'zak', quiet: true }); wait(s); this.sound.play('laugh'); this.shake(1.5, 1.2); }, true);
 at(T.portal, function () { this.sound.play('portal'); this.shake(2, 1.4); });
 at(T.suck, function (s) { this.say(s, heroName(this), SCREAM); this.sound.play('drain'); this.shake(5, 1.6); }, true);
 at(T.flash, function (s) { arrive.call(this, s); });
 at(T.land, function (s) { const p = this.player; p.y = s.landY; this.shake(4, .3); this.sound.play('slam'); this.effect(p.x, p.y, 'wave', .5, { radius: 36 }); });
-at(T.where, function (s) { this.say(s, heroName(this), WHERE); s.guideWalk = true; }, true);
-at(T.answer, function (s) { this.say(s, GUIDE, ANSWER); }, true);
+at(T.where, function (s) { this.say(s, heroName(this), WHERE); wait(s); s.guideWalk = true; }, true);
+at(T.answer, function (s) { this.say(s, GUIDE, ANSWER); wait(s); }, true);
 let next = T.tour;
-TOUR.forEach(zone => { at(next, function (s) { show.call(this, s, zone); this.say(s, GUIDE, zone.text); }, true); next += read(zone.text) + .3; });
+TOUR.forEach(zone => { at(next, function (s) { show.call(this, s, zone); this.say(s, GUIDE, zone.text); wait(s); }, true); next += read(zone.text) + .3; });
 T.final = next;
-at(T.final, function (s) { back.call(this, s); this.say(s, GUIDE, FINAL); }, true);
+at(T.final, function (s) { back.call(this, s); this.say(s, GUIDE, FINAL); wait(s); }, true);
 T.end = T.final + read(FINAL) + .4;
 at(T.end, function () { this.finishIntro(); }, true);
 
@@ -128,8 +133,8 @@ Z.SCENES.intro = {
       R(mx, my, mw, mh, '#050508');
       // Se apaga como un tubo viejo: queda una raya blanca que se achica.
       const k = (s.t - T.off) / .35; if (k < 1) R(mx + mw / 2 * k, scy, mw * (1 - k), 1, '#ffffff');
-      if (s.t >= T.voice && s.t < T.ad) for (let i = 0; i < 9; i++) { const h = 2 + Math.round(Math.abs(Math.sin(time * 13 + i * 1.3)) * 9); R(mx + 8 + i * 4, scy - h / 2, 2, h, '#a77bff'); }
-      if (s.t >= T.ad && !portal) {
+      if ((s.t >= T.voice && s.t < T.ad) || (s.t >= T.laugh && !portal)) for (let i = 0; i < 9; i++) { const h = 2 + Math.round(Math.abs(Math.sin(time * 13 + i * 1.3)) * 9); R(mx + 8 + i * 4, scy - h / 2, 2, h, '#a77bff'); }
+      if (s.t >= T.ad && s.t < T.laugh) {
         Px.text(c, '¿JUGAMOS?', scx, my + 9, '#e6d6ff', 5, 'center');
         const pressed = s.t >= T.click; R(scx - 15, scy - 2 + (pressed ? 1 : 0), 30, 11, pressed ? '#7a52c8' : '#a77bff'); Px.text(c, 'JUGAR', scx, scy + 6 + (pressed ? 1 : 0), '#120f18', 6, 'center');
         // El cursor va hasta el botón.

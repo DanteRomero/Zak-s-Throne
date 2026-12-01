@@ -8,6 +8,13 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.53 — 2026-12-01
+
+* Feature
+  - En la intro, al tocar «Jugar» la voz misteriosa se ríe de forma malévola antes de que salga el portal.
+* Change
+  - Los diálogos de la intro ya no avanzan solos: esperan a que toques E, Espacio, Enter o la pantalla.
+
 ## v2.52 — 2026-11-30
 * Feature
     - **Escena de llegada:** cada partida nueva empieza en tu pieza, jugando a la compu. La pantalla se apaga y una voz desconocida te invita a su juego; tocás «Jugar», un portal violeta sale de la pantalla y te chupa.
@@ -113,7 +120,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 ## v2.39 — 2026-11-18
 * Feature
     - **Medallas del contragolpe:** «Devolución» (plata) por hacer 100 contragolpes y «Te la devuelvo» (oro) por hacerle 10 contragolpes a Zak en una misma pelea. La partida guarda cuántos contragolpes hiciste; las de antes arrancan en 0.
-
-## v2.38 — 2026-11-18
-* Change
-    - **La armadura sirve contra Zak:** antes sus golpes la ignoraban y siempre se llevaban el 52% de tu vida. Ahora cada punto de armadura baja 1,6 ese porcentaje: con la de diamante se lleva el 37,6% y con la de piedra elemental, el 31,2%, así que aguantás tres golpes y caés con el cuarto. El vino de la abuela también cuenta. Los bumeranes y el Terremoto morado bajan en la misma proporción. El rayo de la Tormenta de agonía sigue matando de un toque.
