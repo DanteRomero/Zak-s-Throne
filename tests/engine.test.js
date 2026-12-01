@@ -1084,7 +1084,7 @@
       ok(Z.isSafe('bazaar') && !Z.isSafe('library') && !Z.isSafe('gargoyles')); ok(['gargoyles', 'library', 'bazaar'].every(Z.isZakDimension));
       for (const s of w.enemySpawns.filter(s => s.id.startsWith('realm-'))) { ok(!Z.collides(w, s.x, s.y, 7), s.id + ' stuck'); ok(['gargoyles', 'library'].includes(Z.biomeAt(s.x, s.y)), s.id + ' zone'); }
       for (const [x, y] of [[1190, 2830], [1190, 3500], [1800, 2957], [1800, 3317]]) ok(!Z.collides(w, x, y, 8), 'passage at ' + x + ',' + y);
-      equal(w.npcs.filter(n => n.zone === 'bazaar').length, 8); ok(w.npcs.some(n => n.zone === 'sanctum'), 'a soul in the Sanctuary');
+      equal(w.npcs.filter(n => n.zone === 'bazaar').length, 9, 'eight neighbours and Baltasar (v2.55)'); ok(w.npcs.some(n => n.zone === 'sanctum'), 'a soul in the Sanctuary');
     });
     test('Saves keep the bag, amulets, requests and rod; a v2.18 save loads with everything empty', () => {
       const p = fixture('gero', true); game.addItem('dorado', 1); game.addItem('water', 3); game.grantAmulet('fang'); game.acceptRequest('funes'); p.requests.funes.count = 4; p.rod = true; p.materials.arcane = 7; p.buffs.chori = 20; p.amuletSlots = 2; p.stardust = 2;
@@ -1689,6 +1689,124 @@
       ok(Z.Game.validateSave(old) !== false, 'and are still valid');
       const broken = game.snapshot(); broken.player.look = {head: 42, body: '<b>'}; game.restore(broken, 1); equal(game.player.look, null);
       const stats = {...game.player.stats}; game.player.look = {head: 'paladin', body: 'paladin'}; equal(JSON.stringify(game.player.stats), JSON.stringify(stats), 'the look never touches the stats');
+    });
+    // v2.55: encantamientos (enchant.js).
+    const armed = (w = 'sword', level = 6) => { const p = game.player; if (!p.weapons.includes(w)) p.weapons.push(w); p.weaponLevels[w] = level; p.weapon = w; return p; };
+    const done = job => { job.readyAt = Date.now() - 1; };
+    test('v2.55: the first enchant needs the weapon at max level, 10000 and the stone; it waits 5 minutes on the table', () => {
+      const p = fixture('dante'), en = game.enchantData(); armed('sword', 5); p.coins = 20000; en.stones.fire = 1;
+      ok(!game.enchantCheck('sword', 'fire').ok, 'level 5 is not enough');
+      p.weaponLevels.sword = 6; ok(game.enchantCheck('sword', 'fire').ok, 'at level 6 it can');
+      ok(!game.enchantCheck('fists', 'fire').ok, 'fists are not enchanted');
+      const start = Date.now(), r = game.startEnchant('sword', 'fire'); ok(r.ok, r.message);
+      equal(p.coins, 10000); equal(en.stones.fire, 0); equal(p.weapon, 'fists', 'the sword is taken away');
+      ok(Math.abs(en.table.readyAt - start - 300000) < 2000, 'five minutes');
+      equal(game.weaponAway('sword'), 'table'); game.equip('sword'); equal(p.weapon, 'fists', 'it cannot be equipped while on the table');
+      ok(!game.collectTable().ok, 'not ready yet'); done(en.table); ok(game.collectTable().ok);
+      equal(JSON.stringify(game.weaponEnchants('sword')), '["fire"]'); equal(en.table, null); game.equip('sword'); equal(p.weapon, 'sword');
+    });
+    test('v2.55: the second enchant needs 15000, the stone and a rune, takes 7 minutes; two at most and never the same twice', () => {
+      const p = fixture('dante'), en = game.enchantData(); armed('elemental', 1); en.on.elemental = ['ice']; p.coins = 15000; en.stones.ice = 1; en.stones.fire = 1;
+      ok(!game.enchantCheck('elemental', 'ice').ok, 'the same one twice is refused');
+      ok(!game.enchantCheck('elemental', 'fire').ok, 'without the rune it cannot');
+      en.runes = 1; const c = game.enchantCheck('elemental', 'fire'); ok(c.ok && c.second, 'the Elemental Sword has no levels and takes a second enchant');
+      const start = Date.now(); ok(game.startEnchant('elemental', 'fire').ok); equal(p.coins, 0); equal(en.runes, 0); ok(Math.abs(en.table.readyAt - start - 420000) < 2000, 'seven minutes');
+      done(en.table); game.collectTable(); equal(game.weaponEnchants('elemental').length, 2);
+      p.coins = 1e6; en.stones.nature = 1; en.runes = 1; ok(game.enchantCheck('elemental', 'nature').full, 'a third one is refused');
+    });
+    test('v2.55: a busy table refuses another weapon, and the weapon on the table is safe from cannibals', () => {
+      const p = fixture('dante'), en = game.enchantData(); armed('sword'); armed('bow'); p.coins = 1e6; en.stones.fire = 2;
+      ok(game.startEnchant('sword', 'fire').ok); ok(!game.enchantCheck('bow', 'fire').ok, 'the table holds one weapon');
+      p.armorTier = 0; p.items = {}; p.herbs = 0; p.equipped = []; p.weapons = ['fists', 'sword']; Math.random = () => 0;
+      equal(game.cannibalTheft('g1'), null, 'nothing else to steal'); ok(p.weapons.includes('sword'), 'the sword stays yours');
+    });
+    test('v2.55: fire burns everything a swing hits on every third strike; the burn ticks every 0.5 s for 2 s', () => {
+      const p = fixture('dante'); armed('sword'); game.enchantData().on.sword = ['fire']; Math.random = () => .99;
+      const a = enemy('thief', p.x + 20, p.y), b = enemy('thief', p.x + 22, p.y + 8); for (const e of [a, b]) { e.hp = e.maxHp = 1e6; e.cooldown = 99; }
+      const swing = () => { p.attackCooldown = 0; p.dir = 'right'; game.aim = {x: p.x + 40, y: p.y}; ok(game.attack(), 'swing'); };
+      swing(); swing(); ok(!a.eBurn && !b.eBurn, 'not before the third'); swing(); ok(a.eBurn && b.eBurn, 'both burn');
+      const before = a.hp; game.updateEnchant(.5); ok(a.hp < before, 'a tick'); game.updateEnchant(2); equal(a.eBurn, null, 'it lasts 2 s');
+    });
+    test('v2.55: ice slows and freezes, nature heals and roots, lightning strikes every fifth hit; arrows count one by one', () => {
+      const p = fixture('dante'); armed('bow'); const en = game.enchantData(); en.on.bow = ['ice', 'nature'];
+      const e = enemy('thief'); e.hp = e.maxHp = 1e6; Math.random = () => .99;
+      for (let k = 0; k < 3; k++) game.hitEnemy(e, 10, false, false, 'bow');
+      ok(e.chill > 0, 'the third arrow slows'); ok(!(e.eFrozen > 0) && !e.ePoison, 'no luck, no freeze or roots');
+      p.hp = 10; Math.random = () => 0; game.hitEnemy(e, 10, false, false, 'bow'); ok(e.eFrozen > 0 && e.stun >= 3 - 1e-9, 'frozen 3 s'); ok(e.ePoison, 'roots poison');
+      Math.random = () => .99; for (let k = 0; k < 2; k++) game.hitEnemy(e, 10, false, false, 'bow'); ok(p.hp > 10, 'nature drains life on the sixth');
+      en.on.bow = ['lightning']; game.enchHits = {}; const hp = e.hp; for (let k = 0; k < 4; k++) game.hitEnemy(e, 1, true, false, 'bow'); equal(e.hp, hp - 4, 'no bolt before the fifth');
+      game.hitEnemy(e, 1, true, false, 'bow'); ok(e.hp < hp - 6, 'the bolt hits');
+    });
+    test('v2.55: the fire wave and the electric shockwave reach enemies the swing did not touch', () => {
+      const p = fixture('dante'); armed('sword'); const en = game.enchantData(); en.on.sword = ['fire']; Math.random = () => 0;
+      const close = enemy('thief', p.x + 20, p.y), far = enemy('thief', p.x + 200, p.y); for (const e of [close, far]) { e.hp = e.maxHp = 1e6; e.cooldown = 99; }
+      p.attackCooldown = 0; game.aim = {x: p.x + 40, y: p.y}; game.attack(); equal(game.enchWaves.length, 1, 'a wave goes out');
+      for (let k = 0; k < 60; k++) game.updateEnchant(1 / 60); ok(far.eBurn, 'the wave burns far ahead');
+      en.on.sword = ['lightning']; const side = enemy('thief', p.x - 100, p.y); side.hp = side.maxHp = 1e6; const hp = side.hp;
+      p.attackCooldown = 0; game.attack(); ok(side.hp < hp, 'the shockwave reaches behind'); ok(Z.ENCHANT.shock.radius > Z.WEAPON_TYPES.elemental.range, 'more reach than the Elemental Sword');
+    });
+    test('v2.55: passives count only with the enchanted weapon in hand', () => {
+      const p = fixture('dante'); armed('sword'); const base = game.stats(); const en = game.enchantData(); en.on.sword = ['fire', 'ice'];
+      const s = game.stats(); near(s.strength, base.strength * 1.15, 'strength'); near(s.armor, base.armor + 2, 'armor'); ok(s.endurance > base.endurance, 'endurance');
+      en.on.sword = ['nature', 'lightning']; const t = game.stats(); near(t.maxHealth, base.maxHealth * 1.15, 'health'); near(t.speed, base.speed * 1.15, 'speed');
+      game.equip('fists'); near(game.stats().strength, base.strength, 'without it in hand, nothing');
+    });
+    test('v2.55: a dormant stone lights up with the Rey Mago fireball (60%), his freeze (60%) and a lightning bolt (100%)', () => {
+      const p = fixture('dante'), en = game.enchantData(); en.stones.dormant = 3; p.hp = p.stats.health = 1e6; Math.random = () => .5;
+      game.projectiles.push({x: p.x, y: p.y - 8, dx: 1, dy: 0, type: 'fireball', hostile: true, damage: 1, burn: 2, source: 'archmage', traveled: 0, range: 400});
+      game.updateProjectiles(1 / 60); equal(en.stones.fire, 1, 'fire'); ok(en.done.fire);
+      game.projectiles.push({x: p.x, y: p.y - 8, dx: 1, dy: 0, type: 'fireball', hostile: true, damage: 1, burn: 2, source: 'mage', traveled: 0, range: 400});
+      game.updateProjectiles(1 / 60); equal(en.stones.fire, 1, 'a common mage does not count');
+      game.freezePlayer(); equal(en.stones.ice, 1, 'ice'); p.stunned = 0; p.frozen = 0;
+      Math.random = () => .99; game.hurtPlayer(1, 'lightning', false, {pierce: true}); equal(en.stones.lightning, 1, 'lightning always'); equal(en.stones.dormant, 0);
+      game.hurtPlayer(1, 'lightning', false, {pierce: true}); equal(en.stones.lightning, 1, 'without a dormant stone nothing happens');
+      ok(game.effects.some(e => e.type === 'stoneawake' && e.kind === 'lightning'), 'the animation plays');
+    });
+    test('v2.55: cannibals drop a mossy stone 10% of the time and arcane crystal gives a dormant stone 10% of the time', () => {
+      const p = fixture('dante'), en = game.enchantData(); Math.random = () => .05;
+      const c = enemy('cannibal'); game.hitEnemy(c, 1e9, true); equal(game.enchantDrops.length, 1, 'it drops');
+      Object.assign(game.enchantDrops[0], {x: p.x, y: p.y - 4}); game.updateEnchant(1.2); equal(en.stones.nature, 1, 'picked up'); ok(en.done.nature);
+      Math.random = () => .5; const d = enemy('cannibal'); game.hitEnemy(d, 1e9, true); equal(game.enchantDrops.length, 0, 'not this time');
+      const ore = game.world.objects.find(o => o.ore === 'arcane'); p.pickaxe = 5; Math.random = () => .05; game.startGather(ore);
+      for (let k = 0; k < 600 && !ore.harvested; k++) game.updateGather(1 / 60); ok(ore.harvested); equal(en.stones.dormant, 1);
+    });
+    test('v2.55: Baltasar removes one enchant for 2500 in 5 minutes, sells runes and wakes a stone after 10 mages and 10000', () => {
+      const p = fixture('dante', true), en = game.enchantData(); armed('sword'); en.on.sword = ['fire', 'ice']; p.coins = 2500 + 4000;
+      const n = game.world.npcs.find(m => m.id === 'enchanter'); ok(n && Z.biomeAt(n.x, n.y) === 'bazaar', 'he is in the Feria'); ok(game.npcHasMenu(n));
+      ok(game.npcTrade(n, 'ench:rune').ok); equal(en.runes, 1);
+      const start = Date.now(); ok(game.startRemove('sword', 'ice').ok); equal(p.coins, 0); ok(Math.abs(en.mage.readyAt - start - 300000) < 2000);
+      equal(p.weapon, 'fists'); ok(!game.collectMage().ok); done(en.mage); ok(game.collectMage().ok); equal(JSON.stringify(en.on.sword), '["fire"]'); ok(en.done.removed);
+      ok(!game.acceptActivation().ok, 'he needs a dormant stone'); en.stones.dormant = 1; ok(game.acceptActivation().ok);
+      for (let k = 0; k < 10; k++) { const m = enemy('mage'); game.hitEnemy(m, 1e9, true); }
+      equal(en.quest.state, 'pay'); ok(!game.payActivation().ok, 'without the money'); p.coins = 10000; Math.random = () => .99;
+      const r = game.payActivation(); ok(r.ok); equal(r.kind, 'nature'); equal(en.stones.nature, 1); equal(en.stones.dormant, 0); ok(en.done.npc); equal(en.quest, null);
+      ok(!en.done.nature, 'waking it with Baltasar is not the event medal');
+    });
+    test('v2.55: the table sits up and to the right in the Library, and Baltasar stands in front of a tent', () => {
+      fixture('dante', true); const t = game.world.objects.find(o => o.type === 'enchanttable'), z = Z.LIBRARY_ZONE;
+      ok(t && Z.biomeAt(t.x, t.y) === 'library', 'in the Library'); ok(t.x > z.x + z.w * .75 && t.y < z.y + z.h * .4, 'up and to the right');
+      equal(Z.nearbyInteractable(game.world, t.x - 12, t.y + 10, 46, game.player), t, 'reachable');
+      const n = game.world.npcs.find(m => m.id === 'enchanter'), tent = game.world.objects.find(o => o.type === 'tent' && Z.biomeAt(o.x, o.y) === 'bazaar' && Math.abs(o.x + o.w / 2 - n.x) < 30);
+      ok(tent && n.y > tent.y + tent.h && n.y - (tent.y + tent.h) < 30, 'in front of a tent');
+      ok(!Z.collides(game.world, n.x, n.y, 8, n.id), 'he is not inside anything');
+    });
+    test('v2.55: enchantments, stones, runes and jobs survive a save; old saves load with nothing enchanted', () => {
+      const p = fixture('dante'); armed('sword'); armed('bow'); const en = game.enchantData(); en.on.sword = ['fire']; en.stones.ice = 2; en.runes = 1; en.done.fire = true;
+      p.coins = 1e6; en.stones.nature = 1; game.startEnchant('bow', 'nature'); en.quest = {state: 'hunt', mages: 4};
+      const save = game.snapshot(); game.newGame('gero'); game.restore(save, 1); const r = game.player.enchant;
+      equal(JSON.stringify(r.on.sword), '["fire"]'); equal(r.stones.ice, 2); equal(r.runes, 1); ok(r.done.fire); equal(r.table.weapon, 'bow'); equal(r.quest.mages, 4);
+      const old = game.snapshot(); delete old.player.enchant; ok(Z.Game.validateSave(old)); game.restore(old, 1);
+      equal(JSON.stringify(game.player.enchant.on.sword), '[]'); equal(game.player.enchant.table, null); equal(game.player.enchant.stones.dormant, 0);
+      const broken = game.snapshot(); broken.player.enchant = {on: {sword: ['fire', 'fire', 'x', 'ice', 'nature'], fists: ['fire']}, stones: {fire: -3}, table: {weapon: 'fists', ench: 'fire', readyAt: 1}};
+      game.restore(broken, 1); equal(JSON.stringify(game.player.enchant.on.sword), '["fire","ice"]'); equal(game.player.enchant.stones.fire, 0); equal(game.player.enchant.table, null);
+    });
+    test('v2.55: the enchantment medals are earned and every one of them draws', () => {
+      fixture('dante'); const en = game.enchantData(); for (const w of Z.ENCHANT.weapons) armed(w);
+      en.on.sword = ['fire']; game.checkMedals(true); ok(game.hasMedal('enchant1')); ok(!game.hasMedal('enchantall'));
+      for (const w of Z.ENCHANT.weapons) en.on[w] = ['fire', 'ice']; en.done.lightning = true; game.checkMedals(true);
+      for (const id of ['enchant2', 'enchantall', 'enchantall2', 'stonelightning']) ok(game.hasMedal(id), id);
+      const c = document.createElement('canvas').getContext('2d');
+      for (const id of ['stonefire', 'stoneice', 'stonenature', 'stonelightning', 'stonemage', 'enchant1', 'enchant2', 'enchantall', 'enchantall2', 'disenchant']) { ok(Z.MEDALS.some(m => m.id === id), id); Z.drawMedal(c, id, 20, 20); }
     });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};

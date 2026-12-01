@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.54**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.55**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -304,7 +304,7 @@ Al **nivel 10** brillan con unos destellos dorados y dan una medalla. En la guar
 
 ## Medallas
 
-Cada logro tiene su **medalla**, con un dibujo que lo cuenta: una noche roja para la luna roja, un gólem roto para el Gólem Minero, una corona partida para la revancha contra Zak, un perro que te lame, y así. Hay 36. Se ven con **L** o desde el diario (J). Las que te faltan muestran **solo el nombre**: cómo se consiguen es un secreto, así que hay que probar cosas. Cuando ganás una, sube sobre tu cabeza.
+Cada logro tiene su **medalla**, con un dibujo que lo cuenta: una noche roja para la luna roja, un gólem roto para el Gólem Minero, una corona partida para la revancha contra Zak, un perro que te lame, y así. Hay 46. Se ven con **L** o desde el diario (J). Las que te faltan muestran **solo el nombre**: cómo se consiguen es un secreto, así que hay que probar cosas. Cuando ganás una, sube sobre tu cabeza.
 
 Las partidas de antes reciben solas, al cargarlas, las medallas que ya les correspondían (los jefes vencidos, el nivel, la Espada Elemental…). La cantidad de medallas tiene su propia pestaña en el ranking.
 
@@ -582,6 +582,31 @@ Los ataques empujan a perros, serpientes y ratas; las ratas prendidas deben term
 
 Se interpretó «aumenta el daño en un ×0,5» como **50% adicional**, por lo que la espada multiplica por **1,5**.
 
+### Encantamientos
+
+Se encantan en la **mesa mágica**, arriba a la derecha de la Biblioteca del Rey Mago: el arco, la espada, la piedra y la Espada Elemental. Los puños no, y las armaduras tampoco. Cada arma lleva hasta **dos** encantamientos distintos.
+
+| | Primer encantamiento | Segundo encantamiento |
+| --- | --- | --- |
+| Pide | El arma al nivel máximo (la Espada Elemental no tiene niveles) | Que ya tenga uno |
+| Cuesta | ◉ 10.000 y la piedra del encantamiento | ◉ 15.000, la piedra y una runa de combinación |
+| Tarda | 5 minutos | 7 minutos |
+
+Mientras el arma está en la mesa no la podés usar. El tiempo es real: corre aunque cierres el juego. La mesa encanta un arma por vez.
+
+| Encantamiento | Piedra | Cada golpes | Con suerte | Pasiva (con el arma en la mano) |
+| --- | --- | --- | --- | --- |
+| 🔥 Fuego | 🔴 Volcánica | 3: quema 2 s, daño cada 0,5 s | 35%: una ola de fuego que va lejos hacia adelante y quema | +15% de fuerza |
+| ❄ Hielo | 🔵 Ártica | 3: −50% de movimiento 2 s | 25%: congela 3 s (jefes, 1 s) | +15% de resistencia y +2 de armadura |
+| 🌿 Naturaleza | 🟢 Musgosa | 3: te devuelve un poco de vida | 35%: raíces que envenenan 3 s | +15% de vida máxima |
+| ⚡ Rayo | 🟡 Relámpago | 5: les cae un rayo | 25%: onda eléctrica alrededor tuyo que daña y empuja | +15% de velocidad |
+
+El efecto de cada golpe les llega a todos los enemigos de ese golpe. La ola de fuego y la onda eléctrica alcanzan a todos los que tocan. La suerte se tira en cada golpe que conecta.
+
+**Piedras mágicas.** La **apagada** sale un 10% de las veces al picar cristal arcano en el Patio de las Gárgolas. Se prende **volcánica** (60%) cuando te pega una bola de fuego del Rey Mago, **ártica** (60%) cuando te congela, y **relámpago** siempre que te cae un rayo. La **musgosa** la suelta un caníbal el 10% de las veces.
+
+**Baltasar, el hechicero**, está frente a una carpa de la Feria de las Almas. Saca un encantamiento por ◉ 2.500 en 5 minutos (uno por vez), vende la **runa de combinación** a ◉ 4.000 y despierta una piedra apagada: hay que bajar 10 magos y pagarle ◉ 10.000. Sale fuego, hielo o naturaleza, al azar; la de rayo no la despierta.
+
 ## Desarrollo y pruebas
 
 Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se dibuja en Canvas 2D con gráficos pixel art creados por código; no requiere imágenes, tipografías ni sonidos descargados.
@@ -606,9 +631,11 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/bestiary.js`: las historias del bestiario y qué enemigos venciste.
 - `src/counter.js`: el contragolpe al rodar justo cuando te pegan.
 - `src/forest.js`: el Bosque profundo, sus monos y caníbales, las frutas y Monin.
+- `src/enchant.js`: los encantamientos de armas, las piedras mágicas, la mesa mágica y Baltasar.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
+- `src/ui-enchant.js`: las ventanas de la mesa mágica y de Baltasar, y lo de los encantamientos en la bolsa.
 - `src/outfits.js`: los conjuntos de apariencia y cómo se combinan.
 - `src/ui-looks.js`: la ventana para elegir la apariencia.
 - `src/intro.js`: la escena de llegada de las partidas nuevas.
@@ -625,9 +652,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 257 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 270 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 159 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 167 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js

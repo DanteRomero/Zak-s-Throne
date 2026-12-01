@@ -8,6 +8,25 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.55 — 2026-12-01
+
+* Feature
+  - **Encantamientos de armas:** en la mesa mágica, arriba a la derecha de la Biblioteca del Rey Mago (donde están los libros y los duendes), se encantan el arco, la espada, la piedra y la Espada Elemental. Los puños no, y las armaduras tampoco. Hasta dos encantamientos por arma, y nunca el mismo dos veces.
+  - **Primer encantamiento:** el arma al nivel máximo (la Espada Elemental no tiene niveles), ◉ 10.000 y la piedra mágica del encantamiento. La dejás en la mesa y la retirás a los 5 minutos.
+  - **Segundo encantamiento:** ◉ 15.000, la piedra y una runa de combinación. Tarda 7 minutos.
+  - Mientras el arma está en la mesa no la podés usar: en la barra de armas se ve apagada. El tiempo es real, así que corre aunque cierres el juego. Cuando está lista, te avisa.
+  - **🔥 Fuego:** cada 3 golpes prende fuego a los enemigos que golpea, 2 s, con daño cada 0,5 s. 35% de soltar una ola de fuego que va lejos hacia adelante y quema todo lo que toca. Pasiva: +15% de fuerza.
+  - **❄ Hielo:** cada 3 golpes ralentiza un 50% a los enemigos que golpea, 2 s. 25% de congelarlos 3 s (a los jefes, 1 s). Pasiva: +15% de resistencia y +2 de armadura.
+  - **🌿 Naturaleza:** cada 3 golpes te devuelve un poco de vida de los enemigos que golpea. 35% de que les crezcan raíces que los pinchan y envenenan 3 s. Pasiva: +15% de vida máxima.
+  - **⚡ Rayo:** cada 5 golpes les cae un rayo a los enemigos que golpea. 25% de soltar una onda eléctrica que daña y empuja lejos a los de alrededor, con más alcance que la Espada Elemental. Pasiva: +15% de velocidad.
+  - Las armas que pegan a varios enemigos les aplican el efecto a todos los de ese golpe. Las pasivas cuentan mientras tengas el arma encantada en la mano.
+  - **Piedras mágicas:** la apagada sale un 10% de las veces al picar una veta de cristal arcano en el Patio de las Gárgolas. Se prende volcánica (60%) si te pega una bola de fuego del Rey Mago, ártica (60%) si te congela, y relámpago siempre que te cae un rayo. La musgosa la suelta un caníbal el 10% de las veces. Cada una tiene su animación.
+  - **Baltasar, el hechicero:** frente a una carpa de la Feria de las Almas. Saca un encantamiento por ◉ 2.500 en 5 minutos, vende la runa de combinación (◉ 4.000) y despierta una piedra apagada: bajás 10 magos y le pagás ◉ 10.000. Sale fuego, hielo o naturaleza, al azar.
+  - **10 medallas nuevas:** una por cada piedra que se prende sola (la del rayo es de oro), otra por la que despierta Baltasar, por el primer encantamiento, por un arma con dos, por todas las armas encantadas, por todas con dos y por sacar un encantamiento.
+  - La bolsa muestra las piedras, las runas y qué tiene encantado cada arma.
+* Change
+  - Las partidas guardadas siguen cargando: arrancan sin piedras ni encantamientos.
+
 ## v2.54 — 2026-12-01
 
 * Fix
@@ -114,10 +133,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - **«Familia numerosa»** ahora pide tener a todos los compañeros. Quien ya la tenía no la pierde.
     - **La guardería:** Monin usa uno de los dos corrales que estaban libres.
-
-## v2.40 — 2026-11-23
-* Feature
-    - **Tamaño de la interfaz:** en Opciones y controles podés achicar o agrandar los recuadros de la pantalla de juego: la vida, la ubicación, los botones de arriba, el diario, los estados y la barra del jefe. Hay cuatro tamaños: muy chica, chica, normal (la de siempre) y grande. Así en el celular queda más pantalla libre para jugar.
-    - **Zoom de la cámara:** en la misma pantalla podés alejar la cámara para ver más mundo alrededor: cerca (la vista de siempre), lejos (un 30% más) y muy lejos (un 60% más). Las dos opciones se guardan y funcionan también en la computadora.
-* Change
-    - **Interiores más chicos que la vista:** si la cámara muestra más que el lugar donde estás (la guardería o el trono con la cámara alejada, o el celular en vertical), el lugar queda centrado y lo de afuera se tapa, en vez de verse lo que hay del otro lado de la pared.

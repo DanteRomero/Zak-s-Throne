@@ -336,5 +336,24 @@
    assert('El botón Saltear también',!g.cutscene&&g.state==='playing');
    g.settings.intro=false;begin();
    assert('Con la opción apagada, la partida empieza directo',!g.cutscene&&g.state==='playing');}
+  // v2.55: la mesa mágica, Baltasar y la barra de armas.
+  {g.settings.intro=false;g.settings.tutorial=false;g.newGame('dante');if(g.cutscene)g.finishIntro();close();const p=g.player,en=g.enchantData();
+   p.weapons.push('sword','bow');p.weaponLevels.sword=6;p.coins=30000;en.stones.fire=1;en.stones.ice=1;g.state='playing';
+   const t=g.world.objects.find(o=>o.type==='enchanttable');Object.assign(p,{x:t.x-12,y:t.y+10});g.biome=Zak.biomeAt(p.x,p.y);
+   assert('Al lado de la mesa, el aviso dice «Usar la mesa mágica»',g.nearbyAction().label==='Usar la mesa mágica');
+   g.interact();await wait();
+   assert('E abre la mesa mágica con las armas que se encantan (los puños no)',document.getElementById('modal-title').textContent==='La mesa mágica'&&document.querySelectorAll('#modal-content .enchant-weapon').length===2);
+   const fire=[...document.querySelectorAll('#modal-content button')].find(b=>b.getAttribute('aria-label')==='Encantar Espada con Fuego'),bowFire=[...document.querySelectorAll('#modal-content button')].find(b=>b.getAttribute('aria-label')==='Encantar Arco con Fuego');
+   assert('La espada al nivel 6 se puede encantar; el arco al nivel 1, no',fire&&!fire.disabled&&bowFire&&bowFire.disabled);
+   fire.click();await wait();clickText('Dejarla en la mesa');await wait();
+   assert('Al confirmar, la espada queda en la mesa y la cuenta regresiva aparece',en.table&&en.table.weapon==='sword'&&!!document.querySelector('#modal-content .enchant-left'));
+   close();g.emit('tick');
+   const slot=document.querySelector('#weapon-bar [data-weapon="sword"]');assert('En la barra, la espada se ve apagada mientras está en la mesa',slot.classList.contains('away')&&slot.disabled);
+   en.table.readyAt=Date.now()-1;g.interact();await wait();clickText('Retirar el arma');await wait();g.emit('tick');
+   assert('Se retira encantada y la barra la marca',g.weaponEnchants('sword')[0]==='fire'&&document.querySelector('#weapon-bar [data-weapon="sword"]').classList.contains('enchanted'));close();
+   const n=g.world.npcs.find(m=>m.id==='enchanter');Zak.UI.showNpc(n);await wait();
+   assert('Baltasar ofrece sacar el encantamiento, despertar piedras y la runa',[...document.querySelectorAll('#modal-content button')].some(b=>b.textContent.includes('Sacarle'))&&document.getElementById('modal-content').textContent.includes('Despertar una piedra')&&document.getElementById('modal-content').textContent.includes('Runa de combinación'));close();
+   document.getElementById('bag-button').click();await wait();
+   assert('La bolsa muestra las piedras mágicas y los encantamientos',document.getElementById('modal-content').textContent.includes('Piedras mágicas y runas')&&document.getElementById('modal-content').textContent.includes('Encantamientos'));close();}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

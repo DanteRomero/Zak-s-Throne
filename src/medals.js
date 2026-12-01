@@ -4,6 +4,11 @@
 'use strict';
 const Z = window.Zak;
 const flag = key => g => !!g.questFlags[key], pet = id => g => g.ownsPet(id);
+// Encantamientos: lo que ya se hizo y cuántas armas tienen al menos `n` encantamientos.
+const done = key => g => !!(g.player.enchant && g.player.enchant.done && g.player.enchant.done[key]);
+const enchantList = (g, w) => { const on = g.player.enchant && g.player.enchant.on; return on && Array.isArray(on[w]) ? on[w] : []; };
+const enchanted = (g, n) => (Z.ENCHANT ? Z.ENCHANT.weapons : []).filter(w => g.player.weapons.includes(w) && enchantList(g, w).length >= n).length;
+const allEnchanted = (g, n) => !!Z.ENCHANT && Z.ENCHANT.weapons.every(w => g.player.weapons.includes(w) && enchantList(g, w).length >= n);
 // `tier`: bronce, plata u oro (el color del borde). Las que no tienen `check` se ganan en el momento (pescar, que Zak te ejecute…).
 Z.MEDALS = [
  {id: 'bloodmoon', name: 'Noche roja', detail: 'Te tocó una luna roja.', tier: 'silver', check: g => g.player.bloodMoon === true},
@@ -44,7 +49,18 @@ Z.MEDALS = [
  // v2.39: el contragolpe (counter.js).
  {id: 'counters', name: 'Devolución', detail: 'Hiciste 100 contragolpes.', tier: 'silver', check: g => (g.player.counters || 0) >= 100},
  {id: 'zakcounter', name: 'Te la devuelvo', detail: 'Le hiciste 10 contragolpes a Zak en una misma pelea.', tier: 'gold'},
- {id: 'bestiary', name: 'Conocé a tu enemigo', detail: 'Completaste diez páginas del bestiario.', tier: 'silver', check: g => Z.BESTIARY_ORDER && Z.BESTIARY_ORDER.filter(t => g.bestiaryKnown(t)).length >= 10}
+ {id: 'bestiary', name: 'Conocé a tu enemigo', detail: 'Completaste diez páginas del bestiario.', tier: 'silver', check: g => Z.BESTIARY_ORDER && Z.BESTIARY_ORDER.filter(t => g.bestiaryKnown(t)).length >= 10},
+ // v2.55: piedras mágicas y encantamientos (enchant.js).
+ {id: 'stonefire', name: 'Brasa viva', detail: 'Se te prendió una piedra mágica con una bola de fuego del Rey Mago.', tier: 'silver', check: done('fire')},
+ {id: 'stoneice', name: 'Corazón de escarcha', detail: 'Se te prendió una piedra mágica con el hielo del Rey Mago.', tier: 'silver', check: done('ice')},
+ {id: 'stonenature', name: 'Musgo de caníbal', detail: 'Un caníbal soltó una piedra mágica musgosa y la juntaste.', tier: 'silver', check: done('nature')},
+ {id: 'stonelightning', name: 'Pararrayos', detail: 'Te cayó un rayo con una piedra mágica apagada encima y se prendió.', tier: 'gold', check: done('lightning')},
+ {id: 'stonemage', name: 'Magia por encargo', detail: 'Baltasar te despertó una piedra mágica apagada.', tier: 'bronze', check: done('npc')},
+ {id: 'enchant1', name: 'Primer hechizo', detail: 'Encantaste un arma.', tier: 'silver', check: g => enchanted(g, 1) > 0},
+ {id: 'enchant2', name: 'Doble hechizo', detail: 'Le pusiste dos encantamientos a un arma.', tier: 'gold', check: g => enchanted(g, 2) > 0},
+ {id: 'enchantall', name: 'Arsenal encantado', detail: 'Tenés todas las armas encantadas.', tier: 'gold', check: g => allEnchanted(g, 1)},
+ {id: 'enchantall2', name: 'Arsenal legendario', detail: 'Tenés todas las armas con dos encantamientos.', tier: 'gold', check: g => allEnchanted(g, 2)},
+ {id: 'disenchant', name: 'Borrón y cuenta nueva', detail: 'Baltasar le sacó un encantamiento a un arma tuya.', tier: 'bronze', check: done('removed')}
 ];
 const BY_ID = Object.fromEntries(Z.MEDALS.map(m => [m.id, m]));
 const baseCreate = Z.createPlayer;
@@ -127,6 +143,18 @@ const ART = {
  zakcounter(c) { disc(c, 0, 0, 10, '#15131b'); POLY(c, [[-7, 7], [-5, 9], [0, 3], [-2, 1]], '#6d4ba0'); POLY(c, [[1, 0], [3, 2], [8, -6], [6, -8]], '#a77bff'); R(c, -4, 1, 2, 2, '#e2b23c'); POLY(c, [[-1, -1], [1, 1], [0, -2]], '#ffe08a'); POLY(c, [[-8, -3], [-3, -8], [-3, -5], [2, -5], [2, -2], [-3, -2], [-3, 1]], '#ffd25a'); R(c, 6, 5, 1, 1, '#fff0a6'); R(c, 8, 1, 1, 1, '#fff0a6'); },
  // Una banana pelada con la cola enrulada de un mono.
  monin(c) { disc(c, 0, 0, 10, '#1f3a22'); R(c, -7, 5, 2, 2, '#6a4224'); R(c, -9, 1, 2, 5, '#6a4224'); R(c, -8, 0, 3, 2, '#6a4224'); POLY(c, [[-4, 7], [-1, -6], [2, -8], [3, -6], [1, 7]], '#f2d34a'); R(c, 1, -8, 2, 2, '#5a4a1a'); POLY(c, [[-1, -4], [-7, -1], [-6, 1]], '#f8e68a'); POLY(c, [[2, -4], [8, -2], [7, 0]], '#f8e68a'); R(c, -2, -1, 2, 6, '#fff4b8'); },
+
+ // v2.55: las piedras mágicas que se prenden y las armas encantadas.
+ stonefire(c) { disc(c, 0, 0, 10, '#2a0e08'); for (const [x, h] of [[-5, 8], [0, 11], [5, 8]]) { POLY(c, [[x - 3, 2], [x, 2 - h], [x + 3, 2]], '#e0432a'); POLY(c, [[x - 1.5, 2], [x, 2 - h * .6], [x + 1.5, 2]], '#ffb347'); } disc(c, 0, 5, 5, '#8a1e12'); disc(c, 0, 4, 4, '#e0432a'); R(c, -2, 3, 3, 1, '#ffd08a'); R(c, 0, 5, 1, 2, '#ffd08a'); },
+ stoneice(c) { disc(c, 0, 0, 10, '#10283a'); R(c, -10, 5, 20, 5, '#bfe8ff'); for (const x of [-7, -3, 3, 7]) POLY(c, [[x - 2, 6], [x, 0], [x + 2, 6]], '#e6f8ff'); disc(c, 0, -1, 5, '#2a6a8a'); disc(c, 0, -2, 4, '#6fd0ff'); R(c, -2, -4, 2, 1, '#e6f8ff'); R(c, 1, -1, 1, 2, '#e6f8ff'); },
+ stonenature(c) { disc(c, 0, 0, 10, '#14240f'); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + .3; Px.rrect(c, 0, 2, a, 3, -1, 7, 2, '#3a2a12'); R(c, Math.round(Math.cos(a) * 9), Math.round(2 + Math.sin(a) * 9 * .6), 2, 2, '#6fae58'); } disc(c, 0, 1, 5, '#1d3b20'); disc(c, 0, 0, 4, '#2f6a2e'); R(c, -2, -2, 2, 1, '#9dd16a'); R(c, 1, 1, 2, 1, '#9dd16a'); },
+ stonelightning(c) { disc(c, 0, 0, 10, '#1c2034'); POLY(c, [[-2, -10], [-6, -2], [-2, -2], [-4, 3], [2, -5], [-1, -5], [1, -10]], '#ffe066'); disc(c, 1, 5, 5, '#8a6a12'); disc(c, 1, 4, 4, '#f2c94c'); R(c, -1, 3, 2, 1, '#fff6c8'); for (const [x, y] of [[-8, 4], [8, 1], [7, 8]]) R(c, x, y, 2, 1, '#fff6c8'); },
+ stonemage(c) { disc(c, 0, 0, 10, '#1e1a29'); POLY(c, [[-8, -1], [7, 0], [-1, -10]], '#2a5a6a'); R(c, -9, -1, 17, 2, '#1c3e4a'); R(c, -3, -6, 2, 2, '#f2c94c'); disc(c, 0, 6, 4, '#5a5a64'); R(c, -1, 4, 2, 4, '#a77bff'); R(c, -3, 6, 6, 1, '#a77bff'); for (const [x, y] of [[-7, 4], [6, 3], [5, 8]]) R(c, x, y, 1, 1, '#e6d6ff'); },
+ enchant1(c) { disc(c, 0, 0, 10, '#1d1a2e'); Px.rrect(c, 0, 0, -Math.PI / 4, -1, -10, 2, 14, '#e6e8ee'); Px.rrect(c, 0, 0, -Math.PI / 4, -4, 4, 8, 2, '#a77bff'); Px.rrect(c, 0, 0, -Math.PI / 4, -1, 6, 2, 4, '#6b4a2a'); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; R(c, Math.round(Math.cos(a) * 8), Math.round(Math.sin(a) * 8), 1, 1, '#e6d6ff'); } },
+ enchant2(c) { disc(c, 0, 0, 10, '#1d1a2e'); Px.rrect(c, 0, 0, -Math.PI / 4, -1, -10, 2, 14, '#e6e8ee'); Px.rrect(c, 0, 0, -Math.PI / 4, -4, 4, 8, 2, '#e2b23c'); disc(c, -6, -5, 2.5, '#e0432a'); disc(c, 6, 5, 2.5, '#6fd0ff'); R(c, -7, -6, 1, 1, '#ffd08a'); R(c, 5, 4, 1, 1, '#e6f8ff'); },
+ enchantall(c) { disc(c, 0, 0, 10, '#1d1a2e'); for (const [a, col] of [[-.9, '#e0432a'], [-.3, '#6fd0ff'], [.3, '#6fae58'], [.9, '#ffe066']]) { Px.rrect(c, 0, 8, a, -1, -16, 2, 13, '#e6e8ee'); Px.rrect(c, 0, 8, a, -2, -17, 4, 2, col); } R(c, -5, 6, 10, 3, '#6b4a2a'); },
+ enchantall2(c) { disc(c, 0, 0, 10, '#2a2418'); for (const [a, col] of [[-.9, '#e0432a'], [-.3, '#6fd0ff'], [.3, '#6fae58'], [.9, '#ffe066']]) { Px.rrect(c, 0, 8, a, -1, -16, 2, 13, '#fff0a6'); Px.rrect(c, 0, 8, a, -2, -17, 4, 2, col); Px.rrect(c, 0, 8, a, -2, -12, 4, 1, col); } R(c, -6, 6, 12, 3, '#e2b23c'); R(c, -5, 6, 10, 1, '#fff0a6'); },
+ disenchant(c) { disc(c, 0, 0, 10, '#1e1a29'); Px.rrect(c, 0, 0, -Math.PI / 4, -1, -10, 2, 14, '#aeb8c2'); Px.rrect(c, 0, 0, -Math.PI / 4, -4, 4, 8, 2, '#6a6a74'); for (const [x, y, col] of [[5, -7, '#e0432a'], [8, -3, '#6fd0ff'], [7, -9, '#a77bff'], [9, -6, '#e6d6ff']]) R(c, x, y, 2, 2, col); POLY(c, [[-9, 6], [-3, 0], [-1, 2], [-7, 8]], '#e6d6ff'); },
  kennel(c) { disc(c, 0, 0, 10, '#4a6a3a'); POLY(c, [[-8, -1], [0, -8], [8, -1]], '#93834f'); R(c, -6, -1, 12, 8, '#d6c298'); R(c, -2, 2, 4, 5, '#795b3e'); for (const [x, y, col] of [[-8, 7, '#b07a45'], [-4, 8, '#4a3e58'], [4, 8, '#8a8f96'], [8, 7, '#7a5ca0']]) disc(c, x, y, 1.6, col); R(c, -1, -5, 2, 2, '#e9ac9a'); }
 };
 // Dibuja una medalla de radio 14 centrada en (x,y). Bloqueada: gris, con un signo de pregunta.

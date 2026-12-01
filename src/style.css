@@ -439,3 +439,4 @@ h1>span{text-shadow:3px 4px 0 #0b211b55,0 0 34px #e7be7230}
 @media(max-width:700px){.menu-copy::before{inset:-14px -16px -14px}.menu-copy::after{display:none}}
 /* v2.40: tamaño de la interfaz (--hud la fija ui.js según Opciones). Achica cada recuadro hacia su esquina. */
 #hud>.player-panel,#hud>.location-panel,#hud>#status-effects,#hud>#quest-hint,#hud>#interaction-hint,#hud>#boss-bar,#hud>.bottom-hud{zoom:var(--hud,1)}
+.weapon-slot.enchanted{box-shadow:0 0 0 1px #a77bff,0 0 9px #a77bff88}.weapon-slot.away{opacity:.35}.enchant-choices{flex-wrap:wrap}.enchant-left{color:var(--gold)!important}
