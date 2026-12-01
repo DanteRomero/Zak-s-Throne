@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.54 — 2026-12-01
+
+* Fix
+  - En la intro, la palabra «JUGAR» queda centrada dentro del botón violeta de la compu.
+
 ## v2.53 — 2026-12-01
 
 * Feature
@@ -116,7 +121,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - **Zoom de la cámara:** en la misma pantalla podés alejar la cámara para ver más mundo alrededor: cerca (la vista de siempre), lejos (un 30% más) y muy lejos (un 60% más). Las dos opciones se guardan y funcionan también en la computadora.
 * Change
     - **Interiores más chicos que la vista:** si la cámara muestra más que el lugar donde estás (la guardería o el trono con la cámara alejada, o el celular en vertical), el lugar queda centrado y lo de afuera se tapa, en vez de verse lo que hay del otro lado de la pared.
-
-## v2.39 — 2026-11-18
-* Feature
-    - **Medallas del contragolpe:** «Devolución» (plata) por hacer 100 contragolpes y «Te la devuelvo» (oro) por hacerle 10 contragolpes a Zak en una misma pelea. La partida guarda cuántos contragolpes hiciste; las de antes arrancan en 0.

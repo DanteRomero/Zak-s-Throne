@@ -136,7 +136,9 @@ Z.SCENES.intro = {
       if ((s.t >= T.voice && s.t < T.ad) || (s.t >= T.laugh && !portal)) for (let i = 0; i < 9; i++) { const h = 2 + Math.round(Math.abs(Math.sin(time * 13 + i * 1.3)) * 9); R(mx + 8 + i * 4, scy - h / 2, 2, h, '#a77bff'); }
       if (s.t >= T.ad && s.t < T.laugh) {
         Px.text(c, '¿JUGAMOS?', scx, my + 9, '#e6d6ff', 5, 'center');
-        const pressed = s.t >= T.click; R(scx - 15, scy - 2 + (pressed ? 1 : 0), 30, 11, pressed ? '#7a52c8' : '#a77bff'); Px.text(c, 'JUGAR', scx, scy + 6 + (pressed ? 1 : 0), '#120f18', 6, 'center');
+        const pressed = s.t >= T.click, by = scy - 3 + (pressed ? 1 : 0), face = pressed ? '#7a52c8' : '#a77bff';
+        // Px.text centra en vertical: el texto va a la mitad del botón, con la sombra del mismo violeta.
+        R(scx - 16, by, 32, 12, face); R(scx - 16, by + 11, 32, 1, '#4b2f86'); Px.text(c, 'JUGAR', scx, by + 6, '#120f18', 6, 'center', face);
         // El cursor va hasta el botón.
         const m = clamp((s.t - T.cursor) / (T.click - T.cursor), 0, 1), e = 1 - (1 - m) * (1 - m), ux = Math.round(mx + mw - 6 + (scx + 4 - (mx + mw - 6)) * e), uy = Math.round(my + mh - 5 + (scy + 3 - (my + mh - 5)) * e);
         R(ux, uy, 1, 5, '#ffffff'); R(ux + 1, uy + 1, 1, 3, '#ffffff'); R(ux + 2, uy + 2, 1, 1, '#ffffff');
