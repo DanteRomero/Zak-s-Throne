@@ -1862,9 +1862,9 @@
     test('v2.56: Santa trades gifts: the Yeti waits upstairs, the medal unlocks the elf outfits', holiday('christmas', () => {
       const p = fresh('gero', true); advance(.1); const f = game.festive();
       const offers = game.festiveOffers('santa'); for (const id of ['buy:pandulce', 'buy:sidra', 'buy:garrapinada', 'amulet:bell', 'armor:santa', 'weapon:snowball', 'pet:yeti']) ok(offers.some(o => o.id === id), id);
-      ok(!game.festiveTrade('santa', 'pet:yeti').ok, 'not enough gifts'); f.gifts = 200;
+      ok(!game.festiveTrade('santa', 'pet:yeti').ok, 'not enough gifts'); f.gifts = 400;
       ok(!Z.Outfits.unlocked('duende', p.medals), 'the elf is locked');
-      ok(game.festiveTrade('santa', 'pet:yeti').ok); ok(game.ownsPet('yeti')); equal(f.gifts, 140); ok(game.hasMedal('xmastrade')); ok(Z.Outfits.unlocked('duende', p.medals) && Z.Outfits.unlocked('mamanoel', p.medals));
+      ok(game.festiveTrade('santa', 'pet:yeti').ok); ok(game.ownsPet('yeti')); equal(f.gifts, 280); ok(game.hasMedal('xmastrade')); ok(Z.Outfits.unlocked('duende', p.medals) && Z.Outfits.unlocked('mamanoel', p.medals));
       ok(game.festiveTrade('santa', 'armor:santa').ok); equal(p.eventArmor, 'santa'); const s = game.stats(); equal(s.armor, 11, 'eleven armor');
       game.wearArmor(null); ok(game.stats().moveSpeed < s.moveSpeed, 'and 10% faster');
       ok(game.festiveTrade('santa', 'weapon:snowball').ok); equal(p.weapon, 'snowball'); ok(!game.festiveTrade('santa', 'weapon:snowball').ok, 'only once');
@@ -1891,7 +1891,7 @@
       const coins = p.coins, eggs = game.festive().eggs; ok(talk(special).text.startsWith('¿Quieres chiclón?')); ok(p.coins === coins + 1000 || game.festive().eggs === eggs + 1, '1000 or an egg');
       const after = JSON.stringify([p.coins, game.festive().eggs]); talk(special); equal(JSON.stringify([p.coins, game.festive().eggs]), after, 'once every 3 game hours');
       const egg = game.festiveItems[0], before = game.festive().eggs; Object.assign(p, {x: egg.x, y: egg.y + 6}); game.biome = egg.zone; game.updateFestiveItems('easter'); ok(game.festive().eggs >= before + 1); equal(game.festiveItems.length, 6, 'another egg hides');
-      game.festive().eggs = 500; for (const id of ['weapon:chochammer', 'armor:bunny', 'amulet:rabbitfoot', 'pet:bunny', 'buy:rosca']) ok(game.festiveTrade('bunny', id).ok, id); ok(game.hasMedal('eastertrade'));
+      game.festive().eggs = 1100; for (const id of ['weapon:chochammer', 'armor:bunny', 'amulet:rabbitfoot', 'pet:bunny', 'buy:rosca']) ok(game.festiveTrade('bunny', id).ok, id); ok(game.hasMedal('eastertrade'));
       const cost = id => game.festiveOffers('bunny').find(o => o.id === id).cost.eggs; ok(Math.min(...game.festiveOffers('bunny').map(o => o.cost.eggs)) >= 6, 'expensive from the start'); ok(cost('weapon:chochammer') > cost('buy:chocoegg') * 10, 'the strongest costs more');
       equal(game.world.npcs.find(n => n.kind === 'xghost').hat, 'bunny', 'the rebel ghost, now with ears');
     }));
@@ -1934,10 +1934,10 @@
       p.hp = 1; p.buffs.hidden = 0; game.addItem('pandulce', 1); ok(game.useItem('pandulce').ok); advance(10.05); near(Math.round(p.hp), Math.round(1 + game.stats().maxHealth * .5), 'half your life over 10 s');
     });
     test('v2.56: what you collect, buy and wear stays in the save; old saves load with nothing', holiday('christmas', () => {
-      fresh('gero', true); advance(.1); const f = game.festive(); f.gifts = 300; f.candy = 12; f.souls = 2;
+      fresh('gero', true); advance(.1); const f = game.festive(); f.gifts = 600; f.candy = 12; f.souls = 2;
       for (const id of ['armor:santa', 'weapon:snowball', 'pet:yeti', 'amulet:bell']) ok(game.festiveTrade('santa', id).ok, id);
       const save = game.snapshot(); ok(Z.Game.validateSave(save)); game.newGame('gero'); game.restore(save, 1);
-      const q = game.player; equal(q.festive.gifts, 300 - 45 - 50 - 60 - 25); equal(q.festive.candy, 12); equal(q.festive.souls, 2); equal(q.eventArmor, 'santa'); ok(q.weapons.includes('snowball')); ok(game.ownsPet('yeti')); ok(q.amulets.includes('bell')); ok(game.hasMedal('xmastrade'));
+      const q = game.player; equal(q.festive.gifts, 600 - 90 - 100 - 120 - 50); equal(q.festive.candy, 12); equal(q.festive.souls, 2); equal(q.eventArmor, 'santa'); ok(q.weapons.includes('snowball')); ok(game.ownsPet('yeti')); ok(q.amulets.includes('bell')); ok(game.hasMedal('xmastrade'));
       const old = game.snapshot(); delete old.player.festive; delete old.player.eventArmor; delete old.player.eventArmors; delete old.player.necroCd; game.restore(old, 1);
       equal(game.player.festive.gifts, 0); equal(game.player.eventArmor, null); equal(game.stats().armor, Z.armorValue(game.player.armorTier));
       const broken = game.snapshot(); broken.player.festive = {gifts: -5, eggs: 'mucho', quest: {i: 99, count: -1, active: 'si'}}; broken.player.eventArmor = 'tanque'; game.restore(broken, 1);

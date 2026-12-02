@@ -347,19 +347,19 @@ P.petSkill = function (pet) {
 };
 
 /* ---------- Tiendas ---------- */
-// cost: lo que piden en lo que se junta en cada fecha (y almas, en Halloween).
+// cost: lo que piden en lo que se junta en cada fecha (y almas, en Halloween). Desde v2.57, el doble que al principio.
 const SHOPS = Z.EVENT_SHOPS = {
  santa: [
-  {id: 'buy:pandulce', cost: {gifts: 3}}, {id: 'buy:sidra', cost: {gifts: 4}}, {id: 'buy:garrapinada', cost: {gifts: 3}},
-  {id: 'amulet:bell', cost: {gifts: 25}}, {id: 'armor:santa', cost: {gifts: 45}}, {id: 'weapon:snowball', cost: {gifts: 50}}, {id: 'pet:yeti', cost: {gifts: 60}}
+  {id: 'buy:pandulce', cost: {gifts: 6}}, {id: 'buy:sidra', cost: {gifts: 8}}, {id: 'buy:garrapinada', cost: {gifts: 6}},
+  {id: 'amulet:bell', cost: {gifts: 50}}, {id: 'armor:santa', cost: {gifts: 90}}, {id: 'weapon:snowball', cost: {gifts: 100}}, {id: 'pet:yeti', cost: {gifts: 120}}
  ],
  bunny: [
-  {id: 'buy:chocoegg', cost: {eggs: 6}}, {id: 'buy:chocobunny', cost: {eggs: 8}}, {id: 'buy:rosca', cost: {eggs: 10}},
-  {id: 'amulet:rabbitfoot', cost: {eggs: 40}}, {id: 'armor:bunny', cost: {eggs: 60}}, {id: 'pet:bunny', cost: {eggs: 75}}, {id: 'weapon:chochammer', cost: {eggs: 90}}
+  {id: 'buy:chocoegg', cost: {eggs: 12}}, {id: 'buy:chocobunny', cost: {eggs: 16}}, {id: 'buy:rosca', cost: {eggs: 20}},
+  {id: 'amulet:rabbitfoot', cost: {eggs: 80}}, {id: 'armor:bunny', cost: {eggs: 120}}, {id: 'pet:bunny', cost: {eggs: 150}}, {id: 'weapon:chochammer', cost: {eggs: 180}}
  ],
  reaper: [
-  {id: 'buy:candyapple', cost: {candy: 25}}, {id: 'buy:sourcandy', cost: {candy: 30}}, {id: 'buy:pumpkinpotion', cost: {candy: 40}},
-  {id: 'armor:reaper', cost: {candy: 400, souls: 3}}, {id: 'pet:pumpkin', cost: {candy: 500, souls: 4}}, {id: 'weapon:scythe', cost: {candy: 600, souls: 5}}, {id: 'weapon:necro', cost: {candy: 800, souls: 6}}
+  {id: 'buy:candyapple', cost: {candy: 50}}, {id: 'buy:sourcandy', cost: {candy: 60}}, {id: 'buy:pumpkinpotion', cost: {candy: 80}},
+  {id: 'armor:reaper', cost: {candy: 800, souls: 6}}, {id: 'pet:pumpkin', cost: {candy: 1000, souls: 8}}, {id: 'weapon:scythe', cost: {candy: 1200, souls: 10}}, {id: 'weapon:necro', cost: {candy: 1600, souls: 12}}
  ]
 };
 const SHOP_MEDAL = {santa: 'xmastrade', bunny: 'eastertrade', reaper: 'halloweentrade'};

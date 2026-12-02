@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.56**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.57**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -271,13 +271,13 @@ En algunas épocas del año Palihue City festeja. La fecha sale del reloj de tu 
 
 | Lo que cambia Papá Noel | Regalos | Qué hace |
 | --- | ---: | --- |
-| 🍞 Pan dulce | 3 | Cura el 50% de tu vida de a poco, en 10 s |
-| 🍾 Sidra | 4 | Atacás un 20% más rápido durante 30 s |
-| 🥜 Garrapiñada | 3 | Energía al máximo y +10% de daño durante 30 s |
-| 🔔 Cascabel de Rodolfo | 25 | Amuleto: +10% de movimiento; su nariz roja alumbra un poco las cuevas oscuras |
-| 🎅 Traje de Papá Noel | 45 | Armadura: 11 de armadura y +10% de movimiento |
-| ❄ Lanzanieves | 50 | Arma a distancia (tecla 6): bolas de nieve que frenan a la mitad 2,5 s |
-| ❄ Yeti (mascota) | 60 | Copito: cada 18 s sopla aliento helado y frena a un enemigo 3 s. Al nivel 5, **Ventisca**: frena a todos los de alrededor |
+| 🍞 Pan dulce | 6 | Cura el 50% de tu vida de a poco, en 10 s |
+| 🍾 Sidra | 8 | Atacás un 20% más rápido durante 30 s |
+| 🥜 Garrapiñada | 6 | Energía al máximo y +10% de daño durante 30 s |
+| 🔔 Cascabel de Rodolfo | 50 | Amuleto: +10% de movimiento; su nariz roja alumbra un poco las cuevas oscuras |
+| 🎅 Traje de Papá Noel | 90 | Armadura: 11 de armadura y +10% de movimiento |
+| ❄ Lanzanieves | 100 | Arma a distancia (tecla 6): bolas de nieve que frenan a la mitad 2,5 s |
+| ❄ Yeti (mascota) | 120 | Copito: cada 18 s sopla aliento helado y frena a un enemigo 3 s. Al nivel 5, **Ventisca**: frena a todos los de alrededor |
 
 - **En la dimensión de Zak no se festeja.** Sus vecinos solo se acuerdan, con nostalgia, de cómo era la Navidad. El único que se anima es un **fantasmita rebelde** con gorro navideño, escondido en un rincón de la Feria de las Almas: te pide que nadie lo vea, porque si lo reportan al jefe lo cuelgan. El 25 de diciembre te desea feliz Navidad, y el 1 de enero, feliz Año Nuevo.
 
@@ -290,13 +290,13 @@ En algunas épocas del año Palihue City festeja. La fecha sale del reloj de tu 
 
 | Lo que cambia el Conejo | Huevos | Qué hace |
 | --- | ---: | --- |
-| 🍫 Huevo de chocolate | 6 | Cura el 30% de tu vida y te llena la energía |
-| 🐰 Conejito de chocolate | 8 | +25% de movimiento durante 30 s |
-| 🥯 Rosca de Pascua | 10 | +4 de armadura durante 45 s (se suma al vino de la abuela) |
-| 🐾 Pata de conejo | 40 | Amuleto: +5% de suerte solo para lo bueno (el dorado, la viborita y el Golemsín, los moáis especiales) y un 5% de que un regalo, huevo o dulce valga doble |
-| 🐇 Botas de conejo | 60 | Armadura: 10 de armadura; rodás más lejos y la rodada gasta un 30% menos de energía |
-| 🐇 Conejito (mascota) | 75 | Pompón: pega rapidísimo y cada 20 s te contagia el salto (+15% de movimiento 4 s). Al nivel 5, **Patada de conejo**: empuja y aturde 1 s a los de alrededor |
-| 🔨 Martillo de chocolate | 90 | Arma (tecla 7): fuerza ×4 en abanico, lento, aturde 0,8 s a los enemigos comunes |
+| 🍫 Huevo de chocolate | 12 | Cura el 30% de tu vida y te llena la energía |
+| 🐰 Conejito de chocolate | 16 | +25% de movimiento durante 30 s |
+| 🥯 Rosca de Pascua | 20 | +4 de armadura durante 45 s (se suma al vino de la abuela) |
+| 🐾 Pata de conejo | 80 | Amuleto: +5% de suerte solo para lo bueno (el dorado, la viborita y el Golemsín, los moáis especiales) y un 5% de que un regalo, huevo o dulce valga doble |
+| 🐇 Botas de conejo | 120 | Armadura: 10 de armadura; rodás más lejos y la rodada gasta un 30% menos de energía |
+| 🐇 Conejito (mascota) | 150 | Pompón: pega rapidísimo y cada 20 s te contagia el salto (+15% de movimiento 4 s). Al nivel 5, **Patada de conejo**: empuja y aturde 1 s a los de alrededor |
+| 🔨 Martillo de chocolate | 180 | Arma (tecla 7): fuerza ×4 en abanico, lento, aturde 0,8 s a los enemigos comunes |
 
 - **En la dimensión de Zak tampoco se festeja:** sus vecinos extrañan las Pascuas, y el fantasmita rebelde se escondió con unas orejas de conejo de papel.
 
@@ -309,13 +309,13 @@ En algunas épocas del año Palihue City festeja. La fecha sale del reloj de tu 
 
 | Lo que cambia la Parca | Cuesta | Qué hace |
 | --- | ---: | --- |
-| 🍎 Manzana acaramelada | 🍬 25 | Cura el 35% de tu vida |
-| 🍭 Caramelo ácido | 🍬 30 | +20% de fuerza durante 40 s (se suma al choripán) |
-| 🧪 Poción de calabaza | 🍬 40 | Durante 6 s los enemigos comunes no te ven ni te pueden pegar (los jefes, sí) |
-| 💀 Túnica de la Parca | 🍬 400 + 👻 3 | Armadura: 11 de armadura y un 10% de que un golpe te atraviese sin daño |
-| 🎃 Calabacín (mascota) | 🍬 500 + 👻 4 | Una calabaza que flota: cada 18 s prende fuego a un enemigo. Al nivel 5, **Calabazas de fuego**: prende a todos los que pelean cerca |
-| ☠ Guadaña de la Parca | 🍬 600 + 👻 5 | Arma (tecla 8): fuerza ×4 en un abanico largo; te devuelve el 3% del daño como vida |
-| 💀 Báculo de necromancia | 🍬 800 + 👻 6 | Arma a distancia (tecla 9): rayos de hueso; **cada 5 minutos**, en plena pelea, levanta **3 esqueletos** que pelean a tu lado 30 s. La barra de armas muestra cuánto falta |
+| 🍎 Manzana acaramelada | 🍬 50 | Cura el 35% de tu vida |
+| 🍭 Caramelo ácido | 🍬 60 | +20% de fuerza durante 40 s (se suma al choripán) |
+| 🧪 Poción de calabaza | 🍬 80 | Durante 6 s los enemigos comunes no te ven ni te pueden pegar (los jefes, sí) |
+| 💀 Túnica de la Parca | 🍬 800 + 👻 6 | Armadura: 11 de armadura y un 10% de que un golpe te atraviese sin daño |
+| 🎃 Calabacín (mascota) | 🍬 1000 + 👻 8 | Una calabaza que flota: cada 18 s prende fuego a un enemigo. Al nivel 5, **Calabazas de fuego**: prende a todos los que pelean cerca |
+| ☠ Guadaña de la Parca | 🍬 1200 + 👻 10 | Arma (tecla 8): fuerza ×4 en un abanico largo; te devuelve el 3% del daño como vida |
+| 💀 Báculo de necromancia | 🍬 1600 + 👻 12 | Arma a distancia (tecla 9): rayos de hueso; **cada 5 minutos**, en plena pelea, levanta **3 esqueletos** que pelean a tu lado 30 s. La barra de armas muestra cuánto falta |
 
 - **Esta fecha sí se festeja en la dimensión de Zak**: hay calabazas, sus vecinos se disfrazan y saludan con «¡Amargo y retruco!». Como allá no hay dulces, sus enemigos no sueltan ninguno; los jefes sí sueltan su alma.
 
@@ -592,9 +592,9 @@ La armadura resta su valor a cada golpe, con un mínimo de **1 de daño por golp
 | 🟨 Oro | 6 | 20 oro + 5 hierro + 120 |
 | 💎 Diamante | 9 | 20 diamante + 5 oro + 160 |
 | 🔮 Piedra elemental | 13 | 3 Piedras Elementales + 10 diamante + 10 oro + 250 |
-| 🎅 Traje de Papá Noel | 11 | 45 regalos (Navidad); +10% de movimiento |
-| 🐇 Botas de conejo | 10 | 60 huevos (Pascuas); rodás más lejos y gastás menos |
-| 💀 Túnica de la Parca | 11 | 400 dulces + 3 almas (Halloween); 10% de que un golpe te atraviese |
+| 🎅 Traje de Papá Noel | 11 | 90 regalos (Navidad); +10% de movimiento |
+| 🐇 Botas de conejo | 10 | 120 huevos (Pascuas); rodás más lejos y gastás menos |
+| 💀 Túnica de la Parca | 11 | 800 dulces + 6 almas (Halloween); 10% de que un golpe te atraviese |
 
 Las tres de las fechas se ponen y se sacan en la bolsa; mientras tenés una puesta, reemplaza a la del Taller.
 

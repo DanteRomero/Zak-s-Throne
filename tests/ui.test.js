@@ -362,12 +362,12 @@
    assert('La bolsa muestra las piedras mágicas y los encantamientos',document.getElementById('modal-content').textContent.includes('Piedras mágicas y runas')&&document.getElementById('modal-content').textContent.includes('Encantamientos'));close();}
   // v2.56: las fechas especiales.
   {Zak.UI.hideModal(false);Zak.FORCE_EVENT='christmas';g.newGame('paco');g.cutscene=null;g.state='playing';g.update(1/60);
-   const santa=g.world.npcs.find(n=>n.name==='Papá Noel');g.festive().gifts=120;
+   const santa=g.world.npcs.find(n=>n.name==='Papá Noel');g.festive().gifts=240;
    g.talkTo(santa);g.advanceCutscene(true);for(let k=0;k<5&&g.cutscene;k++)g.advanceCutscene(true);g.update(1/60);await wait();
-   assert('Al terminar de hablar con Papá Noel se abre su tienda de regalos',document.getElementById('modal-title').textContent==='Papá Noel'&&document.getElementById('modal-content').textContent.includes('120 regalos'));
+   assert('Al terminar de hablar con Papá Noel se abre su tienda de regalos',document.getElementById('modal-title').textContent==='Papá Noel'&&document.getElementById('modal-content').textContent.includes('240 regalos'));
    const buy=[...document.querySelectorAll('#modal-content .shop-item')].find(r=>r.textContent.includes('Lanzanieves')).querySelector('button');
-   assert('Los precios van en regalos',buy.textContent.includes('🎁 50')&&!buy.disabled);buy.click();await wait();
-   assert('Cambiar regalos da el arma y la medalla',g.player.weapons.includes('snowball')&&g.hasMedal('xmastrade')&&document.getElementById('modal-content').textContent.includes('70 regalos'));
+   assert('Los precios van en regalos',buy.textContent.includes('🎁 100')&&!buy.disabled);buy.click();await wait();
+   assert('Cambiar regalos da el arma y la medalla',g.player.weapons.includes('snowball')&&g.hasMedal('xmastrade')&&document.getElementById('modal-content').textContent.includes('140 regalos'));
    close();g.emit('tick');await wait();
    assert('El arma nueva aparece en la barra con la tecla 6',!!document.querySelector('#weapon-bar [data-weapon="snowball"]')&&document.querySelector('#weapon-bar [data-weapon="snowball"] kbd').textContent==='6'&&!document.querySelector('#weapon-bar [data-weapon="necro"]'));
    g.festiveTrade('santa','armor:santa');document.getElementById('bag-button').click();await wait();

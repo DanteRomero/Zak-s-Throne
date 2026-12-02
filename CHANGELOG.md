@@ -8,6 +8,12 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.57 — 2026-12-02
+
+* Change
+  - **Las tiendas de las fechas especiales cuestan el doble:** Papá Noel, el Conejo de Pascua y la Parca piden el doble de regalos, huevos, dulces y almas por todo lo que cambian. Por ejemplo, el Yeti sale 120 regalos y el Báculo de necromancia, 1600 dulces y 12 almas.
+  - Lo que ya cambiaste se queda en tu partida, y lo que tenés juntado no se toca.
+
 ## v2.56 — 2026-12-02
 
 * Feature
@@ -135,9 +141,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - **Caníbales más resistentes:** un 50% más de vida que un chorro (150 de base y +2,25 por nivel, antes 100 y +1,5) y un poco de armadura.
 * Fix
     - **El corral de Monin en La guardería** decía «Libre» y no tenía nada. Ahora tiene su nombre en el cartel y su decoración: una palmera en maceta, una liana para colgarse, un tronco y un racimo de bananas.
-
-## v2.42 — 2026-11-25
-* Change
-    - **Bosque profundo más grande:** ahora mide 1520 × 720 píxeles, 2,4 veces más que antes. Tiene más caminos, cinco campamentos de caníbales (antes, tres), cinco monos (antes, tres), más árboles con mono y más frutales: seis bananeros, tres mangos y tres cocoteros.
-    - **Monin está al fondo del bosque:** en el rincón de arriba a la izquierda, lo más lejos de la entrada.
-    - Si guardaste la partida adentro del bosque de antes, al cargarla aparecés en la entrada del nuevo.
