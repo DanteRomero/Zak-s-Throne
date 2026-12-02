@@ -8,6 +8,26 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.56 — 2026-12-02
+
+* Feature
+  - **Fechas especiales:** el juego festeja según la fecha de la compu o del celular. Lo que juntás y lo que cambiás queda en la partida aunque la fecha termine.
+  - **Navidad y Año Nuevo (del 1 de diciembre al 15 de enero):** arbolito en la plaza, nieve, luces y coronas en las casas, bastones de caramelo y gorros navideños en los vecinos, que hablan de las fiestas. Algunos te tiran bolas de nieve que no hacen daño. Cuatro chicos corren con estrellitas y cuentan que los fuegos artificiales hacen mal a los animales: no se tiran ni se escuchan.
+  - **Regalos:** hasta cinco a la vez por todo el mapa; cuando agarrás uno, aparece otro en otro lado. Papá Noel, en la plaza, los cambia por pan dulce, sidra, garrapiñada, el Cascabel de Rodolfo (amuleto), el Traje de Papá Noel (armadura), el Lanzanieves (arma que frena) y el Yeti (mascota).
+  - **Pascuas (marzo):** moáis por todo el mapa («¿Quieres chiclón?»); muy de vez en cuando uno especial, que cambia cada 3 horas del juego, da ◉ 1000 o un huevo. Vecinos con orejas de conejo y canastas, chicos buscando huevos, y huevos escondidos por todo el mapa: se ven de cerca y, cuando agarrás uno, se esconde otro. El Conejo de Pascua los cambia por huevo y conejito de chocolate, rosca, la Pata de conejo (amuleto), las Botas de conejo (armadura), el Martillo de chocolate (arma) y el Conejito (mascota).
+  - **Halloween (octubre):** la aldea siniestra (cielo violeta, murciélagos, telarañas, calabazas y esqueletos de cartón parados, sentados y tirados; uno te pide que no lo delates), vecinos disfrazados y chicos de puerta en puerta con «¡Dulce o truco!». Cada enemigo suelta un dulce y los jefes, un alma.
+  - **La Parca**, en la plaza («Esto no es un disfraz...»): da encargos de derrotar enemigos a cambio de guita, y cambia dulces y almas por manzana acaramelada, caramelo ácido, poción de calabaza, la Túnica de la Parca (armadura), la Guadaña (arma que cura), el Báculo de necromancia (arma a distancia que cada 5 minutos levanta 3 esqueletos que pelean con vos) y Calabacín (mascota).
+  - **La dimensión de Zak** no festeja Navidad ni Pascuas: sus vecinos se acuerdan con nostalgia, y solo un fantasmita rebelde, escondido en la Feria, se anima a un gorro navideño o a unas orejas de conejo. El 25 de diciembre y el 1 de enero te desea felices fiestas. Halloween sí se festeja allá: disfraces, calabazas y «¡Amargo y retruco!», pero sin dulces.
+  - **3 medallas nuevas** por el primer cambio en cada tienda. Cada una desbloquea dos trajes: Duende navideño y Mamá Noel, Conejo y Coneja de Pascua, Cabeza de calabaza y Catrina.
+  - **La guardería tiene planta alta:** una escalera en el corral libre sube a seis corrales más, donde esperan el Yeti, el Conejito y Calabacín.
+  - Las armas de las fechas van en las teclas 6 a 9 y aparecen en la barra solo cuando las tenés. Las armaduras de las fechas se ponen y se sacan en la bolsa.
+* Change
+  - **Los conjuntos vistosos de la apariencia se desbloquean con medallas** de la partida; la ropa de todos los días sigue libre. Cada par masculino y femenino pide la misma medalla, y los bloqueados muestran cuál. Si ya tenías puesto uno, lo seguís usando.
+  - «Familia numerosa» sigue pidiendo los cinco compañeros de siempre: las mascotas de las fechas no hacen falta.
+  - Las partidas guardadas siguen cargando: arrancan sin regalos, huevos, dulces ni almas.
+* Fix
+  - **Láser reloj del Rey Mago:** al final gira menos de la mitad de rápido que antes. Los rayos miden 420 píxeles y se dibujan aunque el mago quede fuera de la pantalla: ya no pegan rayos que no se ven.
+
 ## v2.55 — 2026-12-01
 
 * Feature
@@ -121,15 +141,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - **Bosque profundo más grande:** ahora mide 1520 × 720 píxeles, 2,4 veces más que antes. Tiene más caminos, cinco campamentos de caníbales (antes, tres), cinco monos (antes, tres), más árboles con mono y más frutales: seis bananeros, tres mangos y tres cocoteros.
     - **Monin está al fondo del bosque:** en el rincón de arriba a la izquierda, lo más lejos de la entrada.
     - Si guardaste la partida adentro del bosque de antes, al cargarla aparecés en la entrada del nuevo.
-
-## v2.41 — 2026-11-25
-* Feature
-    - **Bosque profundo:** una zona nueva de la dimensión normal, cerrada, llena de árboles y de un verde oscuro. Se entra por un sendero en el borde este de Los Yuyos, al final del camino de abajo.
-    - **Monos:** viven en algunos árboles del bosque y no se les puede pegar. Si pasás al lado, avisan (un «!» y un círculo rojo donde estás) y te saltan encima: si no te movés a tiempo o no rodás, te sacan el 8% de la vida. Después huyen a otro árbol.
-    - **Caníbales:** andan de a 2 o 3, con la vida de un chorro y más daño. Apuntan la lanza medio segundo y la clavan a media distancia. Con menos del 15% de vida, un 35% de las veces salen corriendo. Si uno te noquea, un 10% de las veces te roba una cosa que llevás encima (un arma menos los puños, la armadura, un amuleto puesto o una sola unidad de un consumible), nunca al compañero, y el aviso de la derrota dice qué se llevó. Venciendo a todo ese grupo lo recuperás.
-    - **Frutas:** 🍌 banana (cura el 15% y llena la energía), 🥭 mango (cura el 20% y +15% de daño 20 s) y 🥥 coco (cura el 20% y +3 de armadura 30 s). Se juntan con E de los árboles del bosque, que vuelven a dar a los 2 minutos. El Almacén vende bananas a ◉ 30.
-    - **Monin, el mono:** un compañero nuevo, en el Bosque profundo. Se domestica con 10 bananas y después 2 vendas. Pega más que el perro y menos que la serpiente. Cada 20 s, si peleás herido, te da de comer una fruta de tu bolsa, con su efecto. Al nivel 5 aprende **Distracción**: durante 4 s los enemigos comunes de alrededor van a pegarle a él (los esquiva saltando) y no a vos.
-    - **Medalla «Mono con banana»** por domesticar a Monin, y una página del bestiario para el caníbal.
-* Change
-    - **«Familia numerosa»** ahora pide tener a todos los compañeros. Quien ya la tenía no la pierde.
-    - **La guardería:** Monin usa uno de los dos corrales que estaban libres.

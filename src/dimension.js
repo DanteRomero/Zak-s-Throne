@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const Z = window.Zak, distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
-const CAST_TIME=2, SPIN_WINDUP=1.1, SPIN_RADIUS=58, CAMPFIRE_RADIUS=13, HEAL_RADIUS=Z.ARCHMAGE_HEAL_RADIUS=85, LASER_LENGTH=Z.LASER_LENGTH=520;
+const CAST_TIME=2, SPIN_WINDUP=1.1, SPIN_RADIUS=58, CAMPFIRE_RADIUS=13, HEAL_RADIUS=Z.ARCHMAGE_HEAL_RADIUS=85, LASER_LENGTH=Z.LASER_LENGTH=420;
 // Sobrecarga del Rey Mago: el área es 1,5 veces la del terremoto del Gólem (100).
 const OVERLOAD_TIME=Z.OVERLOAD_TIME=8, OVERLOAD_RADIUS=Z.OVERLOAD_RADIUS=150, OVERLOAD_FREEZE=5;
 // Quemadura por segundo según la fuerza de quien la causa; nunca menos que la fogata (2).
@@ -94,10 +94,10 @@ Object.assign(Z.Game.prototype, {
      e.act=null;e.cd.overload=30;
     }
     return;}
-   // Láser reloj: 1 s de aviso, 5 s de cuatro rayos que giran cada vez más rápido y una onda sin límite que solo se esquiva rodando.
+   // Láser reloj: 1 s de aviso, 5 s de cuatro rayos que giran cada vez más rápido (sin pasar de 1,6 rad/s) y una onda sin límite que solo se esquiva rodando.
    if(a.id==='laser'){
     if(a.t<1)return;
-    if(a.t<6){const k=(a.t-1)/5;a.speed=.5+k*k*3.2;a.angle+=a.speed*dt;a.hitCd-=dt;
+    if(a.t<6){const k=(a.t-1)/5;a.speed=.5+k*k*1.1;a.angle+=a.speed*dt;a.hitCd-=dt;
      if(a.hitCd<=0&&this.onLaser(e,a.angle)){a.hitCd=.4;this.hurtPlayer(e.stats.strength*.6,e.type);}
      if(this.time%.5<dt)this.sound.play('laser');
      return;}

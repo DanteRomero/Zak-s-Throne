@@ -8,6 +8,10 @@
   const SAVE_PREFIX = 'zak.throne.save.';
   const SETTINGS_KEY = 'zak.throne.settings.v1';
   const WEAPONS = ['fists', 'bow', 'sword', 'stone', 'elemental'];
+  // Las cinco de siempre se ven aunque no las tengas; las de los eventos (events.js), solo cuando son tuyas.
+  const shownWeapons = () => (Zak.WEAPON_ORDER || WEAPONS).filter(id => WEAPONS.includes(id) || (game.player && game.player.weapons.includes(id)));
+  const weaponIcon = id => ICONS[id] || (Zak.WEAPON_TYPES[id] && Zak.WEAPON_TYPES[id].icon) || '⚔';
+  let weaponsDrawn = '';
   const ICONS = { fists: '✊', bow: '➶', sword: '⚔', stone: '◆', elemental: '✧' };
   let selected = 'gero', modalResume = false, modalBack = null, lastFocus = null, modalVersion = 0, suppressPause = false, slotsView = null;
   let lastPortrait = '', lastHud = 0, hasStarted = false;
@@ -212,7 +216,7 @@
   });
   $('player-name').addEventListener('input', () => $('player-name').classList.remove('invalid'));
   // Apariencia: va en la barra de abajo para que también se vea en el celular, donde el retrato grande no entra.
-  $('look-button').addEventListener('click', () => Zak.UI.showLooks({ characterId: selected, look: pendingLook, onDone: look => { pendingLook = look; hideModal(false); renderCharacters(); $('begin-adventure').focus(); } }));
+  $('look-button').addEventListener('click', () => Zak.UI.showLooks({ characterId: selected, look: pendingLook, medals: [], onDone: look => { pendingLook = look; hideModal(false); renderCharacters(); $('begin-adventure').focus(); } }));
   $('begin-adventure').addEventListener('click', () => {
     const check = Zak.Ranking.checkName($('player-name').value); $('player-name').value = check.name;
     if (check.error) { $('player-name').classList.add('invalid'); $('player-name').focus(); toast(check.error,true); return; }
@@ -478,7 +482,7 @@
   // Cambiar la apariencia en plena partida: queda en la partida al guardarla.
   function showLookPause() {
     const p = game.player;
-    Zak.UI.showLooks({ characterId: p.characterId, look: p.look, back: showPause, onDone: look => { p.look = look; lastPortrait = ''; toast('Apariencia cambiada. Guardá la partida para que quede.'); showPause(); } });
+    Zak.UI.showLooks({ characterId: p.characterId, look: p.look, medals: p.medals || [], back: showPause, onDone: look => { p.look = look; lastPortrait = ''; toast('Apariencia cambiada. Guardá la partida para que quede.'); showPause(); } });
   }
   function showSettings() {
     const returnToPause = !!game.player && (game.state === 'playing' || game.state === 'paused');
@@ -796,7 +800,7 @@
         go.disabled = !has; const acts = el('div','bag-actions'); acts.append(go); card.append(acts); amulets.append(card);
       });
       parent.append(amulets);
-      bagTiles(parent,'Armas',p.weapons.map(w => [WEAPON_ICONS[w] || '⚔',Zak.WEAPON_TYPES[w].name,w === 'elemental' ? 'forjada' : 'nivel ' + (p.weaponLevels[w] || 1)]),'');
+      bagTiles(parent,'Armas',p.weapons.map(w => [WEAPON_ICONS[w] || Zak.WEAPON_TYPES[w].icon || '⚔',Zak.WEAPON_TYPES[w].name,w === 'elemental' ? 'forjada' : Zak.WEAPON_TYPES[w].event ? 'de ' + Zak.WEAPON_TYPES[w].event : 'nivel ' + (p.weaponLevels[w] || 1)]),'');
       const armor = p.armorTier ? Zak.ARMORS[p.armorTier] : null;
       bagTiles(parent,'Equipo y herramientas',[
         [armor ? armor.icon : '🛡',armor ? armor.name : 'Armadura',armor ? '+' + armor.armor + ' armadura' : 'sin armadura',!armor],
@@ -863,11 +867,11 @@
     lastPortrait = ''; updateHud(true); $('world').focus();
   }
   function renderWeapons() {
-    const bar = $('weapon-bar'); bar.replaceChildren();
-    WEAPONS.forEach((id,index) => {
-      const definition = Zak.WEAPON_TYPES[id], slot = button('', () => game.equip(id),'weapon-slot');
+    const bar = $('weapon-bar'); bar.replaceChildren(); const list = shownWeapons(); weaponsDrawn = list.join();
+    list.forEach(id => {
+      const index = (Zak.WEAPON_ORDER || WEAPONS).indexOf(id), definition = Zak.WEAPON_TYPES[id], slot = button('', () => game.equip(id),'weapon-slot');
       slot.dataset.weapon = id; slot.title = definition.name + ' (' + (index + 1) + ') · ' + definition.description;
-      slot.setAttribute('aria-label',slot.title); slot.append(el('kbd','',index + 1),el('span','',ICONS[id]),el('span','ammo',''),el('i','weapon-recharge')); bar.append(slot);
+      slot.setAttribute('aria-label',slot.title); slot.append(el('kbd','',index + 1),el('span','',weaponIcon(id)),el('span','ammo',''),el('i','weapon-recharge')); bar.append(slot);
     });
   }
   function updateHud(force = false) {
@@ -950,16 +954,17 @@
     text('ability-label',c.ability + (c.abilityPassive ? ' · Pasiva' : cooldown > 0 ? ' · ' + Math.ceil(cooldown) + ' s' : ''));
     $('ability-button').disabled = c.abilityPassive || cooldown > 0; $('ability-button').title = c.abilityDescription;
     $('ability-cooldown').style.width = (c.abilityPassive ? 100 : Math.max(0,1 - cooldown / (c.abilityCooldown || 1)) * 100) + '%';
-    WEAPONS.forEach(id => {
+    if (shownWeapons().join() !== weaponsDrawn) renderWeapons();
+    shownWeapons().forEach(id => {
       const slot = $('weapon-bar').querySelector('[data-weapon="' + id + '"]'), owned = p.weapons.includes(id);
       slot.disabled = !owned; slot.classList.toggle('locked',!owned); slot.classList.toggle('selected',p.weapon === id); slot.setAttribute('aria-pressed',String(p.weapon === id));
       const recharge = slot.querySelector('.weapon-recharge'); if (recharge) recharge.style.width = (p.weapon === id && p.attackCooldown > 0 ? Math.max(0,1 - p.attackCooldown / Math.max(s.attackCooldown,id === 'bow' ? .7 : 0)) * 100 : 100) + '%';
-      slot.querySelector('.ammo').textContent = id === 'stone' && owned ? p.stoneAmmo ? '1' : 'caminar' : '';
+      slot.querySelector('.ammo').textContent = id === 'stone' && owned ? p.stoneAmmo ? '1' : 'caminar' : Zak.weaponBadge ? Zak.weaponBadge(game,id) : '';
     });
     $('touch-ability').disabled = c.abilityPassive || cooldown > 0;
     text('touch-ability-label',c.abilityPassive ? 'Pasiva' : cooldown > 0 ? Math.ceil(cooldown) + ' s' : c.ability);
     text('touch-herb-count',p.herbs); $('touch-herb').disabled = p.herbs < 1;
-    $('touch-weapon').firstChild.textContent = ICONS[p.weapon]; $('touch-weapon').disabled = p.weapons.length < 2;
+    $('touch-weapon').firstChild.textContent = weaponIcon(p.weapon); $('touch-weapon').disabled = p.weapons.length < 2;
     $('touch-run').classList.toggle('active',game.runToggle); $('touch-run').setAttribute('aria-pressed',String(game.runToggle));
     if (game.world) {
       const nearby = game.nearbyAction();

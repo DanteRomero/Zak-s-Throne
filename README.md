@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.55**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.56**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -29,7 +29,7 @@ El juego funciona directamente desde sus archivos: no requiere servidor, instala
 | Usar el objeto elegido / cambiar de objeto | F / G |
 | Bolsa y amuletos | B |
 | Pescar (con la caña) | E al lado de una laguna; E otra vez cuando pica |
-| Cambiar arma | 1 a 5; también sus botones |
+| Cambiar arma | 1 a 9 (de la 6 a la 9, las de las fechas especiales); también sus botones |
 | Ficha y mejoras | C |
 | Diario de viaje | J |
 | Medallas | L |
@@ -257,9 +257,77 @@ La mesa es de paño verde, los tantos se anotan con fósforos de a cinco y el al
 
 Si el alma pierde, hay un **30%** de que te pida la **revancha**: si gana ella, te saca **el doble** de lo apostado; si ganás vos, te da **un objeto al azar** del juego (un consumible, un pescado o un amuleto que no tengas). Para aceptarla tenés que poder cubrir el doble.
 
+## Fechas especiales
+
+En algunas épocas del año Palihue City festeja. La fecha sale del reloj de tu compu o tu celular: no hay que hacer nada. Lo que juntás y lo que cambiás en las tiendas **queda en tu partida aunque la fecha termine**: lo que sobra se guarda para el año que viene.
+
+### Navidad y Año Nuevo (del 1 de diciembre al 15 de enero)
+
+- **El arbolito** en la plaza, con luces, estrella y regalos al pie. Nieve en el piso, copos que caen, nieve y luces de colores en los techos, coronas en las puertas y bastones de caramelo por las calles.
+- **Los vecinos** se ponen gorro navideño y hablan de las fiestas. Nico, Juli, Facu, Rulo, Lola y los chicos **te tiran bolas de nieve** cuando pasás cerca: no hacen daño.
+- **Cuatro chicos** corren por la aldea con **estrellitas** (las que no explotan). No hay fuegos artificiales ni se escuchan: «No tiramos fuegos artificiales porque hacen mal a los animales».
+- **Regalos 🎁** perdidos por todo el mapa: hay **hasta cinco a la vez** y, cuando agarrás uno (pasando por encima), aparece otro en un lugar al azar.
+- **Papá Noel**, en la plaza, te los cambia por cosas que solo se consiguen en esta fecha.
+
+| Lo que cambia Papá Noel | Regalos | Qué hace |
+| --- | ---: | --- |
+| 🍞 Pan dulce | 3 | Cura el 50% de tu vida de a poco, en 10 s |
+| 🍾 Sidra | 4 | Atacás un 20% más rápido durante 30 s |
+| 🥜 Garrapiñada | 3 | Energía al máximo y +10% de daño durante 30 s |
+| 🔔 Cascabel de Rodolfo | 25 | Amuleto: +10% de movimiento; su nariz roja alumbra un poco las cuevas oscuras |
+| 🎅 Traje de Papá Noel | 45 | Armadura: 11 de armadura y +10% de movimiento |
+| ❄ Lanzanieves | 50 | Arma a distancia (tecla 6): bolas de nieve que frenan a la mitad 2,5 s |
+| ❄ Yeti (mascota) | 60 | Copito: cada 18 s sopla aliento helado y frena a un enemigo 3 s. Al nivel 5, **Ventisca**: frena a todos los de alrededor |
+
+- **En la dimensión de Zak no se festeja.** Sus vecinos solo se acuerdan, con nostalgia, de cómo era la Navidad. El único que se anima es un **fantasmita rebelde** con gorro navideño, escondido en un rincón de la Feria de las Almas: te pide que nadie lo vea, porque si lo reportan al jefe lo cuelgan. El 25 de diciembre te desea feliz Navidad, y el 1 de enero, feliz Año Nuevo.
+
+### Pascuas (todo marzo)
+
+- **Moáis** por todo el mapa. Si les hablás, tu personaje les pregunta «¿Quieres chiclón?». Muy de vez en cuando hay uno **especial**: cambia cada **3 horas del juego** y te da **◉ 1000 o un huevo de Pascua** (mitad y mitad), una sola vez por tanda.
+- **Los vecinos** andan con **orejas de conejo** y **canasta con huevos**, y hablan de Pascuas. Los chicos caminan por todos lados buscando huevos.
+- **Huevos de Pascua 🥚** escondidos por todo el mapa (seis a la vez): de cerca se ven; de lejos, apenas brillan cada tanto. Cuando agarrás uno, se esconde otro en otro lado.
+- **El Conejo de Pascua**, en la plaza, te los cambia. Es caro de entrada, y lo más fuerte cuesta más.
+
+| Lo que cambia el Conejo | Huevos | Qué hace |
+| --- | ---: | --- |
+| 🍫 Huevo de chocolate | 6 | Cura el 30% de tu vida y te llena la energía |
+| 🐰 Conejito de chocolate | 8 | +25% de movimiento durante 30 s |
+| 🥯 Rosca de Pascua | 10 | +4 de armadura durante 45 s (se suma al vino de la abuela) |
+| 🐾 Pata de conejo | 40 | Amuleto: +5% de suerte solo para lo bueno (el dorado, la viborita y el Golemsín, los moáis especiales) y un 5% de que un regalo, huevo o dulce valga doble |
+| 🐇 Botas de conejo | 60 | Armadura: 10 de armadura; rodás más lejos y la rodada gasta un 30% menos de energía |
+| 🐇 Conejito (mascota) | 75 | Pompón: pega rapidísimo y cada 20 s te contagia el salto (+15% de movimiento 4 s). Al nivel 5, **Patada de conejo**: empuja y aturde 1 s a los de alrededor |
+| 🔨 Martillo de chocolate | 90 | Arma (tecla 7): fuerza ×4 en abanico, lento, aturde 0,8 s a los enemigos comunes |
+
+- **En la dimensión de Zak tampoco se festeja:** sus vecinos extrañan las Pascuas, y el fantasmita rebelde se escondió con unas orejas de conejo de papel.
+
+### Halloween (todo octubre)
+
+- La aldea se pone **siniestra**: el cielo se tiñe de violeta, cruzan murciélagos, hay telarañas en los techos, calabazas en las puertas y **esqueletos de cartón** parados, sentados y tirados. Uno de ellos, si le hablás, te dice: «Sh... no me delates, aquí hay dulces que puedo robar».
+- **Los vecinos están disfrazados** (de bruja, vampiro, fantasma, calabaza, momia, esqueleto, diablo, gato…) y hablan de Halloween. **Los chicos van de puerta en puerta**: «¡Dulce o truco!».
+- **Cada enemigo que cae suelta un dulce 🍬**, y **los jefes, un alma 👻**.
+- **La Parca**, en el centro de la aldea: «Esto no es un disfraz...». Te cambia dulces y almas, y te da **encargos**: derrotar una cantidad de enemigos (10 esqueletos, 15 chorros, 10 arañas, 6 caníbales y 8 sombras o gárgolas, de a uno, y vuelven a empezar) a cambio de guita.
+
+| Lo que cambia la Parca | Cuesta | Qué hace |
+| --- | ---: | --- |
+| 🍎 Manzana acaramelada | 🍬 25 | Cura el 35% de tu vida |
+| 🍭 Caramelo ácido | 🍬 30 | +20% de fuerza durante 40 s (se suma al choripán) |
+| 🧪 Poción de calabaza | 🍬 40 | Durante 6 s los enemigos comunes no te ven ni te pueden pegar (los jefes, sí) |
+| 💀 Túnica de la Parca | 🍬 400 + 👻 3 | Armadura: 11 de armadura y un 10% de que un golpe te atraviese sin daño |
+| 🎃 Calabacín (mascota) | 🍬 500 + 👻 4 | Una calabaza que flota: cada 18 s prende fuego a un enemigo. Al nivel 5, **Calabazas de fuego**: prende a todos los que pelean cerca |
+| ☠ Guadaña de la Parca | 🍬 600 + 👻 5 | Arma (tecla 8): fuerza ×4 en un abanico largo; te devuelve el 3% del daño como vida |
+| 💀 Báculo de necromancia | 🍬 800 + 👻 6 | Arma a distancia (tecla 9): rayos de hueso; **cada 5 minutos**, en plena pelea, levanta **3 esqueletos** que pelean a tu lado 30 s. La barra de armas muestra cuánto falta |
+
+- **Esta fecha sí se festeja en la dimensión de Zak**: hay calabazas, sus vecinos se disfrazan y saludan con «¡Amargo y retruco!». Como allá no hay dulces, sus enemigos no sueltan ninguno; los jefes sí sueltan su alma.
+
+### Medallas y trajes de las fechas
+
+El primer cambio en cada tienda da su medalla, y cada medalla desbloquea dos trajes de la apariencia: **Jo, jo, jo** (Papá Noel) da el **Duende navideño** y **Mamá Noel**; **Chiclón para todos** (el Conejo), el **Conejo** y la **Coneja de Pascua**; **Trato con la Parca**, la **Cabeza de calabaza** y la **Catrina**.
+
+Las armaduras especiales se ponen y se sacan en la bolsa (B): mientras tenés una puesta, reemplaza a la del Taller. Las mascotas de las fechas esperan en la **planta alta de La guardería**.
+
 ## Compañeros
 
-Hay cinco bichos para domesticar. Te acompaña uno por vez: te sigue a todos lados (también a las cuevas y a la dimensión de Zak), ataca a los enemigos cercanos y los enemigos no lo ven ni le pueden pegar. Al domesticarlo le ponés un nombre, que después podés cambiar desde la ficha (C, página «Tu compañero») o la guardería. El que llega último sale con vos y el que llevabas se queda en **La guardería**.
+Hay cinco bichos para domesticar, y tres mascotas más que se consiguen en las fechas especiales (ver **Fechas especiales**). Te acompaña uno por vez: te sigue a todos lados (también a las cuevas y a la dimensión de Zak), ataca a los enemigos cercanos y los enemigos no lo ven ni le pueden pegar. Al domesticarlo le ponés un nombre, que después podés cambiar desde la ficha (C, página «Tu compañero») o la guardería. El que llega último sale con vos y el que llevabas se queda en **La guardería**.
 
 Su daño es una parte chica del de tu golpe con el arma que tenés en la mano: ayudan un poco, entre un 5 y un 25% de lo que pegás vos. Lo que más ayuda son sus efectos. De menor a mayor: murciélago, perro, serpiente y Golemsín.
 
@@ -273,7 +341,7 @@ Su daño es una parte chica del de tu golpe con el arma que tenés en la mano: a
 
 Mientras un enemigo no recibe golpes (el **Refuerzo** del Gólem, el salto de Cerbero, cuando se levanta con otra vida, la Tormenta de Zak…), tampoco le hace nada ningún efecto: ni inmovilizar, ni desangrar, ni envenenar, ni asustar. El compañero se guarda el especial para cuando se pueda. Lo mismo pasa con la danza de Tena.
 
-**La guardería** queda al noreste de la plaza, sobre la calle que sube al norte. Se entra por la puerta con E. Adentro hay **seis corrales** separados por vallas, cada uno con su cartel y la tranquera abierta, y un pasillo con alfombra:
+**La guardería** queda al noreste de la plaza, sobre la calle que sube al norte. Se entra por la puerta con E. Tiene **dos pisos**: en el corral libre de abajo hay una escalera a la **planta alta**, con seis corrales más (el del Yeti, con nieve e iglú; el del Conejito, con pasto y zanahorias; el de Calabacín, con hojas secas y velas; y tres libres). Abajo hay **seis corrales** separados por vallas, cada uno con su cartel y la tranquera abierta, y un pasillo con alfombra:
 
 - 🦇 **Murciélago:** un rincón oscuro con toldo y estalactitas de tela, la percha, frutas y agua.
 - 🐕 **Perro:** cucha, camita, plato de comida, agua, hueso y pelota.
@@ -304,7 +372,7 @@ Al **nivel 10** brillan con unos destellos dorados y dan una medalla. En la guar
 
 ## Medallas
 
-Cada logro tiene su **medalla**, con un dibujo que lo cuenta: una noche roja para la luna roja, un gólem roto para el Gólem Minero, una corona partida para la revancha contra Zak, un perro que te lame, y así. Hay 46. Se ven con **L** o desde el diario (J). Las que te faltan muestran **solo el nombre**: cómo se consiguen es un secreto, así que hay que probar cosas. Cuando ganás una, sube sobre tu cabeza.
+Cada logro tiene su **medalla**, con un dibujo que lo cuenta: una noche roja para la luna roja, un gólem roto para el Gólem Minero, una corona partida para la revancha contra Zak, un perro que te lame, y así. Hay 49. Se ven con **L** o desde el diario (J). Las que te faltan muestran **solo el nombre**: cómo se consiguen es un secreto, así que hay que probar cosas. Cuando ganás una, sube sobre tu cabeza.
 
 Las partidas de antes reciben solas, al cargarlas, las medallas que ya les correspondían (los jefes vencidos, el nivel, la Espada Elemental…). La cantidad de medallas tiene su propia pestaña en el ranking.
 
@@ -384,7 +452,7 @@ Son los valores en nivel 1; todos crecen con tu nivel. Hacen el **71%** de su fu
 - **La Yarará Madre:** te persigue. Colazo en anillo alrededor suyo (marca un círculo rosado: rodá o alejate). Antes de escupir el abanico de veneno retrocede un poco y marca tres líneas (50% de envenenar; 15% contra Fede).
 - **El Chupasangre:** *Embestida sangrienta* (línea roja; si te alcanza te agarra 1,7 s, te chupa la sangre tres veces y se cura 4% de su vida por mordida), *Manotazo* (dos golpes rápidos de corto alcance) e *Invocación* (se aleja y llama a cinco murciélagos).
 - **El Gólem Minero:** cuatro vidas, de piedra, hierro, oro y diamante; cada una tiene más vida y fuerza y se rearma con una animación del material. *Terremoto*: cuatro golpes al piso, cada uno avisado con un anillo naranja 0,9 s antes, con mucho daño en área. *Piedrazo*: aturde 3 s. *Refuerzo*: invencible 5 s cada 15 s, y al instante al bajar del 30% de vida (una vez por vida).
-- **El Rey Mago:** casi siempre se **teletransporta** lejos tuyo antes de atacar (mientras se esfuma no se le puede pegar). *Bolas de fuego*: cinco en estrella, 130% de su fuerza, y queman. *Zona de curación*: un círculo verde donde se cura 150 de vida por segundo durante 10 s y que te lastima si entrás; **pegale para cortarla**. *Invocación*: cinco armaduras vivientes. *Sobrecarga*: se queda quieto 8 s, sin teletransportarse y sin protección, mientras un círculo marca el área (1,5 veces el terremoto del Gólem): es el momento de pegarle cuerpo a cuerpo. Después explota en hielo, 250% de su fuerza, y si te alcanza te **congela 5 s**: no podés moverte, atacar, rodar ni usar tu habilidad, y los enemigos te pueden seguir pegando. Se esquiva saliendo del círculo o rodando. *Láser reloj*: cuatro rayos que giran como aspas cada vez más rápido durante 5 s y terminan en una **onda expansiva de alcance infinito** que solo se esquiva **rodando** justo cuando te llega (180% de su fuerza). Suelta la Esfera mágica y la Llave del trono.
+- **El Rey Mago:** casi siempre se **teletransporta** lejos tuyo antes de atacar (mientras se esfuma no se le puede pegar). *Bolas de fuego*: cinco en estrella, 130% de su fuerza, y queman. *Zona de curación*: un círculo verde donde se cura 150 de vida por segundo durante 10 s y que te lastima si entrás; **pegale para cortarla**. *Invocación*: cinco armaduras vivientes. *Sobrecarga*: se queda quieto 8 s, sin teletransportarse y sin protección, mientras un círculo marca el área (1,5 veces el terremoto del Gólem): es el momento de pegarle cuerpo a cuerpo. Después explota en hielo, 250% de su fuerza, y si te alcanza te **congela 5 s**: no podés moverte, atacar, rodar ni usar tu habilidad, y los enemigos te pueden seguir pegando. Se esquiva saliendo del círculo o rodando. *Láser reloj*: cuatro rayos de 420 píxeles que giran como aspas durante 5 s, primero despacio y al final un poco más rápido (menos de la mitad de rápido que antes). Se ven aunque el mago quede fuera de la pantalla, y más allá de donde llegan no pegan. Terminan en una **onda expansiva de alcance infinito** que solo se esquiva **rodando** justo cuando te llega (180% de su fuerza). Suelta la Esfera mágica y la Llave del trono.
 - **Cerbero:** *Mordida* que desangra (5 de vida por segundo durante 5 s, ignora la armadura). *Jugueteo*: salta, sigue tu posición y aterriza en el círculo rojo; si te alcanza vas a la mitad de velocidad 5 s. Mientras está en el aire no se le puede pegar. *Escarbar*: si en 3 s no le pegás, se cura entero.
 
 ### El Trono de Zak
@@ -426,7 +494,8 @@ Con **E**, **Espacio**, **Enter** o tocando la pantalla se adelanta; **Esc** o e
 
 Al elegir el personaje, **✂ Apariencia** cambia cómo se ve sin tocar sus estadísticas ni su habilidad. También se cambia en plena partida desde la pausa; queda en la partida al guardarla.
 
-- **Conjuntos:** 48 conjuntos de ropa (24 masculinos y 24 femeninos), que cualquier personaje puede usar.
+- **Conjuntos:** 48 conjuntos de ropa (24 masculinos y 24 femeninos), que cualquier personaje puede usar, y 6 trajes de las fechas especiales.
+- **Los vistosos se desbloquean con medallas** de la partida. La ropa de todos los días es libre (Abrigo de aventurero, Caperuza roja, los dos Exploradores, Gabardina, Cazadora de cuero, Campera azul, Saco oscuro, Buzo rojo, Rebelde pelirroja, Camisa y tiradores, Uniforme escolar, Traje violeta y Vestido negro). Cada par masculino y femenino pide la misma medalla: Caballero/Caballera de plata, *Anteojos rotos* (el Capo); Médico/Médica de la peste, *Colmillo partido* (la Yarará); Armadura carmesí, *Estaca de madera* (el Chupasangre); Bárbaro/Cazadora de las pieles, *Montaña rota* (el Gólem); Templario/Sacerdotisa, *Tres huesos* (Cerbero); Hechicero encapuchado/Bruja violeta, *Sombrero caído* (el Rey Mago); Armadura del abismo, *El trono tiembla* (Zak); Paladín/Paladina dorada, *Corona partida* (Zak furioso); Ronin/Sacerdotisa del santuario, *Filo elemental*; Mago/Maga azul, *Primer hechizo*; Encapuchado blanco/Doncella de hielo, *Corazón de escarcha*; Sacerdote/Ángel, *Elegido del cielo*; Espectro, *Se me heló la sangre*; Asesino/Asesina de la bufanda, *Devolución*; Ninja/Kunoichi, *Te la devuelvo*; Druida/Dríade, *Familia numerosa*; Brujo del sombrero/Hechicera violeta, *Truco y retruco*. Los bloqueados se ven con candado y el nombre de la medalla. Si ya tenías puesto uno bloqueado, lo seguís usando hasta que lo cambies. En una partida nueva solo está la ropa libre.
 - **Cabeza y ropa por separado:** la cabeza de un conjunto con la ropa de otro, o con la cabeza o la ropa original del personaje.
 - **Enterizos:** tres conjuntos no se separan porque son de una sola pieza: los dos Espectros (calavera y humo en vez de piernas) y el Hechicero encapuchado. Si cambiás una parte de un enterizo, la otra pasa a ser del mismo conjunto.
 - Los conjuntos se dibujan con el mismo cuerpo que los personajes: caminan, atacan y ruedan igual, y las túnicas, polleras, capas, alas y bufandas se mueven al caminar.
@@ -523,6 +592,11 @@ La armadura resta su valor a cada golpe, con un mínimo de **1 de daño por golp
 | 🟨 Oro | 6 | 20 oro + 5 hierro + 120 |
 | 💎 Diamante | 9 | 20 diamante + 5 oro + 160 |
 | 🔮 Piedra elemental | 13 | 3 Piedras Elementales + 10 diamante + 10 oro + 250 |
+| 🎅 Traje de Papá Noel | 11 | 45 regalos (Navidad); +10% de movimiento |
+| 🐇 Botas de conejo | 10 | 60 huevos (Pascuas); rodás más lejos y gastás menos |
+| 💀 Túnica de la Parca | 11 | 400 dulces + 3 almas (Halloween); 10% de que un golpe te atraviese |
+
+Las tres de las fechas se ponen y se sacan en la bolsa; mientras tenés una puesta, reemplaza a la del Taller.
 
 La que tenés puesta se ve en el personaje: hombreras y cinturón del color del material. El vino de la abuela suma 3 más mientras dura. Los enemigos no cambian: su armadura sigue saliendo de su resistencia.
 
@@ -579,6 +653,12 @@ Los ataques empujan a perros, serpientes y ratas; las ratas prendidas deben term
 | Arco | Aldea | Proyectil de largo alcance; necesita 0,7 s de carga y respeta el intervalo de ataque |
 | Piedra | Cueva | Proyectil con la mitad del alcance del arco; caminar 2 s recarga la munición. Es lo único que lastima a Zak durante la Tormenta de agonía |
 | Espada Elemental | El Taller | Fuerza ×4,5, el mayor alcance cuerpo a cuerpo; golpea en abanico; se forja con 5 Piedras Elementales y materiales |
+| ❄ Lanzanieves | Papá Noel (Navidad) | A distancia, fuerza ×1,1; frena a la mitad 2,5 s |
+| 🔨 Martillo de chocolate | El Conejo de Pascua | Fuerza ×4 en abanico, lento; aturde 0,8 s a los enemigos comunes |
+| ☠ Guadaña de la Parca | La Parca (Halloween) | Fuerza ×4 en un abanico largo; devuelve el 3% del daño como vida |
+| 💀 Báculo de necromancia | La Parca (Halloween) | A distancia, fuerza ×1,5; cada 5 minutos levanta 3 esqueletos que pelean 30 s |
+
+Las armas de las fechas especiales no tienen niveles ni se encantan, y se ven en la barra solo cuando las tenés.
 
 Se interpretó «aumenta el daño en un ×0,5» como **50% adicional**, por lo que la espada multiplica por **1,5**.
 
@@ -632,10 +712,13 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/counter.js`: el contragolpe al rodar justo cuando te pegan.
 - `src/forest.js`: el Bosque profundo, sus monos y caníbales, las frutas y Monin.
 - `src/enchant.js`: los encantamientos de armas, las piedras mágicas, la mesa mágica y Baltasar.
+- `src/events.js`: las fechas especiales (Navidad y Año Nuevo, Pascuas y Halloween): el calendario, los regalos, huevos, dulces y almas, las tiendas, los encargos de la Parca, los moáis, los diálogos, las armas, armaduras y mascotas de cada fecha, y la planta alta de La guardería.
+- `src/events-art.js`: los dibujos de las fechas especiales: arbolito, nieve, disfraces, moáis, el fantasmita rebelde, las mascotas y las armas.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
 - `src/ui-enchant.js`: las ventanas de la mesa mágica y de Baltasar, y lo de los encantamientos en la bolsa.
+- `src/ui-events.js`: las tiendas de Papá Noel, el Conejo de Pascua y la Parca, los encargos de la Parca y lo de las fechas en la bolsa.
 - `src/outfits.js`: los conjuntos de apariencia y cómo se combinan.
 - `src/ui-looks.js`: la ventana para elegir la apariencia.
 - `src/intro.js`: la escena de llegada de las partidas nuevas.
@@ -652,9 +735,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 270 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 282 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 167 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 177 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js

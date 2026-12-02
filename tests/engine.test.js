@@ -3,6 +3,8 @@
   'use strict';
   root.runZakEngineTests = function () {
     const Z = root.Zak, results = [];
+    // Las pruebas no dependen de la fecha: sin evento, salvo las de las fechas especiales, que lo fijan y lo vuelven a sacar.
+    Z.FORCE_EVENT = null;
     const original = { biomeAt: Z.biomeAt, collides: Z.collides, random: Math.random };
     const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 360;
     const game = new Z.Game(canvas); cancelAnimationFrame(game.frame);
@@ -696,6 +698,16 @@
       const a = king.act; ok(a && a.wave !== undefined, 'Wave after the lasers'); const d = Math.hypot(p.x - king.x, (p.y - king.y) / .75);
       while (king.act && a.wave + 60 < d) advance(1 / 60); const before = p.hp; p.rollCooldown = 0; p.stamina = 1; ok(game.roll()); advance(.25); equal(p.hp, before, 'Rolling dodges the wave');
     });
+    test('The Archmage clock laser ends slowly and does not reach past its visible length', () => {
+      const p = fixture('gero', true); game.enterDimension(); const king = game.enemies.find(e => e.type === 'archmage'); game.biome = 'magic';
+      game.enemies = [king]; king.alert = true; king.act = null; king.cd = {nova: 99, heal: 99, summon: 99, laser: 0, overload: 99, ready: 1};
+      Object.assign(p, {x: king.x + (king.x < 600 ? 200 : -200), y: king.y}); game.archmageStart(king, 'laser'); equal(king.act.id, 'laser');
+      let top = 0; while (king.act && king.act.t < 5.95) { advance(1 / 60); top = Math.max(top, king.act.speed || 0); }
+      ok(top > 1.4 && top <= 1.65, 'The last turns are much slower than before: ' + top.toFixed(2));
+      const far = Z.LASER_LENGTH + 30; ok(Z.LASER_LENGTH <= 420, 'Shorter beams');
+      Object.assign(p, {x: king.x + far, y: king.y - 20 + 8}); ok(!game.onLaser(king, 0), 'Past the end of the beam it does not hurt');
+      Object.assign(p, {x: king.x + Z.LASER_LENGTH - 20, y: king.y - 20 + 8}); ok(game.onLaser(king, 0), 'Inside the beam it hurts');
+    });
     test('The Archmage drops the Magic Sphere and the throne key; the key opens the door to Zak', () => {
       const p = fixture('gero', true); game.enterDimension(); const king = game.enemies.find(e => e.type === 'archmage'); game.biome = 'magic';
       game.hitEnemy(king, 1e9, true); equal(king.dead, true); collectDrops(); collectDrops(); equal(p.offerings.sphere, 1); equal(p.throneKeys, 1); ok(game.questFlags.defeat_archmage);
@@ -1129,7 +1141,7 @@
       const world = Z.createWorld(), dog = world.npcs.find(n => n.id === 'pet-wild-dog'), lady = world.npcs.find(n => n.name === 'Doña Herminia'), bat = world.npcs.find(n => n.id === 'pet-wild-bat');
       ok(world.objects.some(o => o.type === 'house' && o.label === 'La guardería')); equal(Z.biomeAt(dog.x, dog.y), 'village'); equal(Z.biomeAt(bat.x, bat.y), 'cave2');
       for (const n of [dog, lady, bat]) equal(Z.collides(world, n.x, n.y, 7, n.id), false, n.name + ' is not inside a wall');
-      for (const [id, {x, y}] of Object.entries(Z.KENNEL.pens)) { equal(Z.collides({...world, npcs: []}, x, y, 7), false, id + ' pen'); equal(Z.biomeAt(x, y), 'kennel'); }
+      for (const [id, {x, y}] of Object.entries(Z.KENNEL.pens)) { equal(Z.collides({...world, npcs: []}, x, y, 7), false, id + ' pen'); equal(Z.biomeAt(x, y), Z.UPSTAIRS_PETS.includes(id) ? 'kennel2' : 'kennel'); }
       equal(Z.biomeAt(lady.x, lady.y), 'kennel', 'Herminia works inside since v2.32');
       const kennel = world.objects.find(o => o.label === 'La guardería'); ok(world.objects.indexOf(kennel) > world.objects.findIndex(o => o.type === 'ore' && o.ore === 'arcane'), 'added after everything else');
     });
@@ -1433,7 +1445,7 @@
       const p = fixture('gero', true); for (const id of Z.PET_ORDER) p.pets[id] = {name: Z.PETS[id].name}; p.pet = 'bat'; game.syncPetNpcs();
       const kept = game.world.npcs.filter(n => n.kennel); equal(kept.length, Z.PET_ORDER.length - 1, 'all but the bat'); ok(!kept.some(n => n.pet === 'bat'));
       for (let i = 0; i < 900; i++) game.updateNpcs(1 / 15);
-      for (const n of kept) { const pen = Z.KENNEL.pens[n.pet]; equal(Z.biomeAt(n.x, n.y), 'kennel'); ok(Math.abs(n.x - pen.x) <= 50 && Math.abs(n.y - pen.y) <= 36, n.name + ' stays in its pen'); ok(!Z.collides(game.world, n.x, n.y, 7, n.id), n.name + ' is not stuck'); }
+      for (const n of kept) { const pen = Z.KENNEL.pens[n.pet]; equal(Z.biomeAt(n.x, n.y), Z.UPSTAIRS_PETS.includes(n.pet) ? 'kennel2' : 'kennel'); ok(Math.abs(n.x - pen.x) <= 50 && Math.abs(n.y - pen.y) <= 36, n.name + ' stays in its pen'); ok(!Z.collides(game.world, n.x, n.y, 7, n.id), n.name + ' is not stuck'); }
       const dog = kept.find(n => n.pet === 'dog'); Object.assign(p, {x: dog.x, y: dog.y + 18}); game.biome = 'kennel'; equal(game.petTarget(), dog, 'you can walk in and pet it');
     });
     test('v2.32: Doña Herminia walks from pen to pen and comes back when you ring the bell', () => {
@@ -1614,7 +1626,7 @@
     });
     test('v2.43: Monin has his own pen in the kennel, with his name and decoration', () => {
       const p = fixture('gero', true); const plate = game.world.objects.find(o => o.type === 'kfence' && o.plate === 'monin'); ok(plate, 'a sign for Monin');
-      equal(game.world.objects.filter(o => o.type === 'kfence' && o.plate === 'free').length, 1, 'one pen left free');
+      equal(game.world.objects.filter(o => o.type === 'kfence' && o.plate === 'free' && !/^up-/.test(o.id)).length, 1, 'one pen left free downstairs');
       const grass = game.world.objects.find(o => o.type === 'kgrass'); ok(grass && Math.abs(grass.x + grass.w / 2 - Z.KENNEL.pens.monin.x) < 80, 'a grass floor in his pen');
       for (const t of ['kpalm', 'kswing', 'kbananas', 'kbamboo', 'kivy', 'kjfern', 'kjflower', 'kmush', 'kmossrock']) ok(game.world.objects.some(o => o.type === t && Z.biomeAt(o.x + 1, o.y + 1) === 'kennel'), t);
       p.pets.monin = {name: 'Coco', level: 1, xp: 0}; p.pets.dog = {name: 'Firulais', level: 1, xp: 0}; p.pet = 'dog'; game.syncPetNpcs();
@@ -1662,8 +1674,8 @@
       archer.x = p.x + 80; const close = archer.x; advance(.3); ok(archer.x > close, 'at 80 it backs away');
     });
     test('v2.49: outfit catalog: 48 sets with unique ids, 3 of them whole, each with a head and a body', () => {
-      const O = Z.Outfits; equal(O.list.length, 48); equal(new Set(O.list.map(o => o.id)).size, 48); equal(O.list.filter(o => o.whole).length, 3);
-      equal(O.list.filter(o => o.kind === 'm').length, 24); equal(O.parts().length, 45);
+      const O = Z.Outfits, base = O.list.filter(o => !o.event); equal(base.length, 48); equal(new Set(O.list.map(o => o.id)).size, O.list.length); equal(base.filter(o => o.whole).length, 3);
+      equal(base.filter(o => o.kind === 'm').length, 24); equal(O.parts().filter(o => !o.event).length, 45); equal(O.list.filter(o => o.event).length, 6, 'six holiday outfits (v2.56)');
       ok(O.list.every(o => o.head && o.body && Array.isArray(o.body.layers) && /^#[0-9a-f]{6}$/.test(o.body.shirt)), 'every set has a head and a body with layers');
     });
     test('v2.49: every set draws in every direction, walking, attacking and rolling, mixed with every character', () => {
@@ -1672,7 +1684,7 @@
         Z.drawCharacter(c, {x: 30, y: 40, characterId, dir, look: {head: o.id, body: o.id}, moving: true, walk: 2, attackAnim: .1, weapon: 'fists', hitFlash: 1}, .4);
         Z.drawCharacter(c, {x: 30, y: 40, characterId, dir, look: {head: null, body: o.whole ? null : o.id}, roll: .2, rollX: 1}, .7); drawn++;
       }
-      equal(drawn, 48 * 3 * 4);
+      equal(drawn, Z.Outfits.list.length * 3 * 4);
     });
     test('v2.48: a look keeps only known sets, and a whole set is never split', () => {
       const O = Z.Outfits; equal(O.clean(null), null); equal(O.clean({head: null, body: null}), null); equal(O.clean('caballero'), null);
@@ -1807,6 +1819,139 @@
       for (const id of ['enchant2', 'enchantall', 'enchantall2', 'stonelightning']) ok(game.hasMedal(id), id);
       const c = document.createElement('canvas').getContext('2d');
       for (const id of ['stonefire', 'stoneice', 'stonenature', 'stonelightning', 'stonemage', 'enchant1', 'enchant2', 'enchantall', 'enchantall2', 'disenchant']) { ok(Z.MEDALS.some(m => m.id === id), id); Z.drawMedal(c, id, 20, 20); }
+    });
+    /* ---------- v2.56: fechas especiales ---------- */
+    const holiday = (ev, fn) => () => { Z.FORCE_EVENT = ev; try { fn(); } finally { Z.FORCE_EVENT = null; } };
+    // Sin la escena de llegada, que otra prueba pudo dejar prendida.
+    const fresh = (id, real) => { const p = fixture(id, real); game.cutscene = null; game.settings.intro = false; return p; };
+    const onDay = (y, m, d) => Z.eventFor(new Date(y, m - 1, d));
+    const talk = n => { game.cutscene = null; game.talkTo(n); const cut = game.cutscene || {}, line = cut.line || cut; const r = {speaker: line.speaker, text: line.text}; game.cutscene = null; return r; };
+    const npcNamed = name => game.world.npcs.find(n => n.name === name);
+    test('v2.56: the calendar: Christmas from December 1 to January 15, Easter in March, Halloween in October', () => {
+      equal(onDay(2026, 12, 1), 'christmas'); equal(onDay(2026, 12, 31), 'christmas'); equal(onDay(2027, 1, 15), 'christmas'); equal(onDay(2027, 1, 16), null);
+      equal(onDay(2027, 3, 1), 'easter'); equal(onDay(2027, 3, 31), 'easter'); equal(onDay(2027, 4, 1), null);
+      equal(onDay(2026, 10, 1), 'halloween'); equal(onDay(2026, 10, 31), 'halloween'); equal(onDay(2026, 11, 1), null); equal(onDay(2026, 7, 9), null);
+      Z.FORCE_EVENT = undefined; Z.EVENT_DATE = '2026-10-15T12:00:00'; try { equal(Z.eventNow(), 'halloween'); } finally { Z.EVENT_DATE = undefined; Z.FORCE_EVENT = null; }
+    });
+    test('v2.56: Christmas: tree, Santa, kids with sparklers, hats, five gifts that respawn, and it all goes away after the date', holiday('christmas', () => {
+      const p = fresh('gero', true); advance(.1);
+      ok(game.world.objects.some(o => o.type === 'evxtree'), 'the tree'); const santa = npcNamed('Papá Noel'); ok(santa && santa.shop === 'santa', 'Santa sells');
+      const kids = game.world.npcs.filter(n => n.kidEvent); equal(kids.length, 4); ok(kids.every(k => k.look.sparkler), 'sparklers');
+      ok(kids.some(k => k.lines.includes('No tiramos fuegos artificiales porque hacen mal a los animales. ¡Mirá qué lindas las estrellitas!')), 'the animals line');
+      ok(kids.some(k => k.lines.includes('¡¿Sabías que los fuegos artificiales hacen mal a los perros?! Pobres pichichos :(')), 'the dogs line');
+      ok(Z.npcLook(npcNamed('Beto')).xmasHat && !(Z.npcLook(npcNamed('Sor Inés')) || {}).xmasHat, 'hats, but not over the veil');
+      equal(game.festiveItems.length, 5, 'five gifts at a time');
+      ok(game.festiveItems.every(i => ['village', 'weeds', 'altar', 'cave', 'forest'].includes(Z.biomeAt(i.x, i.y)) && !Z.collides(game.world, i.x, i.y, 10)), 'on free ground of the map');
+      const gift = game.festiveItems[0]; Object.assign(p, {x: gift.x, y: gift.y + 6}); game.biome = gift.zone; game.updateFestiveItems('christmas');
+      equal(game.festive().gifts, 1, 'picked'); equal(game.festiveItems.length, 5, 'another one appears'); ok(!game.festiveItems.some(i => i.x === gift.x && i.y === gift.y), 'somewhere else');
+      const ghosts = game.world.npcs.filter(n => n.kind === 'xghost'); equal(ghosts.length, 1, 'only one ghost'); const ghost = ghosts[0];
+      ok(ghost.hat === 'xmas' && Z.isZakDimension(Z.biomeAt(ghost.x, ghost.y)), 'with a Christmas hat, in the dimension');
+      ok(/jefe/.test(ghost.lines.join(' ')) && /cuelg|castig/.test(ghost.lines.join(' ')), 'he is afraid of being reported to the boss');
+      equal(Z.npcLook(npcNamed('Ánima')), null, 'nothing changes in the dimension'); ok(Z.EVENT_LINES.christmas['Ánima'].includes(talk(npcNamed('Ánima')).text), 'nostalgic dimension lines');
+      Z.EVENT_DATE = '2026-12-25T12:00:00'; try { ok(talk(ghost).text.includes('Feliz Navidad')); Z.EVENT_DATE = '2027-01-01T12:00:00'; ok(talk(ghost).text.includes('Feliz Año Nuevo')); Z.EVENT_DATE = '2026-12-20T12:00:00'; ok(ghost.lines.includes(talk(ghost).text)); } finally { Z.EVENT_DATE = undefined; }
+      const rosa = npcNamed('Doña Rosa'), normal = rosa.lines.slice(); ok(Z.EVENT_LINES.christmas['Doña Rosa'].includes(talk(rosa).text), 'villagers talk about Christmas'); equal(JSON.stringify(rosa.lines), JSON.stringify(normal), 'their usual lines are kept');
+      Z.FORCE_EVENT = null; advance(1.1);
+      ok(!game.world.objects.some(o => o.event) && !game.world.npcs.some(n => n.event) && !game.festiveItems.length, 'all gone after the date'); equal(game.festive().gifts, 1, 'what you collected stays');
+      equal(Z.npcLook(npcNamed('Beto')), null, 'no more hats');
+    }));
+    test('v2.56: Christmas: villagers throw harmless snowballs when you walk by', holiday('christmas', () => {
+      const p = fresh('gero', true); advance(.1); const nico = npcNamed('Nico'); game.biome = 'village'; nico.static = true;
+      Object.assign(p, {x: nico.x + 50, y: nico.y}); nico.snowCd = 0; const hp = p.hp; game.updateSnowballs(1 / 60); ok(game.snowballs.length >= 1, 'thrown');
+      for (let k = 0; k < 120; k++) game.updateSnowballs(1 / 60); equal(game.snowballs.length, 0, 'it lands'); equal(p.hp, hp, 'no damage');
+    }));
+    test('v2.56: Santa trades gifts: the Yeti waits upstairs, the medal unlocks the elf outfits', holiday('christmas', () => {
+      const p = fresh('gero', true); advance(.1); const f = game.festive();
+      const offers = game.festiveOffers('santa'); for (const id of ['buy:pandulce', 'buy:sidra', 'buy:garrapinada', 'amulet:bell', 'armor:santa', 'weapon:snowball', 'pet:yeti']) ok(offers.some(o => o.id === id), id);
+      ok(!game.festiveTrade('santa', 'pet:yeti').ok, 'not enough gifts'); f.gifts = 200;
+      ok(!Z.Outfits.unlocked('duende', p.medals), 'the elf is locked');
+      ok(game.festiveTrade('santa', 'pet:yeti').ok); ok(game.ownsPet('yeti')); equal(f.gifts, 140); ok(game.hasMedal('xmastrade')); ok(Z.Outfits.unlocked('duende', p.medals) && Z.Outfits.unlocked('mamanoel', p.medals));
+      ok(game.festiveTrade('santa', 'armor:santa').ok); equal(p.eventArmor, 'santa'); const s = game.stats(); equal(s.armor, 11, 'eleven armor');
+      game.wearArmor(null); ok(game.stats().moveSpeed < s.moveSpeed, 'and 10% faster');
+      ok(game.festiveTrade('santa', 'weapon:snowball').ok); equal(p.weapon, 'snowball'); ok(!game.festiveTrade('santa', 'weapon:snowball').ok, 'only once');
+      game.equipPet(null); game.syncPetNpcs(); const yeti = game.world.npcs.find(n => n.id === 'kennel-yeti'); ok(yeti && Z.biomeAt(yeti.x, yeti.y) === 'kennel2' && yeti.zone === 'kennel2', 'upstairs');
+      ok(!Z.MEDALS.find(m => m.id === 'kennel').check(game), 'holiday pets are not needed for Familia numerosa');
+      for (const id of Z.PET_BASE) p.pets[id] = {name: id}; ok(Z.MEDALS.find(m => m.id === 'kennel').check(game), 'the five usual ones are enough');
+    }));
+    test('v2.56: the kennel has an upper floor: stairs both ways, safe and indoors', () => {
+      const p = fresh('gero', true); const up = game.world.objects.find(o => o.type === 'stairs' && o.to === 'kennel2'), down = game.world.objects.find(o => o.type === 'stairs' && o.floor === 'down');
+      ok(up && down, 'two stairs'); equal(Z.biomeAt(up.x, up.y), 'kennel'); equal(Z.biomeAt(down.x, down.y), 'kennel2');
+      ok(game.takeStairs(up)); advance(.05); equal(game.biome, 'kennel2'); ok(Z.isSafe('kennel2') && Z.isIndoors('kennel2') && !Z.isOutdoors('kennel2'));
+      ok(!Z.collides(game.world, p.x, p.y, 8), 'you arrive on free ground'); ok(game.takeStairs(down)); advance(.05); equal(game.biome, 'kennel'); ok(!Z.collides(game.world, p.x, p.y, 8), 'and downstairs too');
+      equal(game.world.objects.filter(o => o.type === 'kfence' && o.plate === 'free' && /^up-/.test(o.id)).length, 3, 'three free pens upstairs');
+      for (const id of Z.UPSTAIRS_PETS) { const pen = Z.KENNEL.pens[id]; equal(Z.biomeAt(pen.x, pen.y), 'kennel2'); equal(Z.collides({...game.world, npcs: []}, pen.x, pen.y, 7), false, id); }
+    });
+    test('v2.56: Easter: moais say "¿Quieres chiclón?", the rare special one gives 1000 or an egg, and eggs hide all over', holiday('easter', () => {
+      const p = fresh('gero', true); advance(.1); const moais = game.world.npcs.filter(n => n.kind === 'moai'); ok(moais.length >= 8, 'moais around the map');
+      ok(npcNamed('El Conejo de Pascua').shop === 'bunny'); equal(game.festiveItems.length, 6, 'hidden eggs');
+      ok(game.world.npcs.filter(n => n.kidEvent).every(k => k.look.basket), 'kids with baskets'); ok(Z.npcLook(npcNamed('Clara')).bunnyEars && Z.npcLook(npcNamed('Clara')).basket, 'ears and baskets');
+      let sp = game.specialMoai(); for (let k = 0; k < 200 && (sp.index < 0 || !moais.some(m => m.moai === sp.index)); k++) { p.playTime += Z.MOAI.block; sp = game.specialMoai(); } ok(sp.index >= 0, 'sometimes there is one');
+      let blocks = 0; for (let k = 0; k < 400; k++) if (game.specialMoai.call({player: {playTime: k * Z.MOAI.block, runId: p.runId, equipped: []}}).index >= 0) blocks++; ok(blocks > 60 && blocks < 180, 'rare: about a third of the 3-hour blocks (' + blocks + '/400)');
+      const normal = moais.find(m => m.moai !== sp.index), special = moais.find(m => m.moai === sp.index);
+      const r = talk(normal); equal(r.speaker, p.rankName || 'Gero'); ok(r.text.startsWith('¿Quieres chiclón?'));
+      const coins = p.coins, eggs = game.festive().eggs; ok(talk(special).text.startsWith('¿Quieres chiclón?')); ok(p.coins === coins + 1000 || game.festive().eggs === eggs + 1, '1000 or an egg');
+      const after = JSON.stringify([p.coins, game.festive().eggs]); talk(special); equal(JSON.stringify([p.coins, game.festive().eggs]), after, 'once every 3 game hours');
+      const egg = game.festiveItems[0], before = game.festive().eggs; Object.assign(p, {x: egg.x, y: egg.y + 6}); game.biome = egg.zone; game.updateFestiveItems('easter'); ok(game.festive().eggs >= before + 1); equal(game.festiveItems.length, 6, 'another egg hides');
+      game.festive().eggs = 500; for (const id of ['weapon:chochammer', 'armor:bunny', 'amulet:rabbitfoot', 'pet:bunny', 'buy:rosca']) ok(game.festiveTrade('bunny', id).ok, id); ok(game.hasMedal('eastertrade'));
+      const cost = id => game.festiveOffers('bunny').find(o => o.id === id).cost.eggs; ok(Math.min(...game.festiveOffers('bunny').map(o => o.cost.eggs)) >= 6, 'expensive from the start'); ok(cost('weapon:chochammer') > cost('buy:chocoegg') * 10, 'the strongest costs more');
+      equal(game.world.npcs.find(n => n.kind === 'xghost').hat, 'bunny', 'the rebel ghost, now with ears');
+    }));
+    test('v2.56: Halloween: candy from every enemy, a soul from bosses, none in the dimension, and the Reaper with his jobs', holiday('halloween', () => {
+      const p = fresh('gero', true); advance(.1); const reaper = npcNamed('La Parca'); ok(reaper && reaper.shop === 'reaper');
+      equal(talk(reaper).text, 'Esto no es un disfraz...'); equal(talk(game.world.npcs.find(n => n.kidEvent)).text, '¡Dulce o truco!');
+      equal(talk(npcNamed('Esqueleto de cartón')).text, 'Sh... no me delates, aquí hay dulces que puedo robar.');
+      const fakes = game.world.objects.filter(o => o.type === 'evfakeskel'); ok(fakes.length >= 6 && new Set(fakes.map(o => o.pose)).size === 3, 'fake skeletons standing, sitting and lying');
+      ok(Z.npcLook(npcNamed('Clara')).costume, 'villagers in costume'); ok(talk(npcNamed('Ánima')).text.includes('¡Amargo y retruco!'), 'the dimension celebrates: bitter and retruco');
+      ok(Z.npcLook(npcNamed('La Bruja Pocha')).costume, 'and dresses up'); ok(game.world.npcs.filter(n => n.kidEvent).every(k => Math.abs(k.y - k.homeY) < 30), 'kids at the doors');
+      game.biome = 'weeds'; const rat = enemy('rat', p.x + 30, p.y); rat.biome = 'weeds'; game.hitEnemy(rat, 1e6, true);
+      equal(game.festiveDrops.length, 1); equal(game.festiveDrops[0].coin, 'candy');
+      const boss = enemy('capo', p.x + 30, p.y); boss.biome = 'weeds'; game.hitEnemy(boss, 1e9, true); ok(game.festiveDrops.some(d => d.coin === 'souls'), 'a soul');
+      const mage = enemy('mage', p.x, p.y); mage.biome = 'magic'; const before = game.festiveDrops.length; game.hitEnemy(mage, 1e9, true); equal(game.festiveDrops.length, before, 'no candy in the dimension');
+      for (const d of game.festiveDrops) { d.delay = 0; d.x = p.x; d.y = p.y - 6; d.biome = game.biome; } game.updateFestiveItems('halloween'); equal(game.festive().candy, 1); equal(game.festive().souls, 1);
+      const q = game.reaperQuest(); ok(game.acceptReaperQuest().ok); for (let k = 0; k < q.count; k++) { const e = enemy(q.types[0], p.x + 30, p.y); e.biome = 'weeds'; game.hitEnemy(e, 1e9, true); }
+      ok(game.reaperQuest().ready); const coins = p.coins; ok(game.finishReaperQuest().ok); equal(p.coins, coins + q.coins); equal(game.reaperQuest().index, 1, 'next job');
+      const f = game.festive(); f.candy = 5000; f.souls = 50;
+      for (const id of ['weapon:necro', 'weapon:scythe', 'armor:reaper', 'pet:pumpkin', 'buy:pumpkinpotion']) ok(game.festiveTrade('reaper', id).ok, id); ok(game.hasMedal('halloweentrade'));
+      ok(game.festiveOffers('reaper').find(o => o.id === 'weapon:necro').cost.souls > 0, 'the strongest need souls');
+    }));
+    test('v2.56: holiday weapons: keys 6 to 9, the snowball slows, the hammer stuns, the scythe heals and the staff raises skeletons', () => {
+      const p = fresh('gero'); p.weapons.push('snowball', 'chochammer', 'scythe', 'necro');
+      equal(Z.WEAPON_ORDER.indexOf('snowball'), 5); equal(Z.WEAPON_ORDER.indexOf('necro'), 8);
+      game.equip('snowball'); const rat = enemy('rat', p.x + 60, p.y); rat.stats.health = rat.hp = rat.maxHp = 1e6; p.attackCooldown = 0; ok(game.attack({x: 1, y: 0}));
+      equal(game.projectiles[game.projectiles.length - 1].type, 'snowball'); advance(.5); ok(rat.chill > 1.5, 'slowed');
+      game.equip('chochammer'); p.attackCooldown = 0; Object.assign(rat, {x: p.x + 20, y: p.y, chill: 0, stun: 0}); const cd = game.stats().attackCooldown; ok(game.attack({x: 1, y: 0})); ok(p.attackCooldown > cd * 1.5, 'slow hammer'); ok(rat.stun > .5, 'stunned');
+      game.equip('scythe'); p.attackCooldown = 0; p.hp = 10; Object.assign(rat, {x: p.x + 20, y: p.y, stun: 0}); ok(game.attack({x: 1, y: 0})); ok(p.hp > 10, 'the scythe heals');
+      game.equip('necro'); p.necroCd = 0; Object.assign(rat, {x: p.x + 80, y: p.y, alert: true, stun: 0}); game.updateNecro(1 / 60); equal(game.allies.length, 3, 'three skeletons'); equal(p.necroCd, Z.NECRO.every, 'every 5 minutes');
+      rat.stun = 99; const hp = rat.hp; advance(3); ok(rat.hp < hp, 'they fight for you'); advance(Z.NECRO.life); equal(game.allies.length, 0, 'and go away');
+      ok(Z.weaponBadge(game, 'necro').includes(':'), 'the bar shows when it is ready again');
+    });
+    test('v2.56: holiday armors and treats: the robe dodges, the boots roll farther for less, the potion hides you', () => {
+      const p = fresh('gero'); p.eventArmors = ['reaper', 'bunny']; ok(game.wearArmor('reaper').ok); equal(game.stats().armor, 11);
+      Math.random = () => .05; const hp = p.hp; equal(game.hurtPlayer(10, 'rat'), false); equal(p.hp, hp, 'went through'); Math.random = original.random;
+      game.wearArmor('bunny'); p.stamina = 1; p.rollCooldown = 0; const a = {x: p.x, y: p.y}; ok(game.roll()); near(p.stamina, 1 - .2 + .06, 'rolling costs 30% less'); advance(.3); const far = Math.hypot(p.x - a.x, p.y - a.y);
+      game.wearArmor(null); advance(1); p.rollCooldown = 0; p.stamina = 1; const b = {x: p.x, y: p.y}; ok(game.roll()); advance(.3); const near2 = Math.hypot(p.x - b.x, p.y - b.y); ok(near2 > 10 && near2 * 1.2 < far, 'the boots roll farther: ' + Math.round(far) + ' vs ' + Math.round(near2));
+      game.addItem('pumpkinpotion', 1); ok(game.useItem('pumpkinpotion').ok); const hp2 = p.hp; equal(game.hurtPlayer(10, 'rat'), false); equal(p.hp, hp2, 'unseen');
+      game.addItem('sourcandy', 1); const power = game.stats().power; ok(game.useItem('sourcandy').ok); ok(game.stats().power > power, 'sour candy');
+      p.hp = 1; p.buffs.hidden = 0; game.addItem('pandulce', 1); ok(game.useItem('pandulce').ok); advance(10.05); near(Math.round(p.hp), Math.round(1 + game.stats().maxHealth * .5), 'half your life over 10 s');
+    });
+    test('v2.56: what you collect, buy and wear stays in the save; old saves load with nothing', holiday('christmas', () => {
+      fresh('gero', true); advance(.1); const f = game.festive(); f.gifts = 300; f.candy = 12; f.souls = 2;
+      for (const id of ['armor:santa', 'weapon:snowball', 'pet:yeti', 'amulet:bell']) ok(game.festiveTrade('santa', id).ok, id);
+      const save = game.snapshot(); ok(Z.Game.validateSave(save)); game.newGame('gero'); game.restore(save, 1);
+      const q = game.player; equal(q.festive.gifts, 300 - 45 - 50 - 60 - 25); equal(q.festive.candy, 12); equal(q.festive.souls, 2); equal(q.eventArmor, 'santa'); ok(q.weapons.includes('snowball')); ok(game.ownsPet('yeti')); ok(q.amulets.includes('bell')); ok(game.hasMedal('xmastrade'));
+      const old = game.snapshot(); delete old.player.festive; delete old.player.eventArmor; delete old.player.eventArmors; delete old.player.necroCd; game.restore(old, 1);
+      equal(game.player.festive.gifts, 0); equal(game.player.eventArmor, null); equal(game.stats().armor, Z.armorValue(game.player.armorTier));
+      const broken = game.snapshot(); broken.player.festive = {gifts: -5, eggs: 'mucho', quest: {i: 99, count: -1, active: 'si'}}; broken.player.eventArmor = 'tanque'; game.restore(broken, 1);
+      equal(game.player.festive.gifts, 0); equal(game.player.festive.eggs, 0); equal(game.player.festive.quest.i, Z.REAPER_QUESTS.length - 1); equal(game.player.festive.quest.active, false); equal(game.player.eventArmor, null);
+    }));
+    test('v2.56: outfits unlock with medals; holiday outfits, pets, weapons and medals draw', () => {
+      const O = Z.Outfits; equal(O.list.filter(o => !O.lockOf(o.id)).length, 14, 'everyday clothes are free');
+      for (const [id, medal] of [['caballero', 'capo'], ['caballera', 'capo'], ['paladin', 'fury'], ['angel', 'struck'], ['druida', 'kennel'], ['ninja', 'zakcounter'], ['duende', 'xmastrade'], ['catrina', 'halloweentrade']]) { equal(O.lockOf(id), medal, id); ok(!O.unlocked(id, []) && O.unlocked(id, [medal]), id); }
+      ok(Object.values(O.locks).every(m => Z.MEDALS.some(x => x.id === m)), 'every lock is a real medal');
+      const c = document.createElement('canvas').getContext('2d');
+      for (const o of O.list.filter(x => x.event)) for (const dir of ['down', 'left', 'up']) Z.drawCharacter(c, {x: 30, y: 40, characterId: 'mer', dir, look: {head: o.id, body: o.id}, moving: true, walk: 1}, .3);
+      for (const id of Z.UPSTAIRS_PETS) Z.PET_ART[id](c, {x: 20, y: 30, moving: true}, .5, {});
+      for (const id of ['xmastrade', 'eastertrade', 'halloweentrade']) Z.drawMedal(c, id, 20, 20);
+      for (const w of ['snowball', 'chochammer', 'scythe', 'necro']) Z.drawCharacter(c, {x: 30, y: 40, characterId: 'gero', dir: 'right', weapon: w, attackAnim: .1, attackX: 1, attackY: 0}, .2);
     });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};

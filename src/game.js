@@ -16,7 +16,8 @@ const QUEST_REWARDS={archmage:150,bow:5,cave:5,stone:5,weeds:5,sword:10,shop:10,
 Z.ARCHER_RETREAT=110;
 // Versión del balance de las partidas guardadas y la compensación por el rebalanceo de niveles.
 const BALANCE=2,REBALANCE_GIFT=Z.REBALANCE_GIFT=10000;
-const WEAPON_ORDER=['fists','bow','sword','stone','elemental'];
+// Las armas de los eventos (events.js) se suman al final: teclas 6 a 9.
+const WEAPON_ORDER=Z.WEAPON_ORDER=['fists','bow','sword','stone','elemental'];
 const isBoss = e => !!(Z.ENEMY_TYPES[e.type]&&Z.ENEMY_TYPES[e.type].boss);
 class Sound {
  constructor(){this.enabled=false;this.ctx=null;this.ambientTime=0;this.lastCoin=0;}
@@ -121,7 +122,7 @@ class Game {
    if(key==='e')this.interact();if(key==='q')this.ability();if(key==='Control')this.roll();if(key==='r')this.useHerb();
    if(key==='f')this.useSelected();if(key==='g')this.cycleItem();if(key==='b')this.emit('bag');
    if(key==='c')this.emit('stats');if(key==='j')this.emit('journal');if(key==='l')this.emit('medals');if(key==='k')this.emit('bestiary');
-   if(['1','2','3','4','5'].includes(key))this.equip(WEAPON_ORDER[+key-1]);
+   if(/^[1-9]$/.test(key)&&WEAPON_ORDER[+key-1])this.equip(WEAPON_ORDER[+key-1]);
   });
   window.addEventListener('keyup',e=>this.keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
   window.addEventListener('blur',()=>{this.clearInput();if(this.state==='playing')this.emit('pause');});

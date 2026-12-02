@@ -44,7 +44,7 @@
   }
   function zoneAt(world, x, y) {
     if (world.zones) {
-      for (const id of ["forest", "kennel", "bazaar", "library", "gargoyles", "sanctum", "magic", "throne", "cave3", "cave2", "altar", "cave", "weeds", "village"]) {
+      for (const id of ["forest", "kennel2", "kennel", "bazaar", "library", "gargoyles", "sanctum", "magic", "throne", "cave3", "cave2", "altar", "cave", "weeds", "village"]) {
         const z = world.zones.find(a => a.id === id);
         if (z && x >= z.x && y >= z.y && x < z.x + z.w && y < z.y + z.h) return id;
       }
@@ -118,7 +118,7 @@
     } else if (weapon === "elemental") {
       rect(c, ox, -19 + dy, 3, 15, "#2c3a4a"); rect(c, ox + 1, -20 + dy, 2, 15, elementalHue(time)); rect(c, ox + 1, -20 + dy, 1, 14, "#ffffff");
       rect(c, ox - 3, -6 + dy, 8, 2, "#7b4fc0"); rect(c, ox, -4 + dy, 2, 3, "#3a2a52");
-    }
+    } else if (Z.drawHeldWeapon) Z.drawHeldWeapon(c, weapon, ox, dy, time);
   }
   // Cuerpo del personaje: un solo dibujo para el contorno, el color y el destello.
   // dress (src/outfits.js, Z.Outfits.dress): la ropa y la cabeza de un conjunto. Reemplazan las del personaje con la
@@ -264,17 +264,19 @@
     const weapon = weaponId(p) || "fists", raw = 1 - p.attackAnim / .24, k = Math.min(1, Math.ceil(raw * 6) / 6);
     const facing = FACING[p.dir] || FACING.down, ax = p.attackX !== undefined ? p.attackX : facing[0], ay = p.attackY !== undefined ? p.attackY : facing[1], angle = Math.atan2(ay, ax);
     c.save(); c.translate(Math.round(p.x), Math.round(p.y - 10));
-    if (weapon === "sword" || weapon === "elemental") {
-      const sign = (p.combo || 0) % 2 ? -1 : 1, R = weapon === "elemental" ? 33 : 29, ease = 1 - (1 - k) * (1 - k);
+    // Las armas de los eventos (events.js) traen su tajo: radio y colores.
+    const slash = Z.WEAPON_TYPES && Z.WEAPON_TYPES[weapon] && Z.WEAPON_TYPES[weapon].slash;
+    if (weapon === "sword" || weapon === "elemental" || slash) {
+      const sign = (p.combo || 0) % 2 ? -1 : 1, R = slash ? slash.r : weapon === "elemental" ? 33 : 29, ease = 1 - (1 - k) * (1 - k);
       const start = angle - sign * 1.35, head = start + sign * 2.7 * ease, tail = start + sign * 2.7 * Math.max(0, (k - .34) / .66);
-      const color = weapon === "elemental" ? elementalHue(time * 4) : "#f5e9b9", steps = 9, outer = [], inner = [], core = [];
+      const color = slash ? slash.color : weapon === "elemental" ? elementalHue(time * 4) : "#f5e9b9", steps = 9, outer = [], inner = [], core = [];
       for (let i = 0; i <= steps; i++) {
         const t = i / steps, a = tail + (head - tail) * t;
         outer.push([Math.cos(a) * R, Math.sin(a) * R * .92]); inner.push([Math.cos(a) * (R - t * 12), Math.sin(a) * (R - t * 12) * .92]); core.push([Math.cos(a) * (R - t * 4), Math.sin(a) * (R - t * 4) * .92]);
       }
       if (head !== tail) { poly(c, outer.concat(inner.reverse()), color); poly(c, outer.concat(core.reverse()), "#ffffff"); }
       const cos = Math.cos(head), sin = Math.sin(head);
-      Px.line(c, cos * 8, sin * 8, cos * (R - 1), sin * (R - 1), "#46585b", 3); Px.line(c, cos * 8, sin * 8, cos * (R - 2), sin * (R - 2), weapon === "elemental" ? color : "#e4eedd", 1);
+      Px.line(c, cos * 8, sin * 8, cos * (R - 1), sin * (R - 1), slash ? slash.dark : "#46585b", 3); Px.line(c, cos * 8, sin * 8, cos * (R - 2), sin * (R - 2), slash ? slash.blade : weapon === "elemental" ? color : "#e4eedd", 1);
       Px.line(c, cos * 4, sin * 4, cos * 8, sin * 8, "#80573b", 2); Px.line(c, cos * 8 - sin * 3, sin * 8 + cos * 3, cos * 8 + sin * 3, sin * 8 - cos * 3, "#c19a54", 2);
     } else if (weapon === "bow") {
       const cos = Math.cos(angle), sin = Math.sin(angle), pull = k < .34 ? 4 : 0, points = [];
@@ -283,6 +285,8 @@
       Px.line(c, points[0][0], points[0][1], cos * (6 - pull), sin * (6 - pull), "#e7dcae"); Px.line(c, cos * (6 - pull), sin * (6 - pull), points[4][0], points[4][1], "#e7dcae");
     } else if (weapon === "stone") {
       if (k < .5) { const r = 4 + k * 22; rect(c, Math.cos(angle) * r - 2, Math.sin(angle) * r - 2, 5, 4, "#606a70"); rect(c, Math.cos(angle) * r - 1, Math.sin(angle) * r - 2, 3, 2, "#a8b3ad"); }
+    } else if (Z.drawEventAttack && Z.drawEventAttack(c, p, weapon, k, angle, time)) {
+      // Los tiros de las armas de los eventos (events-art.js).
     } else {
       const look = LOOKS[p.characterId] || LOOKS.pepe, limb = Z.Outfits && Z.Outfits.limbs(p.look, p.characterId, look), r = 7 + Math.sin(k * Math.PI) * 13, sx = -Math.sin(angle) * 6, sy = Math.cos(angle) * 4, fx = sx + Math.cos(angle) * r, fy = sy + Math.sin(angle) * r;
       sprite(c, P.ink, false, () => { Px.line(c, sx + Math.cos(angle) * 3, sy + Math.sin(angle) * 3, fx, fy, limb ? limb.sleeve : p.characterId === "mer" ? look.skin : look.shade, 3); rect(c, fx - 3, fy - 3, 6, 6, limb ? limb.hand : p.characterId === "fede" ? "#b4424b" : look.skin); rect(c, fx - 2, fy - 3, 3, 1, "#ffffff55"); });
@@ -330,7 +334,7 @@
     gold: ["#ffe27a", "#b8902c"], diamond: ["#7fe6f2", "#e8ffff"], arcane: ["#d8bfff", "#7b62c8"] };
   // Hombreras y cinturón con el color de la armadura puesta.
   function armorPlates(c, player, v) {
-    const a = Z.ARMORS && Z.ARMORS[Math.floor(player.armorTier || 0)]; if (!a) return;
+    const a = (Z.wornArmor && Z.wornArmor(player)) || (Z.ARMORS && Z.ARMORS[Math.floor(player.armorTier || 0)]); if (!a) return;
     const [dark, light] = a.colors;
     // characterBody ya dejó aplicado el balanceo del cuerpo.
     c.save();
@@ -597,6 +601,8 @@
       case "leaves": // corona de hojas
         rect(c, -6, -25, 2, 2, C); rect(c, -3, -26, 2, 2, C); rect(c, 1, -26, 2, 2, C); rect(c, 4, -25, 2, 2, C); rect(c, -2, -26, 1, 1, CL); rect(c, 2, -26, 1, 1, CS);
         break;
+      default: // gorro navideño, orejas de conejo, cabeza de calabaza… (events-art.js)
+        if (Z.drawExtraGear) Z.drawExtraGear(c, g, v, skin, time);
     }
   }
   // Cabeza de un conjunto: la cara de siempre (con la piel del personaje), el pelo y lo que lleve puesto.
@@ -635,7 +641,7 @@
     const facing = FACING[dir] || FACING.down, ax = attacking && player.attackX !== undefined ? player.attackX : facing[0], ay = attacking && player.attackY !== undefined ? player.attackY : facing[1];
     const v = { side, back, frame, moving, attacking, weapon: portrait || gathering ? null : weaponId(player), blink, up: moving && frame % 2 ? -1 : breathing ? 1 : 0 };
     const flash = !portrait && (player.hitFlash || player.hurt) > 0 && Math.floor(time * 14) % 2 === 0;
-    const rolling = !portrait && player.roll > 0, blade = v.weapon === "sword" || v.weapon === "elemental", behind = attacking && blade && ay < -.45;
+    const rolling = !portrait && player.roll > 0, blade = v.weapon === "sword" || v.weapon === "elemental" || !!(Z.WEAPON_TYPES && Z.WEAPON_TYPES[v.weapon] && Z.WEAPON_TYPES[v.weapon].slash), behind = attacking && blade && ay < -.45;
     if (behind) drawAttack(c, player, time);
     // Arriba de todo, la herramienta pasa por detrás de la cabeza.
     const toolBehind = gathering && toolPose(player.gather).lift > .6;
@@ -869,9 +875,11 @@
       if (!back) rect(c, side ? 0 : -5, -23, side ? 6 : 10, 2, "#f2efe4");
     }
     if (L.ball && !moving) { const bounce = Math.round(Math.abs(Math.sin(time * 4.2 + 1)) * 7); rect(c, -11, -7 - bounce, 5, 5, "#f4f4f0"); rect(c, -9, -6 - bounce, 2, 2, "#23232a"); }
+    // Gorros, orejas, canastas y disfraces de las fechas especiales (events-art.js).
+    if (Z.villagerExtras) Z.villagerExtras(c, L, v, time);
   }
   function drawVillager(c, n, time) {
-    const L = n.look, dir = n.dir || "down", side = dir === "left" || dir === "right", moving = !!n.moving, seed = (n.homeX || 0) * .013;
+    const L = (Z.npcLook && Z.npcLook(n)) || n.look, dir = n.dir || "down", side = dir === "left" || dir === "right", moving = !!n.moving, seed = (n.homeX || 0) * .013;
     const cycle = (n.walk || 0) * 1.4 / TAU, frame = moving ? ((Math.floor(cycle * 4) % 4) + 4) % 4 : 0, breathing = !moving && Math.sin(time * 2.2 + seed) > .55;
     const v = { side, back: dir === "up", frame, moving, blink: ((time + seed * 1.7) % 3.4) < .12, up: moving && frame % 2 ? -1 : breathing ? 1 : 0 };
     c.save(); c.translate(Math.round(n.x), Math.round(n.y)); shadow(c, 0, 0, L.kid ? 13 : 16 + (L.fat || 0) * 2, 5);
@@ -1030,6 +1038,7 @@
     c.restore();
   }
   function drawNpc(c, n, time) {
+    if (Z.NPC_ART && Z.NPC_ART[n.kind]) return Z.NPC_ART[n.kind](c, n, time);
     if (n.kind === "pet" && Z.drawPetNpc) return Z.drawPetNpc(c, n, time);
     if (n.kind === "soul") return drawSoul(c, n, time);
     if (n.kind === "merchant") return drawMerchant(c, n, time);
@@ -2621,7 +2630,7 @@
     // Terreno natural con ruido y tramado, sin grilla; caminos de borde irregular.
     paintGround(c,world) {
       const left=world.left||0,W=world.width-left,H=world.height,surface=Z.SURFACE_HEIGHT||H;
-      const ids=["void","throne","sanctum","magic","altar","cave","cave2","cave3","weeds","village","bazaar","library","gargoyles","kennel","forest"],soft={altar:1,cave:1,weeds:1,village:1};
+      const ids=["void","throne","sanctum","magic","altar","cave","cave2","cave3","weeds","village","bazaar","library","gargoyles","kennel","forest","kennel2"],soft={altar:1,cave:1,weeds:1,village:1};
       const hexes={
         village:["#658549","#6e8d4e","#739353","#7c9a56","#869f5a"],forest:["#1c3420","#203a23","#244026","#284629","#2d4d2d"],weeds:["#54723e","#5d7b43","#668348","#6f8b4c","#7a9250"],
         cave:["#3d4146","#44484d","#4a4d52","#505257","#585a5e"],cave2:["#2a2d34","#2f323a","#33363f","#383b44","#3f424c"],cave3:["#2e2523","#352b29","#3b302d","#40342f","#4b3d37"],
@@ -2650,7 +2659,7 @@
           const row=y>>4,by=(y>>1);
           for(let px=0;px<W;px+=2){
             const cell=row*cols+(px>>4),x=px+left;let zone=zones[cell],color=0;
-            if(zone===1||zone===2||zone===13)continue;
+            if(zone===1||zone===2||zone===13||zone===15)continue;
             if(y>=surface&&zone===0)color=deep;
             else{
               if(seam[cell]&&soft[ids[zone]]){
@@ -2686,7 +2695,7 @@
           for(let r=0;r<2;r++){rect(c,x,y+r*8,16,1,"#0a090d");const off=((row+r)%2)*8;rect(c,x+off,y+r*8,1,8,"#0a090d");rect(c,x+off+1,y+r*8+1,7,1,"#201c29");}
           if(n>.93)rect(c,x+3,y+5,5,1,"#2a2236");continue;
         }
-        if(zone==="kennel"){
+        if(zone==="kennel"||zone==="kennel2"){
           // Piso de tablones largos de la guardería: cada tabla tiene su tono, vetas finitas y la junta cada tanto.
           for(let r=0;r<2;r++){
             const row=Math.floor(y/8)+r,yy=y+r*8,len=64,shift=Math.floor(hash(row,3,22)*len),board=Math.floor((x+shift)/len),tone=hash(board,row,23);
@@ -2830,7 +2839,8 @@
       const renderables=[];
       for(const o of objects)if(!FLOOR.includes(o.type)&&visible(o.x+o.w/2,o.y+o.h/2,Math.max(o.w||0,o.h||0)+80))renderables.push({y:o.y+o.h,kind:"object",data:o});
       for(const npc of world.npcs||[])if(visible(npc.x,npc.y,50))renderables.push({y:npc.y,kind:"npc",data:npc});
-      for(const e of game.enemies||[])if(!e.dead&&visible(e.x,e.y,35))renderables.push({y:e.y,kind:"enemy",data:e});
+      // El Rey Mago se dibuja aunque esté fuera de la vista mientras tira el láser: si un rayo llega a la pantalla, se ve.
+      for(const e of game.enemies||[])if(!e.dead&&visible(e.x,e.y,e.act&&e.act.id==="laser"?(Z.LASER_LENGTH||420):35))renderables.push({y:e.y,kind:"enemy",data:e});
       // En el recorrido de la intro la cámara muestra otras zonas: el jugador no aparece.
       if(game.player&&!menu&&!(scene&&scene.hidePlayer))renderables.push({y:p.y,kind:"player",data:p});
       if(!menu)for(const s of game.spirits||[])if(visible(s.x,s.y,30))renderables.push({y:s.y+14,kind:"spirit",data:s});
@@ -2884,7 +2894,8 @@
         const ang=Math.atan2(projectile.dy||projectile.vy||0,projectile.dx||projectile.vx||1),ca=Math.cos(ang),sa=Math.sin(ang),quarter=Math.floor(time*12)%4;
         // Sombra en el piso: separa el tiro del suelo y ayuda a calcularlo.
         if(!["boomerang","fireball"].includes(projectile.type))rect(c,-2,7,4,1,P.shadow);
-        if(projectile.type==="stone"||projectile.type==="pebble"){
+        if(Z.drawExtraProjectile&&Z.drawExtraProjectile(c,projectile,time,ca,sa)){/* bola de nieve y báculo (events-art.js) */}
+        else if(projectile.type==="stone"||projectile.type==="pebble"){
           // La piedra gira de a cuartos: cuatro cuadros exactos.
           const q=[[0,0],[1,0],[1,1],[0,1]][quarter];rect(c,-3,-3,6,5,"#3f5154");rect(c,-3+1,-3+1,4,3,"#7f938f");rect(c,-2+q[0],-3+q[1],2,2,"#c3d0c6");
         }

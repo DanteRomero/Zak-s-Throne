@@ -163,8 +163,39 @@ const SETS = [
     body: { shirt: '#2a2228', pants: '#221c22', boot: '#5a121e', sleeve: '#2a2228', glove: '#2a2228', layers: [{ type: 'dress', color: '#8a1e28', trim: '#c0303a' }, { type: 'armor', metal: '#2a2228', glow: '#c0303a' }] } },
   { id: 'angel', name: 'Ángel', kind: 'f',
     head: { hair: '#f0dca0', style: 'long', gear: [{ type: 'halo', color: '#f2d16b' }] },
-    body: { shirt: '#f2f0ea', pants: '#f2f0ea', boot: '#f2f0ea', sleeve: '#f2f0ea', layers: [{ type: 'wings', color: '#fbfaf6' }, { type: 'robe', color: '#f2f0ea', trim: '#d9b24a' }] } }
+    body: { shirt: '#f2f0ea', pants: '#f2f0ea', boot: '#f2f0ea', sleeve: '#f2f0ea', layers: [{ type: 'wings', color: '#fbfaf6' }, { type: 'robe', color: '#f2f0ea', trim: '#d9b24a' }] } },
+  // ----- Trajes de las fechas especiales (v2.56): los da la medalla de cambiarle algo a Papá Noel, al Conejo o a la Parca -----
+  // Las piezas nuevas de la cabeza (gorro navideño, orejas de conejo y calabaza) se dibujan en events-art.js.
+  { id: 'duende', name: 'Duende navideño', kind: 'm', event: 'christmas',
+    head: { hair: '#7a4a2a', style: 'messy', gear: [{ type: 'xmashat', color: '#2f8a3a', trim: '#f4f1e6' }] },
+    body: { shirt: '#2f8a3a', pants: '#b5383f', boot: '#3a2a1c', sleeve: '#2f8a3a', glove: '#f4f1e6', layers: [{ type: 'collar', color: '#b5383f' }, { type: 'belt', color: '#2a1f18', buckle: '#f2c94c' }] } },
+  { id: 'mamanoel', name: 'Mamá Noel', kind: 'f', event: 'christmas',
+    head: { hair: '#f0dca0', style: 'bob', gear: [{ type: 'xmashat', color: '#c23a3f', trim: '#f4f1e6' }] },
+    body: { shirt: '#c23a3f', pants: '#c23a3f', boot: '#2a1f18', sleeve: '#c23a3f', glove: '#f4f1e6', layers: [{ type: 'dress', color: '#c23a3f', trim: '#f4f1e6' }, { type: 'belt', color: '#2a1f18', buckle: '#f2c94c' }, { type: 'collar', color: '#f4f1e6' }] } },
+  { id: 'conejo', name: 'Conejo de Pascua', kind: 'm', event: 'easter',
+    head: { hair: '#c9b08a', style: 'short', gear: [{ type: 'bunnyears', color: '#f2ece0', inner: '#f0a0b0' }] },
+    body: { shirt: '#f2ece0', pants: '#8ec6e6', boot: '#f2ece0', sleeve: '#f2ece0', glove: '#f2ece0', layers: [{ type: 'suspenders', color: '#8ec6e6' }, { type: 'bow', color: '#f0a0b0' }] } },
+  { id: 'coneja', name: 'Coneja de Pascua', kind: 'f', event: 'easter',
+    head: { hair: '#e8c75a', style: 'long', gear: [{ type: 'bunnyears', color: '#f6d6e4', inner: '#e07a9a' }] },
+    body: { shirt: '#f6d6e4', pants: '#f6d6e4', boot: '#f2ece0', sleeve: '#f6d6e4', layers: [{ type: 'dress', color: '#b9e3c6', trim: '#f2ece0' }, { type: 'bow', color: '#e07a9a' }] } },
+  { id: 'calabaza', name: 'Cabeza de calabaza', kind: 'm', event: 'halloween', whole: true,
+    head: { style: 'none', gear: [{ type: 'pumpkinhead', color: '#e2772a' }] },
+    body: { shirt: '#3a2a4a', pants: '#2a2230', boot: '#2a1f18', sleeve: '#3a2a4a', glove: '#2a2230', layers: [{ type: 'cape', color: '#2a2230', lining: '#e2772a' }, { type: 'belt', color: '#6a4a2a', buckle: '#e2772a' }] } },
+  { id: 'catrina', name: 'Catrina', kind: 'f', event: 'halloween',
+    head: { hair: '#1f1a24', style: 'long', face: 'soft', gear: [{ type: 'catrina', color: '#f2ece0', flower: '#d9503f' }] },
+    body: { shirt: '#1f1a24', pants: '#1f1a24', boot: '#1f1a24', sleeve: '#1f1a24', layers: [{ type: 'dress', color: '#5a2a6a', trim: '#e2772a' }, { type: 'collar', color: '#e2772a' }] } }
 ];
+// Conjuntos que se desbloquean con una medalla (v2.56). El de cada par masculino y femenino pide la misma.
+// La ropa de todos los días queda libre. Quien ya tenía puesto uno bloqueado lo sigue usando hasta cambiarlo.
+const LOCKS = {
+  caballero: 'capo', caballera: 'capo', peste: 'yarara', medica: 'yarara', carmesi: 'vampire', carmesina: 'vampire',
+  barbaro: 'golem', salvaje: 'golem', templario: 'cerbero', sacerdotisa: 'cerbero', hechicero: 'archmage', bruja: 'archmage',
+  abismo: 'zak', abismal: 'zak', paladin: 'fury', paladina: 'fury', ronin: 'elemental', miko: 'elemental',
+  mago: 'enchant1', maga: 'enchant1', encapuchado: 'stoneice', doncella: 'stoneice', sacerdote: 'struck', angel: 'struck',
+  espectro: 'ambush', espectra: 'ambush', asesino: 'counters', asesina: 'counters', ninja: 'zakcounter', kunoichi: 'zakcounter',
+  druida: 'kennel', driade: 'kennel', brujo: 'truco', hechicera: 'truco',
+  duende: 'xmastrade', mamanoel: 'xmastrade', conejo: 'eastertrade', coneja: 'eastertrade', calabaza: 'halloweentrade', catrina: 'halloweentrade'
+};
 
 // Tonos de luz y sombra de cada color, calculados una sola vez.
 function prepare(set) {
@@ -213,6 +244,10 @@ Z.Outfits = {
   ready: Promise.resolve(true), loaded: () => true,
   active: look => !!clean(look),
   // Las partes sueltas que se pueden combinar: los enterizos solo van como conjunto.
-  parts: () => OUTFITS.filter(o => !o.whole)
+  parts: () => OUTFITS.filter(o => !o.whole),
+  // La medalla que desbloquea un conjunto (null: libre) y si una lista de medallas lo tiene desbloqueado.
+  lockOf: id => LOCKS[id] || null,
+  unlocked: (id, medals) => !id || !LOCKS[id] || (Array.isArray(medals) && medals.includes(LOCKS[id])),
+  locks: LOCKS
 };
 })();

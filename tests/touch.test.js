@@ -1,6 +1,7 @@
 /* Controles táctiles: ejecutar con browser_check.py index.html --touch --width 844 --height 390 --script tests/touch.test.js */
 (async () => {
   'use strict';
+  window.Zak.FORCE_EVENT = null; // Sin fecha especial: las pruebas no dependen del día (las de los eventos lo fijan en engine.test.js).
   window.ZAK_CONFIG = {supabaseUrl: '', supabaseKey: ''}; // Las pruebas nunca publican en el ranking real.
   const g = window.zakGame, results = [];
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

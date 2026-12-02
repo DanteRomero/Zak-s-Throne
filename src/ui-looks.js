@@ -28,10 +28,15 @@
     return (current ? current[tab] : null) === id;
   }
 
-  // options: { characterId, look, onDone(look), back }
+  // options: { characterId, look, medals, onDone(look), back }
+  // Los conjuntos vistosos se desbloquean con medallas de la partida (outfits.js, lockOf). Lo que ya tenías puesto
+  // lo seguís pudiendo usar aunque esté bloqueado: el cambio no te saca nada.
   function showLooks(options) {
     const name = (Zak.CHARACTERS.find(c => c.id === options.characterId) || Zak.CHARACTERS[0]).name;
     let look = O.clean(options.look), tab = 'set', kind = 'all';
+    const kept = look ? [look.head, look.body] : [], medals = options.medals || [];
+    const open = id => !id || kept.includes(id) || O.unlocked(id, medals);
+    const medalName = id => { const m = (Zak.MEDALS || []).find(x => x.id === O.lockOf(id)); return m ? m.name : 'una medalla'; };
     U.openModal('Tu apariencia', 'SOLO CAMBIA CÓMO SE VE', parent => {
       const low = window.innerHeight < 520, viewW = low ? 44 : 66, viewH = low ? 80 : 120;
       paragraph(parent, 'Elegí cómo se ve ' + name + '. Sus estadísticas y su habilidad no cambian. Podés usar un conjunto entero o mezclar la cabeza de uno con la ropa de otro.', 'looks-intro');
@@ -53,14 +58,15 @@
         const list = (tab === 'set' ? O.list : O.parts()).filter(o => kind === 'all' || o.kind === kind);
         grid.replaceChildren(...[null, ...list].map(outfit => {
           const id = outfit ? outfit.id : null, selected = chosen(look, tab, id);
-          const option = button('', () => { look = choose(look, tab, id); update(); }, 'look-option' + (selected ? ' selected' : ''));
-          option.dataset.outfit = id || 'original'; option.setAttribute('aria-pressed', String(selected));
+          const free = open(id), option = button('', () => { if (!free) { summary.textContent = outfit.name + ': se desbloquea con la medalla «' + medalName(id) + '».'; return; } look = choose(look, tab, id); update(); }, 'look-option' + (selected ? ' selected' : '') + (free ? '' : ' locked'));
+          option.dataset.outfit = id || 'original'; option.setAttribute('aria-pressed', String(selected)); if (!free) option.setAttribute('aria-disabled', 'true');
           const canvas = el('canvas'); canvas.width = 44; canvas.height = 80; canvas.setAttribute('aria-hidden', 'true');
           // En Cabeza y Ropa, la vista previa muestra esa parte con la otra que ya tenés.
           const sample = tab === 'set' ? (id ? { head: id, body: id } : null) : choose(look, tab, id);
           preview(canvas, options.characterId, sample, 'down', 2);
           option.append(canvas, el('span', '', outfit ? outfit.name : 'Original'));
           if (outfit && outfit.whole && tab === 'set') option.append(el('small', 'look-tag', 'Enterizo'));
+          if (!free) option.append(el('small', 'look-tag look-lock', '🔒 ' + medalName(id)));
           return option;
         }));
       }

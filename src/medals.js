@@ -35,7 +35,7 @@ Z.MEDALS = [
  {id: 'golemsin', name: 'Piedra sobre piedra', detail: 'Domesticaste a un Golemsín.', tier: 'gold', check: pet('golem')},
  {id: 'snake', name: 'Leal y letal', detail: 'Domesticaste a la viborita de la Yarará.', tier: 'gold', check: pet('snake')},
  {id: 'gulp', name: 'De un bocado', detail: 'Tu serpiente se comió entero a un enemigo.', tier: 'silver', check: g => (g.player.petEats || 0) > 0},
- {id: 'kennel', name: 'Familia numerosa', detail: 'Tenés a todos los compañeros.', tier: 'gold', check: g => Z.PET_ORDER.every(id => g.ownsPet(id))},
+ {id: 'kennel', name: 'Familia numerosa', detail: 'Tenés a todos los compañeros.', tier: 'gold', check: g => (Z.PET_BASE || Z.PET_ORDER).every(id => g.ownsPet(id))},
  // v2.24: el clima, el vendedor ambulante y el desafío semanal.
  {id: 'struck', name: 'Elegido del cielo', detail: 'Te cayó un rayo en una tormenta eléctrica.', tier: 'silver'},
  {id: 'ambush', name: 'Se me heló la sangre', detail: 'Un esqueleto salió de la tierra pegado a vos en la niebla del cementerio.', tier: 'silver'},
@@ -60,7 +60,11 @@ Z.MEDALS = [
  {id: 'enchant2', name: 'Doble hechizo', detail: 'Le pusiste dos encantamientos a un arma.', tier: 'gold', check: g => enchanted(g, 2) > 0},
  {id: 'enchantall', name: 'Arsenal encantado', detail: 'Tenés todas las armas encantadas.', tier: 'gold', check: g => allEnchanted(g, 1)},
  {id: 'enchantall2', name: 'Arsenal legendario', detail: 'Tenés todas las armas con dos encantamientos.', tier: 'gold', check: g => allEnchanted(g, 2)},
- {id: 'disenchant', name: 'Borrón y cuenta nueva', detail: 'Baltasar le sacó un encantamiento a un arma tuya.', tier: 'bronze', check: done('removed')}
+ {id: 'disenchant', name: 'Borrón y cuenta nueva', detail: 'Baltasar le sacó un encantamiento a un arma tuya.', tier: 'bronze', check: done('removed')},
+ // v2.56: las fechas especiales. Se ganan con el primer cambio en la tienda de cada una y dan sus trajes.
+ {id: 'xmastrade', name: 'Jo, jo, jo', detail: 'Le cambiaste regalos a Papá Noel. Desbloquea los trajes de Duende navideño y Mamá Noel.', tier: 'silver'},
+ {id: 'eastertrade', name: 'Chiclón para todos', detail: 'Le cambiaste huevos al Conejo de Pascua. Desbloquea los trajes de Conejo y Coneja de Pascua.', tier: 'silver'},
+ {id: 'halloweentrade', name: 'Trato con la Parca', detail: 'Le cambiaste dulces a la Parca. Desbloquea los trajes de Cabeza de calabaza y Catrina.', tier: 'silver'},
 ];
 const BY_ID = Object.fromEntries(Z.MEDALS.map(m => [m.id, m]));
 const baseCreate = Z.createPlayer;
@@ -155,6 +159,12 @@ const ART = {
  enchantall(c) { disc(c, 0, 0, 10, '#1d1a2e'); for (const [a, col] of [[-.9, '#e0432a'], [-.3, '#6fd0ff'], [.3, '#6fae58'], [.9, '#ffe066']]) { Px.rrect(c, 0, 8, a, -1, -16, 2, 13, '#e6e8ee'); Px.rrect(c, 0, 8, a, -2, -17, 4, 2, col); } R(c, -5, 6, 10, 3, '#6b4a2a'); },
  enchantall2(c) { disc(c, 0, 0, 10, '#2a2418'); for (const [a, col] of [[-.9, '#e0432a'], [-.3, '#6fd0ff'], [.3, '#6fae58'], [.9, '#ffe066']]) { Px.rrect(c, 0, 8, a, -1, -16, 2, 13, '#fff0a6'); Px.rrect(c, 0, 8, a, -2, -17, 4, 2, col); Px.rrect(c, 0, 8, a, -2, -12, 4, 1, col); } R(c, -6, 6, 12, 3, '#e2b23c'); R(c, -5, 6, 10, 1, '#fff0a6'); },
  disenchant(c) { disc(c, 0, 0, 10, '#1e1a29'); Px.rrect(c, 0, 0, -Math.PI / 4, -1, -10, 2, 14, '#aeb8c2'); Px.rrect(c, 0, 0, -Math.PI / 4, -4, 4, 8, 2, '#6a6a74'); for (const [x, y, col] of [[5, -7, '#e0432a'], [8, -3, '#6fd0ff'], [7, -9, '#a77bff'], [9, -6, '#e6d6ff']]) R(c, x, y, 2, 2, col); POLY(c, [[-9, 6], [-3, 0], [-1, 2], [-7, 8]], '#e6d6ff'); },
+ // Un regalo con moño rojo y la estrella del arbolito.
+ xmastrade(c) { disc(c, 0, 0, 10, '#1f3a2a'); R(c, -6, -2, 12, 9, '#c23a3f'); R(c, -6, -2, 12, 1, '#e05a5a'); R(c, -1, -2, 2, 9, '#f2c94c'); R(c, -6, 2, 12, 2, '#f2c94c'); POLY(c, [[0, -2], [-5, -7], [-4, -2]], '#f2c94c'); POLY(c, [[0, -2], [5, -7], [4, -2]], '#f2c94c'); POLY(c, [[6, -9], [7, -6], [10, -6], [7.5, -4], [8.5, -1], [6, -3], [3.5, -1], [4.5, -4], [2, -6], [5, -6]], '#fff0a6'); for (const [x, y] of [[-8, -6], [-7, 6], [8, 5]]) R(c, x, y, 1, 1, '#f4f1e6'); },
+ // Un moái con un huevo pintado al lado.
+ eastertrade(c) { disc(c, 0, 0, 10, '#3a5a6a'); R(c, -10, 5, 20, 5, '#6a9a4a'); R(c, -6, -8, 7, 14, '#8a8478'); R(c, -7, -6, 1, 9, '#6f6a60'); R(c, -6, -8, 7, 2, '#a19b8e'); R(c, -5, -4, 5, 1, '#3a3630'); R(c, -3, -3, 1, 4, '#6f6a60'); R(c, -5, 2, 5, 1, '#3a3630'); Px.oval(c, 5, 3, 3.5, 4.5, '#f0a0b0'); R(c, 2, 2, 7, 1, '#8ec6e6'); R(c, 3, 4, 5, 1, '#f2c94c'); },
+ // La guadaña de la Parca sobre una calabaza.
+ halloweentrade(c) { disc(c, 0, 0, 10, '#1f1a24'); Px.oval(c, 0, 4, 7, 5, '#e2772a'); R(c, -1, -2, 2, 3, '#4a6a2a'); R(c, -4, 2, 2, 2, '#2a1a10'); R(c, 2, 2, 2, 2, '#2a1a10'); R(c, -3, 6, 6, 1, '#2a1a10'); Px.rrect(c, 0, 0, .5, -1, -10, 2, 18, '#6a4a2a'); POLY(c, [[3, -9], [-7, -10], [-9, -6], [-3, -8]], '#cfd6de'); },
  kennel(c) { disc(c, 0, 0, 10, '#4a6a3a'); POLY(c, [[-8, -1], [0, -8], [8, -1]], '#93834f'); R(c, -6, -1, 12, 8, '#d6c298'); R(c, -2, 2, 4, 5, '#795b3e'); for (const [x, y, col] of [[-8, 7, '#b07a45'], [-4, 8, '#4a3e58'], [4, 8, '#8a8f96'], [8, 7, '#7a5ca0']]) disc(c, x, y, 1.6, col); R(c, -1, -5, 2, 2, '#e9ac9a'); }
 };
 // Dibuja una medalla de radio 14 centrada en (x,y). Bloqueada: gris, con un signo de pregunta.

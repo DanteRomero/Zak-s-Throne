@@ -1,5 +1,6 @@
 (async () => {
   'use strict';
+  window.Zak.FORCE_EVENT = null; // Sin fecha especial: las pruebas no dependen del día (las de los eventos lo fijan en engine.test.js).
   window.ZAK_CONFIG = {supabaseUrl: '', supabaseKey: ''}; // Las pruebas nunca publican en el ranking real.
   const g=window.zakGame,results=[];
   const assert=(name,condition)=>{results.push({name,pass:!!condition});if(!condition)throw Error(name);};
@@ -284,27 +285,31 @@
    assert('Elegir personaje tiene el botón de apariencia',!!document.getElementById('look-button'));
    document.getElementById('look-button').click();
    assert('La ventana muestra el personaje de frente, de costado y de espaldas',document.querySelectorAll('.looks-view').length===3&&summary().includes('original de Paco'));
-   assert('Conjuntos: la original y los 48',options().length===49&&options()[0].dataset.outfit==='original'&&options()[0].classList.contains('selected'));
-   kindTo('Masculinas');assert('Se pueden ver solo los masculinos',options().length===25);kindTo('Femeninas');assert('O solo los femeninos',options().length===25);kindTo('Todas');
+   const total=Zak.Outfits.list.length,locked=()=>document.querySelectorAll('.look-option.locked').length;
+   assert('Conjuntos: la original, los 48 y los 6 de las fechas especiales',total===54&&options().length===total+1&&options()[0].dataset.outfit==='original'&&options()[0].classList.contains('selected'));
+   kindTo('Masculinas');assert('Se pueden ver solo los masculinos',options().length===28);kindTo('Femeninas');assert('O solo los femeninos',options().length===28);kindTo('Todas');
    assert('Los enterizos están marcados',document.querySelector('.look-option[data-outfit="espectro"] .look-tag').textContent==='Enterizo');
-   pick('caballero');assert('Elegir un conjunto pone cabeza y ropa',summary()==='Conjunto: Caballero de plata.'&&document.querySelector('.look-option[data-outfit="caballero"]').classList.contains('selected'));
-   tabTo('Cabeza');assert('Cabeza: solo las partes que se separan',options().length===46&&!document.querySelector('.look-option[data-outfit="espectro"]'));
-   pick('ronin');assert('La cabeza de uno con la ropa de otro',summary()==='Cabeza: Ronin · Ropa: Caballero de plata.');
-   tabTo('Conjuntos');pick('espectro');tabTo('Ropa');pick('traje');
-   assert('Cambiar una parte de un enterizo cambia el conjunto entero',summary()==='Conjunto: Traje violeta.');
+   // v2.56: los vistosos se desbloquean con medallas. En una partida nueva solo está la ropa de todos los días.
+   assert('Una partida nueva tiene 14 conjuntos libres y el resto con candado',locked()===total-14&&document.querySelector('.look-option[data-outfit="caballero"]').classList.contains('locked')&&!document.querySelector('.look-option[data-outfit="detective"]').classList.contains('locked'));
+   pick('caballero');assert('Uno bloqueado no se elige y dice qué medalla falta',summary().includes('Anteojos rotos')&&!document.querySelector('.look-option[data-outfit="caballero"]').classList.contains('selected'));
+   pick('detective');assert('Elegir un conjunto pone cabeza y ropa',summary()==='Conjunto: Gabardina.'&&document.querySelector('.look-option[data-outfit="detective"]').classList.contains('selected'));
+   tabTo('Cabeza');assert('Cabeza: solo las partes que se separan',options().length===Zak.Outfits.parts().length+1&&!document.querySelector('.look-option[data-outfit="espectro"]'));
+   pick('campera');assert('La cabeza de uno con la ropa de otro',summary()==='Cabeza: Campera azul · Ropa: Gabardina.');
+   tabTo('Ropa');pick('traje');assert('Y la ropa de otro',summary()==='Cabeza: Campera azul · Ropa: Traje violeta.');
    tabTo('Cabeza');pick('original');assert('La cabeza puede ser la original del personaje',summary()==='Cabeza: Original · Ropa: Traje violeta.');
-   pick('ronin');clickText('Listo');
+   pick('campera');clickText('Listo');
    assert('Listo cierra la ventana',document.getElementById('modal-overlay').classList.contains('hidden')&&g.state==='characters');
    document.getElementById('player-name').value='Probador';document.getElementById('begin-adventure').click();
-   assert('La aventura empieza con esa apariencia y las estadísticas de Paco',g.state==='playing'&&JSON.stringify(g.player.look)==='{"head":"ronin","body":"traje"}'&&g.player.characterId==='paco'&&g.player.stats.health===Zak.CHARACTERS.find(c=>c.id==='paco').stats.health);
+   assert('La aventura empieza con esa apariencia y las estadísticas de Paco',g.state==='playing'&&JSON.stringify(g.player.look)==='{"head":"campera","body":"traje"}'&&g.player.characterId==='paco'&&g.player.stats.health===Zak.CHARACTERS.find(c=>c.id==='paco').stats.health);
    const shot=look=>{const cv=document.createElement('canvas');cv.width=40;cv.height=50;const c=cv.getContext('2d');Zak.drawCharacter(c,{x:20,y:46,characterId:'paco',dir:'down',look},0,true);return [...c.getImageData(0,0,40,50).data].join();};
    assert('Con apariencia se dibuja distinto que la original',shot({head:'ronin',body:'traje'})!==shot(null)&&shot({head:'ronin',body:'traje'})!==shot({head:'mago',body:'traje'}));
    let drew=true;try{const c=document.createElement('canvas').getContext('2d');for(const dir of ['down','left','right','up'])for(const look of [{head:'ronin',body:'traje'},{head:null,body:'caballero'},{head:'caballero',body:null},{head:'espectro',body:'espectro'}])Zak.drawCharacter(c,{x:30,y:40,characterId:'mer',dir,look,hitFlash:1,roll:.2,rollX:1,moving:true,walk:3,weapon:'sword'},.3);}catch(e){drew=false;}
    assert('Se dibuja en todas las direcciones, mezclado, rodando y con el destello del golpe',drew);
    save(1);clickText('Confirmar');close();g.newGame('gero');document.getElementById('load-game').click();document.querySelectorAll('.save-slot')[0].click();
-   assert('La apariencia queda en la partida guardada',JSON.stringify(g.player.look)==='{"head":"ronin","body":"traje"}');
-   document.getElementById('pause-button').click();clickText('Apariencia');
-   assert('En la pausa se puede cambiar, empezando por la que tenés',summary()==='Cabeza: Ronin · Ropa: Traje violeta.');
+   assert('La apariencia queda en la partida guardada',JSON.stringify(g.player.look)==='{"head":"campera","body":"traje"}');
+   g.awardMedal('capo',true);document.getElementById('pause-button').click();clickText('Apariencia');
+   assert('En la pausa se puede cambiar, empezando por la que tenés',summary()==='Cabeza: Campera azul · Ropa: Traje violeta.');
+   assert('Con la medalla del Capo se desbloquea el caballero',!document.querySelector('.look-option[data-outfit="caballero"]').classList.contains('locked')&&document.querySelector('.look-option[data-outfit="caballera"]')&&!document.querySelector('.look-option[data-outfit="caballera"]').classList.contains('locked'));
    pick('original');clickText('Listo');
    assert('Volver a la original desde la pausa',g.player.look===null&&document.getElementById('modal-title').textContent==='Un respiro en el camino'&&document.getElementById('toast-container').textContent.includes('Guardá la partida'));
    Zak.UI.hideModal();}
@@ -355,5 +360,21 @@
    assert('Baltasar ofrece sacar el encantamiento, despertar piedras y la runa',[...document.querySelectorAll('#modal-content button')].some(b=>b.textContent.includes('Sacarle'))&&document.getElementById('modal-content').textContent.includes('Despertar una piedra')&&document.getElementById('modal-content').textContent.includes('Runa de combinación'));close();
    document.getElementById('bag-button').click();await wait();
    assert('La bolsa muestra las piedras mágicas y los encantamientos',document.getElementById('modal-content').textContent.includes('Piedras mágicas y runas')&&document.getElementById('modal-content').textContent.includes('Encantamientos'));close();}
+  // v2.56: las fechas especiales.
+  {Zak.UI.hideModal(false);Zak.FORCE_EVENT='christmas';g.newGame('paco');g.cutscene=null;g.state='playing';g.update(1/60);
+   const santa=g.world.npcs.find(n=>n.name==='Papá Noel');g.festive().gifts=120;
+   g.talkTo(santa);g.advanceCutscene(true);for(let k=0;k<5&&g.cutscene;k++)g.advanceCutscene(true);g.update(1/60);await wait();
+   assert('Al terminar de hablar con Papá Noel se abre su tienda de regalos',document.getElementById('modal-title').textContent==='Papá Noel'&&document.getElementById('modal-content').textContent.includes('120 regalos'));
+   const buy=[...document.querySelectorAll('#modal-content .shop-item')].find(r=>r.textContent.includes('Lanzanieves')).querySelector('button');
+   assert('Los precios van en regalos',buy.textContent.includes('🎁 50')&&!buy.disabled);buy.click();await wait();
+   assert('Cambiar regalos da el arma y la medalla',g.player.weapons.includes('snowball')&&g.hasMedal('xmastrade')&&document.getElementById('modal-content').textContent.includes('70 regalos'));
+   close();g.emit('tick');await wait();
+   assert('El arma nueva aparece en la barra con la tecla 6',!!document.querySelector('#weapon-bar [data-weapon="snowball"]')&&document.querySelector('#weapon-bar [data-weapon="snowball"] kbd').textContent==='6'&&!document.querySelector('#weapon-bar [data-weapon="necro"]'));
+   g.festiveTrade('santa','armor:santa');document.getElementById('bag-button').click();await wait();
+   assert('La bolsa muestra lo que juntaste y la armadura especial',document.getElementById('modal-content').textContent.includes('Fechas especiales')&&document.getElementById('modal-content').textContent.includes('Traje de Papá Noel'));
+   clickText('Sacármela');await wait();assert('Y se la puede sacar',g.player.eventArmor===null);close();
+   document.getElementById('pause-button').click();clickText('Apariencia');await wait();
+   assert('Con la medalla de Papá Noel se desbloquean los trajes navideños',!document.querySelector('.look-option[data-outfit="duende"]').classList.contains('locked')&&document.querySelector('.look-option[data-outfit="conejo"]').classList.contains('locked'));
+   Zak.UI.hideModal();Zak.FORCE_EVENT=null;}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()
