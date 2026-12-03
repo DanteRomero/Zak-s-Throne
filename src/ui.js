@@ -841,9 +841,11 @@
     clearTimeout(submitTimer);
     submitTimer = setTimeout(() => {
       lastSubmit = Date.now(); lastKills = game.player.kills;
-      Zak.Ranking.submit(game).catch(error => { if (!submitWarned) { submitWarned = true; toast('No se pudo publicar en el ranking online: ' + error.message + '. Se guardó en este dispositivo.',true); } });
+      Zak.Ranking.submit(game).catch(() => { if (!submitWarned) { submitWarned = true; toast('No hay conexión con el ranking. Tu puntaje quedó guardado en este dispositivo y se sube después.',true); } });
     }, Math.max(0,8000 - (Date.now() - lastSubmit)));
   }
+  // Cada envío manda la partida completa: cuando vuelve internet, se publica de nuevo sin esperar al próximo avance.
+  window.addEventListener('online', () => { if (game.player && (game.state === 'playing' || game.state === 'paused')) submitScore(); });
   const RANK_TABS = [['level','Nivel'],['kills','Enemigos'],['bosses','Jefes'],['zak','Récord Zak'],['fury','Revancha Zak'],['medals','Medallas'],['weekly','Desafío']];
   const whenDone = ms => { const d = new Date(ms); return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()] + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
   function showRanking(sort = 'level', back = null) {
@@ -893,6 +895,18 @@
       slot.setAttribute('aria-label',slot.title); slot.append(el('kbd','',index + 1),el('span','',weaponIcon(id)),el('span','ammo',''),el('i','weapon-recharge')); bar.append(slot);
     });
   }
+  // Los estados (clima, mascota, efectos) van justo debajo del panel del jugador, o de la barra del jefe si está en esa columna.
+  // Se mide en vez de usar una altura fija: el panel cambia de alto según la pantalla y el tamaño de la interfaz.
+  function placeStatuses() {
+    const fx = $('status-effects'), panel = document.querySelector('#hud>.player-panel'), boss = $('boss-bar');
+    if (!fx || !panel) return;
+    const area = $('hud').getBoundingClientRect(), box = panel.getBoundingClientRect();
+    if (!box.height) return;
+    let bottom = box.bottom;
+    if (!boss.classList.contains('hidden')) { const b = boss.getBoundingClientRect(); if (b.height && b.left < box.right && b.bottom > bottom) bottom = b.bottom; }
+    const zoom = parseFloat(getComputedStyle(fx).zoom) || 1, top = Math.round((bottom - area.top + 6) / zoom) + 'px';
+    if (fx.style.top !== top) fx.style.top = top;
+  }
   function updateHud(force = false) {
     if (!game.player) return;
     const now = performance.now(); if (!force && now - lastHud < 90) return; lastHud = now;
@@ -900,7 +914,7 @@
     text('hud-name',c.name); text('hud-level','NVL. ' + p.level);
     $('health-fill').style.width = Math.max(0,Math.min(100,p.hp / s.maxHealth * 100)) + '%'; text('health-text',fmt(p.hp) + ' / ' + fmt(s.maxHealth));
     $('energy-fill').style.width = Math.max(0,Math.min(100,number(p.stamina) * 100)) + '%';
-    text('energy-text',p.exhausted > 0 ? 'AGOTADO · ' + Math.ceil(p.exhausted) + ' s' : 'ENERGÍA');
+    text('energy-text',p.exhausted > 0 ? 'ϟ ' + Math.ceil(p.exhausted) + ' s' : 'ϟ');
     $('xp-fill').style.width = Math.min(100,p.xp / Zak.xpNeeded(p.level) * 100) + '%';
     text('points-badge',p.points); $('points-badge').classList.toggle('hidden',p.points < 1);
     $('journal-badge').classList.toggle('hidden',game.unclaimedRewards().length < 1);
@@ -918,7 +932,7 @@
     const statuses = [];
     if (bloodMoon) statuses.push('☾ Luna roja: x2 EXP y ◉');
     if (sky === 'rain') statuses.push(game.snowing && game.snowing() ? '❄ Nevada' : '🌧 Lluvia: los peces pican más rápido');
-    if (sky === 'storm') statuses.push('⛈ Tormenta: cuidado con los rayos');
+    if (sky === 'storm') statuses.push(game.snowing && game.snowing() ? '❄ Tormenta de nieve' : '⛈ Tormenta');
     if (sky === 'fog') statuses.push('🌫 Niebla: se ve poco');
     (Zak.UI.statusTags || []).forEach(tags => tags(statuses));
     if (p.poison) statuses.push('☠ Veneno');
@@ -950,6 +964,7 @@
     if (c.id === 'tena' && ctx.pursuers >= 3) statuses.push('↓ Miedoso −10%');
     const statusKey = statuses.join('|');
     if ($('status-effects').dataset.status !== statusKey) { $('status-effects').dataset.status = statusKey; $('status-effects').replaceChildren(...statuses.map(label => el('span','status-tag',label))); }
+    placeStatuses();
     text('hud-coins','◉ ' + p.coins); text('hud-herbs',p.herbs + '/' + Zak.HERB_BAG);
     $('herb-button').disabled = p.herbs < 1;
     const chosen = game.selected(), itemLabel = chosen ? Zak.ITEMS[chosen].icon + ' ' + game.itemCount(chosen) : '—';

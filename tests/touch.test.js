@@ -116,5 +116,12 @@
    const menus = [...document.querySelectorAll('.bottom-hud .hud-button')].filter(shown).map(box);
    const others = [document.querySelector('#hud .player-panel'), document.querySelector('#hud .location-panel'), ...document.querySelectorAll('#touch-controls button')].filter(shown).map(box);
    assert('Los botones de los menús no se enciman con los paneles ni con los controles', menus.length >= 4 && menus.every(m => others.every(o => !hit(m, o))));}
+  // v2.60: el clima y el nombre de la mascota van debajo del panel, sin tapar la línea de las monedas.
+  {g.petData(); g.player.pets.dog = {name: 'Firulais'}; g.player.pet = 'dog'; const sky = g.weatherNow; g.weatherNow = () => 'storm';
+   await wait(120); g.onEvent('tick');
+   const fx = document.getElementById('status-effects'), panel = document.querySelector('#hud .player-panel').getBoundingClientRect(), tags = [...fx.querySelectorAll('.status-tag')];
+   assert('El clima y la mascota quedan debajo del panel del jugador', tags.length >= 2 && fx.textContent.includes('Firulais') && tags.every(t => t.getBoundingClientRect().top >= panel.bottom));
+   assert('El estado de tormenta dice solo «Tormenta»', fx.textContent.includes('Tormenta') && !fx.textContent.includes('rayos'));
+   g.weatherNow = sky;}
   return {passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).length, results};
 })()

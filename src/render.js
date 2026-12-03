@@ -2847,6 +2847,8 @@
       // Compañeros, la viborita en brazos y otros agregados: cada uno trae su propia función de dibujo.
       if(!menu&&Z.extraRenderables)for(const r of Z.extraRenderables(game,visible,time))renderables.push(r);
       renderables.sort((a,b)=>a.y-b.y);
+      // Los nombres de los vecinos se dibujan al final, en blanco con contorno negro: así no los tapa nadie y se leen sobre la nieve o el empedrado.
+      const names=[];
       for(const item of renderables){
         if(item.kind==="object"){
           const o=item.data;
@@ -2858,12 +2860,12 @@
         else if(item.kind==="custom")item.draw(c,time);
         else if(item.kind==="npc"&&item.data.kind==="smith"){
           const n=item.data;drawSmith(c,n,time);
-          if(Math.hypot(p.x-n.x,p.y-n.y)<60&&!menu)pixelText(c,n.name,n.x,n.y-44,"#f2c98a",6);
+          if(Math.hypot(p.x-n.x,p.y-n.y)<60&&!menu)names.push([n.name,n.x,n.y-44]);
         }
         else if(item.kind==="npc"){
           const n=item.data;
           drawNpc(c,n,time);
-          if(n.name&&Math.hypot(p.x-n.x,p.y-n.y)<(n.radius||9)+33&&!menu)pixelText(c,n.name,n.x,n.y-(n.tag||33),"#e1d6af",6);
+          if(n.name&&Math.hypot(p.x-n.x,p.y-n.y)<(n.radius||9)+33&&!menu)names.push([n.name,n.x,n.y-(n.tag||33)]);
         } else if(scene&&scene.id==="portal"){
           // Se achica hasta desaparecer al entrar y vuelve a crecer al salir.
           const P=Z.PORTAL_SCENE,t=scene.t,before=Math.max(0,(t-.45)/(P.travel-.45)),size=t<P.travel?1-before*before:Math.min(1,(t-P.travel-.15)/.6);
@@ -2877,6 +2879,7 @@
             for(let k=0;k<6;k++){const a=k*Math.PI/3+time*5,r=14+(1-glow)*12;c.globalAlpha=glow;rect(c,Math.round(p.x+Math.cos(a)*r),Math.round(p.y-12+Math.sin(a)*r*.8),2,2,"#fff1b8");}c.globalAlpha=1;}
         }
       }
+      for(const [name,x,y] of names)Px.text(c,name,x,y,"#ffffff",6,"center","#000000",true);
       if(p.fishing&&!menu){
         // Caña, línea y corcho: cuando pica, el corcho se hunde y salta el aviso.
         const f=p.fishing,side=p.dir==="left"?-1:p.dir==="right"?1:0,tx=p.x+side*12+(side?0:6),ty=p.y-24+(p.dir==="up"?-2:0),dip=f.bit?2+Math.round(Math.abs(Math.sin(time*18))*2):Math.round(Math.sin(time*2)*.6);

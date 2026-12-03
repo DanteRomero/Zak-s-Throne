@@ -8,6 +8,23 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.60 — 2026-12-03
+
+* Change
+  - **Energía con un rayito:** la barra muestra ϟ en vez de la palabra «Energía», también en el celular horizontal. Cuando te quedás sin aliento dice ϟ y los segundos que faltan.
+  - **Nombres de los vecinos en blanco con contorno negro**, dibujados arriba de todo: ya no los tapa el personaje y se leen sobre la nieve o el empedrado.
+  - El estado de tormenta dice solo «Tormenta» (o «Tormenta de nieve»), sin «cuidado con los rayos».
+  - **Botones táctiles más grandes:** correr, arma, hierba y objeto pasan a 44 px en pantalla y E a 46 px. Los vacíos se ven un poco más.
+  - **Avisos en el celular más angostos y pegados arriba**, debajo del panel del jugador.
+  - **Aviso del ranking sin conexión más claro:** «No hay conexión con el ranking. Tu puntaje quedó guardado en este dispositivo y se sube después.» Además, apenas vuelve internet se publica de nuevo.
+  - La voz de la intro habla en rioplatense: «¿Querés divertirte un rato? Jugá a mi juego. Creeme: no vas a poder dejar de jugarlo.»
+  - «01 — El comienzo», en la pantalla de inicio, tiene fondo propio y se lee aunque quede sobre un techo.
+* Fix
+  - **En el celular, el clima y el nombre de la mascota tapaban la línea de las monedas.** Ahora van siempre justo debajo del panel del jugador, mida lo que mida.
+  - Las hierbas y el objeto vacíos ya no dejan ver el mapa a través de la línea de las monedas.
+  - **Inicio en el celular vertical:** el menú se encimaba con el pie de página y en pantallas chicas «Salir del juego» quedaba fuera. Ahora el título es más chico y todo entra.
+  - **Elección de personaje:** en el celular vertical, Apariencia y Empezar van en una sola fila, así la barra de abajo tapa menos. En compu con poca altura, la barra ya no tapa el final del detalle del personaje.
+
 ## v2.59 — 2026-12-03
 
 * Feature
@@ -137,16 +154,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 ## v2.46 — 2026-11-30
 * Change
     - **«Boludo» ya se puede usar como apodo:** salió de la lista del filtro, en el juego y en la regla de Supabase (docs/RANKING.md).
-
-## v2.45 — 2026-11-30
-* Feature
-    - **Borrar la cuenta:** en **Cuenta y nube**, «Borrar mi cuenta» borra la cuenta, sus partidas en la nube y esas partidas del ranking. Las ranuras del dispositivo quedan. Hay que crear la función `delete_account` en Supabase (docs/CLOUD.md).
-    - **Política de privacidad** en `privacidad.html`: qué se guarda, dónde y cómo borrarlo. Se enlaza desde **Cuenta y nube**. Muestra el mail de contacto que pongas en `contactEmail` de `src/config.js`.
-    - **Filtro de apodos:** el juego no acepta apodos ofensivos, aunque estén disfrazados con números, puntos o letras estiradas. Los que ya estaban en el ranking se muestran como «Jugador». Supabase puede aplicar la misma regla (docs/RANKING.md).
-    - **Seguí donde estabas:** en el celular, al minimizar el juego se guarda una copia de emergencia, aparte de las ranuras. Si el sistema cierra el juego, al abrirlo te ofrece seguir.
-    - **Sin conexión:** un service worker guarda los archivos del juego, así arranca aunque no haya internet. Con internet, siempre carga la versión más nueva.
-    - **Botón «atrás» de Android** en la app instalada: cierra la ventana abierta o pone pausa, en vez de cerrar el juego. En el menú avisa, y el segundo «atrás» sale.
-    - **Supabase despierto:** una tarea de GitHub lee el ranking los lunes y jueves para que el proyecto gratuito no se pause por falta de uso.
-* Change
-    - Al minimizar el juego se corta el sonido, y vuelve al regresar.
-    - docs/CLOUD.md explica cómo mandar los mails de la cuenta con un servidor propio (SMTP) gratuito.

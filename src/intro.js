@@ -5,7 +5,7 @@
 (function () {
 'use strict';
 const Z = window.Zak, CPS = Z.CUTSCENE_CPS || 32, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const VOICE = '¿Quieres divertirte un rato? Juega a mi juego. Créeme: no podrás dejar de jugarlo.';
+const VOICE = '¿Querés divertirte un rato? Jugá a mi juego. Creeme: no vas a poder dejar de jugarlo.';
 const THINK = '¿Un anuncio? Qué creativo… Dale, toco «Jugar».';
 const LAUGH = 'Je, je, je… ¡JA, JA, JA, JA, JA!';
 const SCREAM = '¡AAAAAAAAAAAH!';

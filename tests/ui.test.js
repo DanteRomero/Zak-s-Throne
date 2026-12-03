@@ -323,9 +323,9 @@
      for(const t of [1,T.voice+1,T.cursor+.5,T.laugh+.5,T.portal+1,T.suck+.8,T.flash+.3,T.land+.2])Zak.SCENES.intro.stage.call(g,c,{...s,t,room:t<T.flash,arriveAt:t>=T.flash?T.flash:undefined},640,360,t);}catch(e){drew=false;}
    assert('La pieza, la compu, el portal y la llegada se dibujan en cada momento',drew);
    g.advanceCutscene(true);
-   assert('Primero habla una voz desconocida, con la voz de Zak',!!g.cutscene.line&&g.cutscene.line.speaker==='???'&&g.cutscene.line.voice==='zak'&&g.cutscene.line.text.includes('Juega a mi juego'));
+   assert('Primero habla una voz desconocida, con la voz de Zak',!!g.cutscene.line&&g.cutscene.line.speaker==='???'&&g.cutscene.line.voice==='zak'&&g.cutscene.line.text.includes('Jugá a mi juego'));
    {const t0=g.cutscene.t;g.cutscene.line.at=-99;g.updateCutscene(5);
-    assert('El diálogo no avanza solo: espera a que toques E o la pantalla',g.cutscene.t===t0&&g.cutscene.line.text.includes('Juega a mi juego'));
+    assert('El diálogo no avanza solo: espera a que toques E o la pantalla',g.cutscene.t===t0&&g.cutscene.line.text.includes('Jugá a mi juego'));
     g.advanceCutscene();g.updateCutscene(.1);assert('Y al tocar, sigue',g.cutscene.t>t0);}
    const seen=[];for(let k=0;k<60&&g.cutscene;k++){if(g.cutscene.line)g.cutscene.line.at=-99;g.advanceCutscene(true);if(g.cutscene&&g.cutscene.line)seen.push({who:g.cutscene.line.speaker,text:g.cutscene.line.text,zone:g.biome});}
    assert('Al tocar «Jugar», la voz misteriosa se ríe',seen.some(l=>l.who==='???'&&l.text.includes('JA, JA')));
