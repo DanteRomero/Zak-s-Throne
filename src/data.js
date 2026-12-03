@@ -59,7 +59,7 @@
     {
       id: 'dante', name: 'Dante', title: 'Pocas palabras, tres golpes', color: '#b9a0dc',
       stats: { health: 110, strength: 8, speed: 5, endurance: 20, intelligence: 15 },
-      ability: 'Tobi', abilityDescription: 'Golpea el suelo con un enorme bastón de carne tres veces. Cada onda inflige 10 de daño a los enemigos cercanos.',
+      ability: 'Tobi', abilityDescription: 'Golpea el suelo con un enorme bastón de carne tres veces. Cada onda les pega a los enemigos cercanos el doble de tu golpe normal, sin importar su armadura.',
       abilityCooldown: 28, abilityDuration: 1.6, abilityRadius: 165, abilityPassive: false,
       advantage: 'Fuerza estratégica', advantageDescription: 'Cada nivel suma 1 de fuerza automáticamente y concede un punto para la estadística elegida.',
       disadvantage: 'Paso pesado', disadvantageDescription: 'Su velocidad de movimiento final es un 10% menor.',
@@ -77,6 +77,8 @@
   ];
   // Madre tierra (Mer): cuántos espíritus salen, cada cuánto pega cada uno y cuánto de su daño.
   Zak.SPIRITS = { count: 3, interval: 0.5, multiplier: 1.5, range: 150 };
+  // Tobi (Dante): cada una de las tres ondas pega este múltiplo de su golpe normal (fuerza, arma y nivel del arma), sin armadura.
+  Zak.TOBI = { multiplier: 2 };
 
   // Los enemigos tienen el mismo nivel que el personaje; los crecimientos son por nivel.
   Zak.ENEMY_TYPES = {

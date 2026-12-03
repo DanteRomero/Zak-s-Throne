@@ -535,7 +535,9 @@ class Game {
   }
   if(this.spirits.some(s=>s.life<=1e-8)){for(const s of this.spirits)if(s.life<=1e-8)this.effect(s.x,s.y,'leafpoof',.6,{seed:s.k*13+1});this.spirits=this.spirits.filter(s=>s.life>1e-8);}
  }
- wave(){const p=this.player;p.attackAnim=.45;p.tobi=.45;this.effect(p.x,p.y,'wave',.65,{radius:165});this.sound.play('wave');this.shake(3,.2);this.enemies.forEach(e=>{if(!e.dead&&distance(e,p)<=165&&e.biome===this.biome)this.hitEnemy(e,10,true,false,'ability');});}
+ wave(){const p=this.player;p.attackAnim=.45;p.tobi=.45;this.effect(p.x,p.y,'wave',.65,{radius:165});this.sound.play('wave');this.shake(3,.2);const damage=this.tobiDamage();this.enemies.forEach(e=>{if(!e.dead&&distance(e,p)<=165&&e.biome===this.biome)this.hitEnemy(e,damage,true,false,'ability');});}
+ // Crece con Dante, como Madre tierra con Mer: el golpe normal con el arma en mano, por el múltiplo de Tobi.
+ tobiDamage(){const p=this.player,stats=this.stats(),weapon=Z.WEAPON_TYPES[p.weapon]||Z.WEAPON_TYPES.fists;return stats.power*weapon.damageMultiplier*stats.damageMultiplier*this.weaponLevelMultiplier()*Z.TOBI.multiplier;}
  equip(weapon){if(this.player.weapons.includes(weapon)){this.player.weapon=weapon;this.emit('tick');}else this.emit('toast',{message:'Todavía no encontraste esa arma.'});}
  useHerb(){
   if(this.state!=='playing'||this.cutscene)return false;const p=this.player;

@@ -76,12 +76,19 @@
       advance(7); near(thief.x, x); near(p.hp, hp); near(thief.stun, 0);
       advance(2 / 60); ok(p.hp < hp, 'Enemy must attack after stun expires');
     });
-    test('Dante produces exactly three waves of ten damage, bypassing armor', () => {
-      fixture('dante'); const thief = enemy('thief'); thief.stats.armor = 8; thief.stun = 5;
-      game.ability(); near(thief.hp, 90);
-      advance(.5); near(thief.hp, 90); advance(.1); near(thief.hp, 80);
-      advance(.6); near(thief.hp, 70); advance(1); near(thief.hp, 70);
+    test('Dante produces exactly three waves of twice his normal hit, bypassing armor', () => {
+      fixture('dante'); const thief = enemy('thief'); thief.stats.armor = 8; thief.stun = 5; thief.hp = thief.maxHp = 1000;
+      const wave = game.tobiDamage(), s = game.stats(); near(wave, s.power * s.damageMultiplier * Z.WEAPON_TYPES[game.player.weapon].damageMultiplier * game.weaponLevelMultiplier() * Z.TOBI.multiplier);
+      ok(wave > 10, 'more than the old fixed 10 from level 1');
+      game.ability(); near(thief.hp, 1000 - wave);
+      advance(.5); near(thief.hp, 1000 - wave); advance(.1); near(thief.hp, 1000 - 2 * wave);
+      advance(.6); near(thief.hp, 1000 - 3 * wave); advance(1); near(thief.hp, 1000 - 3 * wave);
       equal(game.queuedWaves.length, 0);
+    });
+    test('v2.62: Tobi grows with Dante: more strength and a better weapon hit harder', () => {
+      const p = fixture('dante'), weak = game.tobiDamage();
+      p.stats.strength += 40; const strong = game.tobiDamage(); ok(strong > weak * 2, 'strength raises every wave');
+      p.weapons.push('sword'); p.weapon = 'sword'; ok(game.tobiDamage() > strong, 'a stronger weapon too');
     });
     test('Rat latches for three seconds, cannot be struck while latched, then jumps away', () => {
       const p = fixture('paco'), rat = enemy('rat', p.x + 10); rat.cooldown = 0;
@@ -231,7 +238,7 @@
       p.poison={time:5,tick:1,damage:2}; p.stamina=.3; game.pause();
       const before=JSON.stringify({player:p,enemy:thief,time:game.time,waves:game.queuedWaves});
       advance(15); equal(JSON.stringify({player:p,enemy:thief,time:game.time,waves:game.queuedWaves}),before);
-      game.resume(); advance(.6); near(thief.hp,80); ok(p.poison.time<5);
+      game.resume(); advance(.6); near(thief.hp,thief.maxHp-2*game.tobiDamage()); ok(p.poison.time<5);
     });
     test('New game does not mutate an existing save snapshot', () => {
       const p=fixture('paco',true); p.weapons.push('bow'); p.weapon='bow'; p.stats.strength=12;
@@ -277,7 +284,7 @@
       near(game.player.poison.time,3.5); near(game.player.poison.tick,.5); near(game.player.abilityCooldown,17);
       const restored=game.enemies.find(e=>e.id===thief.id); near(restored.stun,4); near(restored.cooldown,1.25);
       equal(game.queuedWaves.length,2); near(game.queuedWaves[0].delay,.55);
-      game.enemies=[restored]; advance(.6); near(restored.hp,90); near(game.player.hp,78);
+      const full=restored.hp; game.enemies=[restored]; advance(.6); near(restored.hp,full-game.tobiDamage()); near(game.player.hp,78);
       near(game.player.poison.time,2.9); near(restored.stun,3.4);
     });
 

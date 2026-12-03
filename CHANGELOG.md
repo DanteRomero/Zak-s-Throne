@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.62 — 2026-12-03
+
+* Change
+  - **Tobi, la habilidad de Dante, crece con él:** cada una de las tres ondas pega el doble de su golpe normal, con la fuerza, el arma y el nivel del arma, y sigue ignorando la armadura. Antes eran 10 fijos aunque subieras de nivel. En el nivel 1 cada onda pega 16; en el nivel 20, con los puntos en fuerza, unos 80 con puños y 120 con espada.
+
 ## v2.61 — 2026-12-03
 
 * Fix
@@ -150,8 +155,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - El retrato del HUD, de la pausa y de la ficha muestran la apariencia elegida.
     - Con un conjunto puesto no se dibuja la armadura de El Taller; sigue protegiendo igual.
     - Las partidas de antes no tienen apariencia: se ven como siempre.
-
-## v2.47 — 2026-11-30
-* Change
-    - **La política de privacidad muestra el mail de contacto** (`contactEmail` en `src/config.js`) para pedir el borrado de datos.
-    - docs/CLOUD.md trae las plantillas en castellano de los mails de Supabase: confirmar la cuenta y cambiar la contraseña.

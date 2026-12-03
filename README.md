@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.61**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.62**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -522,7 +522,7 @@ Cada conjunto está descripto en `src/outfits.js` (pelo, lo que lleva en la cabe
 - **Fede — Último aliento, pasiva:** con 30% de vida o menos gana 15% de velocidad y resistencia. Las serpientes tienen solo 15% de probabilidad de envenenarlo. La resistencia le rinde 20% menos para correr.
 - **Pepe — DeboraMundos, pasiva:** derrotar un enemigo recupera 5 de vida y da 15% de velocidad por 3 segundos. Gana 50% más de experiencia. Los perros le hacen 10% más de daño y lo ralentizan 20%.
 - **Tena — Baile del 7-0:** aturde a los enemigos cercanos durante 7 segundos. Las ratas huyen de él. Con tres o más perseguidores pierde 10% de todas las estadísticas salvo vida.
-- **Dante — Tobi:** golpea el suelo tres veces con un enorme bastón de carne; cada onda inflige 10 de daño a los enemigos cercanos. Gana 1 de fuerza automática por nivel además del punto a elección. Se mueve 10% más lento.
+- **Dante — Tobi:** golpea el suelo tres veces con un enorme bastón de carne; cada onda les pega a los enemigos cercanos el doble de su golpe normal (crece con la fuerza, el arma y su nivel) e ignora la armadura. Gana 1 de fuerza automática por nivel además del punto a elección. Se mueve 10% más lento.
 - **Mer — Madre tierra:** invoca 3 espíritus del bosque durante 7 segundos. La siguen y les pegan 2 veces por segundo a los enemigos que estén a 150 píxeles o menos de ella, con el 150% de su daño (el de su arma, contando armadura del enemigo y bloqueos). Cada espíritu toma un enemigo distinto mientras alcancen. Son inmortales: los enemigos no los ven ni los pueden atacar. Las serpientes la ignoran hasta que ella o sus espíritus las golpean. Las quemaduras le hacen 50% más de daño.
 
 **Nombre y apariencia:** la lista de habilidades nombra a Pepe y la descripción física nombra a Martín. Para mantener los seis personajes, Pepe usa el disfraz de pollo atribuido a Martín.
@@ -737,7 +737,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 284 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 285 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 187 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
