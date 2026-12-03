@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.62**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.63**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -681,7 +681,7 @@ Mientras el arma está en la mesa no la podés usar. El tiempo es real: corre au
 | 🔥 Fuego | 🔴 Volcánica | 3: quema 2 s, daño cada 0,5 s | 35%: una ola de fuego que va lejos hacia adelante y quema | +15% de fuerza |
 | ❄ Hielo | 🔵 Ártica | 3: −50% de movimiento 2 s | 25%: congela 3 s (jefes, 1 s) | +15% de resistencia y +2 de armadura |
 | 🌿 Naturaleza | 🟢 Musgosa | 3: te devuelve un poco de vida | 35%: raíces que envenenan 3 s | +15% de vida máxima |
-| ⚡ Rayo | 🟡 Relámpago | 5: les cae un rayo | 25%: onda eléctrica alrededor tuyo que daña y empuja | +15% de velocidad |
+| ⚡ Rayo | 🟡 Relámpago | 5: les cae un rayo | 25%: onda eléctrica alrededor tuyo que daña, empuja lejos y deja quietos 0,8 s (jefes incluidos) | +15% de velocidad |
 
 El efecto de cada golpe les llega a todos los enemigos de ese golpe. La ola de fuego y la onda eléctrica alcanzan a todos los que tocan. La suerte se tira en cada golpe que conecta.
 
@@ -737,7 +737,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 285 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 286 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 187 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 

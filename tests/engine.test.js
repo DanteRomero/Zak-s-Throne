@@ -1764,6 +1764,21 @@
       en.on.sword = ['lightning']; const side = enemy('thief', p.x - 100, p.y); side.hp = side.maxHp = 1e6; const hp = side.hp;
       p.attackCooldown = 0; game.attack(); ok(side.hp < hp, 'the shockwave reaches behind'); ok(Z.ENCHANT.shock.radius > Z.WEAPON_TYPES.elemental.range, 'more reach than the Elemental Sword');
     });
+    test('v2.63: the electric shockwave pushes far, then leaves everyone still 0.8 s, bosses included', () => {
+      const S = Z.ENCHANT.shock; ok(S.push >= 120, 'it pushes farther than before'); near(S.stun, .8, 'still time');
+      for (const type of ['thief', 'capo', 'cerbero', 'zak']) {
+        const p = fixture('dante'); p.hp = p.stats.health = 1e9; game.state = 'playing';
+        const e = enemy(type, p.x + 60, p.y); e.hp = e.maxHp = 1e7; e.alert = e.provoked = true; e.cooldown = 99; e.seated = false;
+        const x0 = e.x; game.shockwave(10); ok(e.hp < 1e7, type + ' takes damage');
+        advance(S.slide + .02); ok(e.x - x0 > S.push * .9, type + ' is pushed away: ' + (e.x - x0)); equal(e.shove, null, type + ' the slide is over');
+        const x1 = e.x; advance(S.stun - .1); ok(Math.abs(e.x - x1) < .5, type + ' stays still 0.8 s'); ok(e.stun > 0, type + ' still stunned');
+        advance(.15); equal(e.stun, 0, type + ' moves again');
+      }
+      const p = fixture('dante'), z = enemy('zak', p.x + 60, p.y); z.hp = z.maxHp = 1e7; z.seated = true; const zx = z.x;
+      game.shockwave(10); advance(.3); equal(z.x, zx, 'Zak on the throne is not pushed off it'); ok(z.stun > 0, 'but he is stunned');
+      const g = enemy('golem', p.x - 60, p.y); g.hp = g.maxHp = 1e7; g.shield = 5;
+      game.shockwave(10); ok(!g.shove, 'a shielded boss is not pushed'); ok(!(g.stun > 0), 'nor stunned');
+    });
     test('v2.55: passives count only with the enchanted weapon in hand', () => {
       const p = fixture('dante'); armed('sword'); const base = game.stats(); const en = game.enchantData(); en.on.sword = ['fire', 'ice'];
       const s = game.stats(); near(s.strength, base.strength * 1.15, 'strength'); near(s.armor, base.armor + 2, 'armor'); ok(s.endurance > base.endurance, 'endurance');

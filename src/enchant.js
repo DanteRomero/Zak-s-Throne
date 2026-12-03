@@ -27,7 +27,8 @@ const E = Z.ENCHANT = {
  drain: {share: .12, cap: .06},
  roots: {time: 3, tick: .5, share: .08},
  bolt: {share: 1.5},
- shock: {radius: 120, share: .5, push: 55},
+ // La onda eléctrica los arrastra `push` px en `slide` s y después quedan quietos `stun` s. Vale también para los jefes.
+ shock: {radius: 120, share: .5, push: 120, slide: .22, stun: .8},
  // Pasivas con el arma encantada en la mano.
  passive: {strength: 1.15, endurance: 1.15, armor: 2, health: 1.15, speed: 1.15}
 };
@@ -39,7 +40,7 @@ Z.ENCHANTS = {
  nature: {name: 'Naturaleza', icon: '🌿', color: '#4f9a3a', light: '#c8f2a6', every: 3, chance: .35,
   detail: 'Cada 3 golpes te devuelve un poco de vida de los enemigos que golpea. 35% de que les salgan raíces alrededor que los pinchan y envenenan 3 s.', passive: '+15% de vida máxima'},
  lightning: {name: 'Rayo', icon: '⚡', color: '#ffe066', light: '#fff6c8', every: 5, chance: .25,
-  detail: 'Cada 5 golpes les cae un rayo a los enemigos que golpea: pega fuerte. 25% de soltar una onda eléctrica alrededor tuyo que daña y empuja lejos (más alcance que la Espada Elemental).', passive: '+15% de velocidad'}
+  detail: 'Cada 5 golpes les cae un rayo a los enemigos que golpea: pega fuerte. 25% de soltar una onda eléctrica alrededor tuyo que daña, empuja bien lejos y deja quietos 0,8 s a los enemigos, jefes incluidos (más alcance que la Espada Elemental).', passive: '+15% de velocidad'}
 };
 Z.ENCHANT_ORDER = Object.keys(Z.ENCHANTS);
 Z.STONES = {
@@ -278,8 +279,17 @@ Object.assign(P, {
    if (this.state !== 'playing') return;
    if (e.dead || e.latched > 0 || e.biome !== this.biome || Math.hypot(e.x - p.x, (e.y - p.y) / .75) > S.radius) continue;
    this.hitEnemy(e, dmg * S.share, false, false, 'enchant');
-   if (!e.dead && !isBoss(e)) { const d = distance(e, p) || 1; this.move(e, (e.x - p.x) / d * S.push, (e.y - p.y) / d * S.push, 7, e.biome); }
+   if (!e.dead && !this.effectImmune(e)) this.shoveEnemy(e, p);
   }
+ },
+ // Empujón de la onda eléctrica: se desliza hacia afuera y, al terminar, queda quieto un rato.
+ shoveEnemy(e, from) {
+  const S = E.shock, d = distance(e, from) || 1, ux = d > .5 ? (e.x - from.x) / d : 1, uy = d > .5 ? (e.y - from.y) / d : 0;
+  // Zak sentado en el trono no se mueve de ahí: solo queda aturdido.
+  e.shove = e.seated ? null : {dx: ux * S.push / S.slide, dy: uy * S.push / S.slide, t: S.slide};
+  e.stun = Math.max(e.stun || 0, S.slide + S.stun); e.eShocked = Math.max(e.eShocked || 0, S.slide + S.stun);
+  e.latched = 0; e.dash = 0; e.telegraph = 0;
+  if (isBoss(e)) this.interruptEnemy(e); else e.act = null;
  },
  fireWave(dmg) {
   const p = this.player, [fx, fy] = {down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0]}[p.dir] || [0, 1];
@@ -304,8 +314,9 @@ Object.assign(P, {
   });
   // Quemadura, veneno de las raíces, frío y hielo de los enemigos.
   for (const e of this.enemies) {
-   if (e.dead) { e.eBurn = null; e.ePoison = null; e.chill = 0; e.eFrozen = 0; continue; }
-   e.chill = Math.max(0, (e.chill || 0) - dt); e.eFrozen = Math.max(0, (e.eFrozen || 0) - dt);
+   if (e.dead) { e.eBurn = null; e.ePoison = null; e.chill = 0; e.eFrozen = 0; e.shove = null; e.eShocked = 0; continue; }
+   e.chill = Math.max(0, (e.chill || 0) - dt); e.eFrozen = Math.max(0, (e.eFrozen || 0) - dt); e.eShocked = Math.max(0, (e.eShocked || 0) - dt);
+   if (e.shove) { const s = e.shove, k = Math.min(dt, s.t); this.move(e, s.dx * k, s.dy * k, 7, e.biome); s.t -= k; if (s.t <= 1e-8) e.shove = null; }
    for (const key of ['eBurn', 'ePoison']) {
     const s = e[key]; if (!s) continue;
     s.time -= dt; s.tick -= dt;
@@ -550,8 +561,9 @@ Z.extraRenderables = function (game, visible, time) {
   stone(c, d.x, y, d.kind, 1, t);
  }});
  for (const e of game.enemies || []) {
-  if (e.dead || !visible(e.x, e.y, 40) || !(e.eBurn || e.ePoison || e.chill > 0 || e.eFrozen > 0)) continue;
+  if (e.dead || !visible(e.x, e.y, 40) || !(e.eBurn || e.ePoison || e.chill > 0 || e.eFrozen > 0 || e.eShocked > 0)) continue;
   list.push({y: e.y + .6, kind: 'custom', draw: (c, t) => {
+   if (e.eShocked > 0) for (let k = 0; k < 3; k++) { const a = t * 9 + k * 2.1, sx = e.x + Math.cos(a) * 8, sy = e.y - 30 + Math.sin(a) * 3; R(c, sx, sy, 2, 1, '#fff6c8'); R(c, sx + 1, sy + 1, 1, 2, '#ffe066'); }
    if (e.eFrozen > 0) { c.globalAlpha = .55; R(c, e.x - 11, e.y - 30, 22, 31, '#bfe8ff'); c.globalAlpha = .8; R(c, e.x - 11, e.y - 30, 22, 2, '#e6f8ff'); R(c, e.x - 9, e.y - 26, 2, 18, '#e6f8ff'); c.globalAlpha = 1; }
    else if (e.chill > 0) for (let k = 0; k < 3; k++) { const a = t * 3 + k * 2.1; R(c, e.x + Math.cos(a) * 9, e.y - 14 + Math.sin(a * 1.3) * 9, 2, 2, k % 2 ? '#e6f8ff' : '#6fd0ff'); }
    if (e.eBurn) for (let k = 0; k < 4; k++) { const f = (t * 2 + k / 4) % 1, fx = e.x - 6 + k * 4, fy = e.y - 10 - f * 16, s = 3 * (1 - f); POLY(c, [[fx - s, fy], [fx, fy - s * 2.2], [fx + s, fy]], f < .5 ? '#ffb347' : '#e0432a'); }
