@@ -196,8 +196,28 @@ Z.createWorld=function(){
  if(Z.buildExtras)Z.buildExtras(world,object,path);
  // Adentro de La guardería y el portal de salida del Santuario (kennel.js). También al final.
  if(Z.buildKennel)Z.buildKennel(world,object,path);
+ // Faroles nuevos en la aldea y el cementerio (v2.59), con ids propios: no mueven nada de lo que recuerdan los guardados.
+ addLamps(world);
  return world;
 };
+// Al costado de los caminos y nunca encima: un farol que choca con algo, pisa un camino o tapa un lugar se saltea.
+const LAMPS=[
+ // Aldea: la calle principal, las calles de las casas y los caminos del norte.
+ [420,986],[600,1068],[1180,986],[1300,1068],[1450,986],[730,760],[730,1250],[808,1560],[520,1268],[1000,1331],[431,820],[497,1150],[1154,800],[1088,1200],[600,668],[1000,726],
+ // Cementerio: la calle del portón, el camino al altar y entre las tumbas.
+ [-440,988],[-300,1066],[-150,988],[-436,760],[-364,900],[-460,640],[-340,640],[-650,900],[-650,1400],[-250,1450],[-600,1650],[-200,700],[-560,1150]
+];
+function addLamps(world){
+ const anchors=[world.spawn,...world.pickups,...world.npcs,...world.enemySpawns,...world.objects.filter(o=>o.type==='stairs').map(o=>o.arrive)];
+ let n=0;
+ for(const [x,y] of LAMPS){
+  const cx=x+4,cy=y+4;
+  if(Z.collides(world,cx,cy,12))continue;
+  if(world.paths.some(p=>cx>p.x-6&&cx<p.x+p.w+6&&cy>p.y-6&&cy<p.y+p.h+6))continue;
+  if(anchors.some(a=>a&&Math.hypot(a.x-cx,a.y-cy)<26))continue;
+  world.objects.push({id:'lamp-'+n++,type:'lantern',x,y,w:8,h:9,solid:true});
+ }
+}
 // Valla de Los Yuyos, Altar del gobernante y Trono de Zak. Se agregan al final para no cambiar
 // los identificadores de lo que ya existía (las partidas guardadas recuerdan vetas por id).
 function buildWest(world,object,path,spawn){

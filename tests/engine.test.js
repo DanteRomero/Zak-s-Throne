@@ -1963,6 +1963,13 @@
         Z.FORCE_EVENT = null; Z.weatherAt = () => ({kind: 'rain', k: 1}); game.updateWeather(1); equal(game.rain, 1, 'the rest of the year it rains'); equal(Z.weatherName('rain'), Z.WEATHER_NAMES.rain);
       } finally { Z.weatherAt = base; }
     }));
+    test('v2.59: new lanterns light the village and the cemetery, beside the roads and never on top of anything', () => {
+      fixture('gero', true); const lamps = game.world.objects.filter(o => /^lamp-/.test(o.id)), others = {...game.world, objects: game.world.objects.filter(o => !/^lamp-/.test(o.id))};
+      ok(lamps.filter(o => Z.biomeAt(o.x, o.y) === 'altar').length >= 8, 'in the cemetery'); ok(lamps.filter(o => Z.biomeAt(o.x, o.y) === 'village').length >= 8, 'and in the village');
+      for (const o of lamps) { ok(o.type === 'lantern' && o.solid, o.id); ok(!Z.collides(others, o.x + 4, o.y + 4, 12), o.id + ' on free ground'); ok(!game.world.paths.some(p => o.x + 4 > p.x - 6 && o.x + 4 < p.x + p.w + 6 && o.y + 4 > p.y - 6 && o.y + 4 < p.y + p.h + 6), o.id + ' off the road'); }
+      ok(!Z.collides(game.world, game.world.spawn.x, game.world.spawn.y, 8), 'the spawn stays free');
+      equal(JSON.stringify(Z.createWorld().objects.filter(o => !/^lamp-/.test(o.id)).map(o => o.id)), JSON.stringify(others.objects.filter(o => !o.event).map(o => o.id)), 'no other id moves');
+    });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };

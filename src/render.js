@@ -2985,14 +2985,6 @@
           c.fillStyle="rgba(242,232,255,.12)";c.beginPath();c.ellipse(sx,sy,a.r,a.r*.8,0,0,Math.PI*2);c.fill();
           c.strokeStyle="#f2e8ff";c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.ellipse(sx,sy,a.r,a.r*.8,0,0,Math.PI*2);c.stroke();c.setLineDash([]);
           pixelText(c,"¡ACÁ!",sx,sy-a.r-8,"#f2e8ff",10);}
-      } else if(game.biome==="altar"&&!menu){
-        c.fillStyle="rgba(40,34,58,.30)";c.fillRect(0,0,W,H);
-        // Bruma en bandas: elipses de bordes duros, en pixel art.
-        // Bruma anclada al cementerio: va y viene despacio en su lugar, no sigue a la cámara.
-        ambientCells(ox,oy,W,H,(bx,by,cx,cy)=>{if(hash(cx,cy,90)>.6)return;const h=hash(cx,cy,91),fx=bx+hash(cx,cy,92)*AMBIENT_CELL+Math.sin(time*.07+h*9)*50-ox,fy=by+hash(cx,cy,93)*AMBIENT_CELL-oy;c.globalAlpha=.05;Px.oval(c,fx,fy,90,14,"#cfc8e0");c.globalAlpha=.04;Px.oval(c,fx+12,fy+2,60,8,"#cfc8e0");});
-        c.globalAlpha=1;
-        Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[120,0],[340,.55]],"#0a0810");
-        redSky();
       } else if(isCaveZone(game.biome)&&game.biome!=="cave"&&!menu){
         const px=Math.round(lp.x-ox),py=Math.round(lp.y-oy-10),flicker=Math.sin(time*13)*3+Math.sin(time*7)*2,outer=235+Math.round(flicker/3)*3,seer=Z.hasAmulet(p,"eye");
         // Con el Ojo de Cerbero se ve casi todo, con un tinte rojizo.
@@ -3006,11 +2998,23 @@
       } else if(Z.isIndoors&&Z.isIndoors(game.biome)&&!menu){
         // Adentro de una casa (la guardería): ni noche ni sol, luz tibia de lámparas (kennel.js).
         if(Z.drawIndoorLight)Z.drawIndoorLight(c,game,ox,oy,W,H,time);
-      } else if(game.biome==="cave"&&!menu){
-        Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[50,0],[162,.18],[270,.6]],"#0d121a");
-        for(const o of objects)if(o.type==="lantern"&&visible(o.x,o.y,60))Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,40,"#f3bc59",.3+Math.sin(time*7+o.x)*.03);
       } else {
         Px.shade(c,W/2,H*.445,W,H,[[135,0],[380,.16]],"#1d2d1e");
+        // El cementerio y la Cueva del Eco comparten la noche de la aldea (v2.59). Lo suyo (el tinte violeta y la bruma del
+        // cementerio, la sombra de la cueva) entra y sale de a poco al cruzar el borde: la pantalla ya no cambia de golpe.
+        const ease=(v,on)=>{const k=Math.min(1,(dt||0)/.7);return menu?(on?1:0):v+((on?1:0)-v)*(dt?k:1);};
+        this.altarLight=ease(this.altarLight===undefined?(game.biome==="altar"?1:0):this.altarLight,game.biome==="altar");
+        this.caveLight=ease(this.caveLight===undefined?(game.biome==="cave"?1:0):this.caveLight,game.biome==="cave");
+        const grave=this.altarLight,cave=this.caveLight;
+        if(grave>.01){
+          const g=grave*(1-night*.8);
+          c.fillStyle="rgba(40,34,58,"+(.30*g)+")";c.fillRect(0,0,W,H);
+          c.save();c.globalAlpha=grave;
+        ambientCells(ox,oy,W,H,(bx,by,cx,cy)=>{if(hash(cx,cy,90)>.6)return;const h=hash(cx,cy,91),fx=bx+hash(cx,cy,92)*AMBIENT_CELL+Math.sin(time*.07+h*9)*50-ox,fy=by+hash(cx,cy,93)*AMBIENT_CELL-oy;c.globalAlpha=.05;Px.oval(c,fx,fy,90,14,"#cfc8e0");c.globalAlpha=.04;Px.oval(c,fx+12,fy+2,60,8,"#cfc8e0");});
+          c.restore();c.globalAlpha=1;
+          if(g>.01)Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[120,0],[340,.55]],"#0a0810",g);
+        }
+        if(cave>.01)Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[50,0],[162,.18],[270,.6]],"#0d121a",cave*(1-night*.55));
         // Bosque profundo: verde oscuro y cerrado; se ve bien solo cerca tuyo.
         if(game.biome==="forest"){c.fillStyle="rgba(6,30,14,.3)";c.fillRect(0,0,W,H);Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[130,0],[340,.42]],"#03140a");}
         // Tarde: la luz se vuelve dorada desde las 14:00, llega al máximo a las 18:00 y se apaga a las 20:00.
@@ -3019,9 +3023,10 @@
         if(night>.01){c.fillStyle="rgba(10,14,38,"+(night*.64)+")";c.fillRect(0,0,W,H);Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[60,0],[170,.4],[320,.62]],"#03050f",night);}
         if(sunset>.01){c.fillStyle="rgba(217,122,69,"+(sunset*.18)+")";c.fillRect(0,0,W,H);}
         redSky();
+        if(cave>.05&&night<=.05)for(const o of objects)if(o.type==="lantern"&&visible(o.x,o.y,60))Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,40,"#f3bc59",cave*(.3+Math.sin(time*7+o.x)*.03));
         if(night>.05)for(const o of objects){
           if(!visible(o.x,o.y,(H*.445)))continue;
-          if(o.type==="lantern")Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,58,"#ffd272",night*.6);
+          if(o.type==="lantern")Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,64,"#ffd272",night*.62);
           else if(o.type==="house"){
             const wy=o.y+Math.max(9,o.h*.3)-oy;
             c.globalAlpha=night*.8;Px.glow(c,o.x-ox+o.w/2,wy+8,o.w*.7,"#f2c27a",night*.16);c.globalAlpha=night*.8;
@@ -3087,9 +3092,6 @@
       const stage=s&&Z.SCENES&&Z.SCENES[s.id]&&Z.SCENES[s.id].stage;if(stage)stage.call(game,c,s,W,H,time);
       if(bar>0){rect(c,0,0,W,bar,"#050308");rect(c,0,H-bar,W,bar,"#050308");}
       const l=s&&s.line;
-      // Tamaño de menús y diálogos (Opciones): el cuadro se achica hacia abajo, al centro.
-      const ms=Math.max(.6,Math.min(1,game.menuScale||1));
-      if(l&&ms<1){const ax=W/2,ay=H-bar-10;c.translate(ax,ay);c.scale(ms,ms);c.translate(-ax,-ay);}
       if(l){
         const shown=Math.min(l.text.length,Math.max(0,Math.floor((s.t-l.at)*(Z.CUTSCENE_CPS||32)))),zak=l.speaker==="Zak"||l.voice==="zak";
         // El texto se parte una sola vez, con la frase completa: así no salta de renglón mientras se escribe.

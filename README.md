@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.58**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.59**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -46,7 +46,7 @@ La dirección de movimiento orienta al personaje; el ratón permite dirigir ataq
 - **Botones para el pulgar derecho:** ⟲ rueda, ✦ usa la habilidad, E se ilumina cuando hay algo para usar cerca, ❦ usa una hierba, 🎒 usa el objeto elegido de la bolsa, » activa o desactiva la carrera y el botón de arma rota entre las conseguidas.
 - **Arriba:** ficha, bolsa y amuletos (🎒), diario, pausa y ⛶ para pantalla completa, que también intenta fijar la orientación horizontal.
 - El teléfono vibra al recibir daño (se desactiva junto con la sacudida de pantalla). Se juega en horizontal o en vertical, aunque en horizontal se ve más mundo. Los botones de la interfaz también permiten acceder a habilidades, armas, ficha, bolsa, diario y pausa.
-- **Interfaz y cámara a tu gusto:** en Opciones, «Tamaño de la interfaz» achica o agranda los recuadros de la vida, la ubicación, los botones de arriba, el diario y la barra del jefe (muy chica, chica, normal o grande), y «Zoom de la cámara» aleja la vista para ver más mundo alrededor (cerca, lejos o muy lejos). «Tamaño de menús, tiendas y diálogos» achica las ventanas, sus letras y dibujos, los avisos y el cuadro de diálogo (normal, chico o muy chico). Sirven también en la computadora.
+- **Interfaz y cámara a tu gusto:** en Opciones, «Tamaño de la interfaz» achica o agranda los recuadros de la vida, la ubicación, los botones de arriba, el diario y la barra del jefe (muy chica, chica, normal o grande), y «Zoom de la cámara» aleja la vista para ver más mundo alrededor (cerca, lejos o muy lejos). «Tamaño de menús y tiendas» achica las ventanas, sus letras y dibujos, y los avisos (normal, chico o muy chico). El cuadro de diálogo de las charlas queda siempre igual. Sirven también en la computadora.
 - **Avisos:** los carteles que aparecen arriba durante el juego son chicos y se pueden elegir en Opciones, «Avisos durante el juego»: todos, solo los importantes (los rojos, como un rayo o un jefe) o ninguno.
 
 El juego se adapta al tamaño de pantalla; en teléfonos conviene usar orientación horizontal. Los indicadores combinan texto, iconos y color. Las opciones permiten ajustar sonido, efectos visuales y la sacudida de pantalla.
@@ -106,7 +106,7 @@ El día completo dura **24 minutos reales** (cada hora del juego es un minuto) y
 
 - **Día:** de 07:00 a 14:00.
 - **Tarde:** de 14:00 a 19:00, con una luz dorada que crece hasta el atardecer.
-- **Noche:** de 19:00 a 07:00. Es oscura de verdad: se ve bien alrededor tuyo, y más allá alumbran los faroles y las ventanas de las casas. Adentro de La guardería no se nota.
+- **Noche:** de 19:00 a 07:00. Es oscura de verdad: se ve bien alrededor tuyo, y más allá alumbran los faroles y las ventanas de las casas. Adentro de La guardería no se nota. El cementerio y la Cueva del Eco quedan tan oscuros como la aldea, y al cruzar de una zona a otra la luz cambia de a poco. Faroles al costado de los caminos alumbran la aldea y el cementerio.
 
 **Luna roja:** cada noche hay un **5%** de que salga, y dura hasta que amanece. Durante esa noche, todos los enemigos, jefes incluidos (también los de la dimensión de Zak), tienen los **ojos rojos brillantes**, **50%** más de vida y de fuerza, **2** más de armadura y se mueven un **25%** más rápido (los comunes también atacan más seguido). A cambio dan **el doble de experiencia y de monedas**.
 
@@ -737,9 +737,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 283 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 284 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 184 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 187 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js

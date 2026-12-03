@@ -388,7 +388,7 @@
    assert('Las opciones tienen los avisos y el tamaño de los menús',alerts.textContent==='TODOS'&&menus.textContent==='NORMAL');
    alerts.click();alerts.click();assert('Avisos: todos, solo importantes, ninguno',alerts.textContent==='NINGUNO'&&g.settings.alerts==='none'&&!g.settings.notices);alerts.click();
    menus.click();menus.click();
-   assert('Menús muy chicos: la ventana y el diálogo se achican',menus.textContent==='MUY CHICO'&&getComputedStyle(document.documentElement).getPropertyValue('--menu').trim()==='0.72'&&g.menuScale===0.72&&getComputedStyle(document.getElementById('modal')).zoom==='0.72');
+   assert('Menús muy chicos: la ventana se achica',menus.textContent==='MUY CHICO'&&getComputedStyle(document.documentElement).getPropertyValue('--menu').trim()==='0.72'&&g.menuScale===0.72&&getComputedStyle(document.getElementById('modal')).zoom==='0.72');
    menus.click();assert('Y vuelve a normal',g.menuScale===1);
    Zak.UI.hideModal(false);g.state='playing';g.player.coins=99999;
    const chiche=g.world.npcs.find(n=>n.name==='Don Chiche');Zak.UI.showNpc(chiche);await wait();
@@ -396,5 +396,13 @@
    [...document.querySelectorAll('#modal-content .shop-buy')].find(b=>!b.disabled).click();await wait();await wait();
    assert('Comprar en una tienda no te devuelve al principio de la lista',before>0&&Math.abs(modal.scrollTop-before)<4);
    Zak.UI.hideModal();}
+  // v2.59: de noche, el cementerio y la Cueva del Eco quedan tan oscuros como la aldea.
+  {Zak.UI.hideModal(false);Zak.FORCE_EVENT=null;g.newGame('gero');g.cutscene=null;g.state='playing';g.player.playTime=1020;g.weather={kind:null,k:0};g.rain=0;g.fog=0;g.wetness=0;
+   const light=(x,y)=>{Object.assign(g.player,{x,y});g.biome=Zak.biomeAt(x,y);for(let k=0;k<40;k++)g.renderer.draw(g,.05);const c=g.canvas.getContext('2d'),d=c.getImageData(0,0,g.canvas.width,g.canvas.height).data;let sum=0;for(let i=0;i<d.length;i+=16)sum+=d[i]+d[i+1]+d[i+2];return sum/(d.length/16);};
+   const village=light(120,1180),grave=light(-300,1300),cave=light(560,250);
+   assert('De noche el cementerio no está más claro que la aldea ('+Math.round(grave)+' / '+Math.round(village)+')',grave<=village*1.1);
+   assert('Y la Cueva del Eco tampoco ('+Math.round(cave)+' / '+Math.round(village)+')',cave<=village*1.1);
+   Object.assign(g.player,{x:120,y:1180});g.biome='village';g.renderer.draw(g,.05);const step=g.renderer.altarLight;Object.assign(g.player,{x:-40,y:1030});g.biome='altar';g.renderer.draw(g,.05);
+   assert('Al cruzar al cementerio la luz cambia de a poco, no de golpe ('+step+' - '+g.renderer.altarLight+', '+g.state+')',g.renderer.altarLight>step&&g.renderer.altarLight-step<.1&&step<.1);}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

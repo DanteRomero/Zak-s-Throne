@@ -8,6 +8,15 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.59 — 2026-12-03
+
+* Feature
+  - **Faroles nuevos:** doce más en la aldea y doce en el cementerio, al costado de los caminos. De noche alumbran un poco alrededor.
+* Change
+  - El cuadro de diálogo de las charlas ya no cambia con el tamaño de los menús. La opción se llama «Tamaño de menús y tiendas».
+* Fix
+  - **De noche, el cementerio y la Cueva del Eco quedan tan oscuros como la aldea.** Antes se veía mucho más y, al cruzar, toda la pantalla cambiaba de luz de golpe. Ahora la luz de cada zona entra y sale de a poco.
+
 ## v2.58 — 2026-12-03
 
 * Feature
@@ -141,8 +150,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - Al minimizar el juego se corta el sonido, y vuelve al regresar.
     - docs/CLOUD.md explica cómo mandar los mails de la cuenta con un servidor propio (SMTP) gratuito.
-
-## v2.44 — 2026-11-25
-* Change
-    - **El corral de Monin es un pedacito de selva:** piso de césped y más plantas: cañas de bambú, enredadera en la pared, helechos, flores, hongos y una piedra con musgo, además de la palmera, la liana, el tronco y las bananas.
-    - **La alfombra redonda de La guardería** ya no dice «Bienvenidos».

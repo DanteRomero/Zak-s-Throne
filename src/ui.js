@@ -59,7 +59,7 @@
   // Tamaño de los recuadros del HUD (vida, bolsa, jefe, diario…) y cuánto mundo entra en pantalla.
   const HUD_SIZES = { tiny: ['Muy chica', .7], small: ['Chica', .85], normal: ['Normal', 1], large: ['Grande', 1.15] };
   const VIEW_SIZES = { normal: ['Cerca', 1], far: ['Lejos', 1.3], farther: ['Muy lejos', 1.6] };
-  // Tamaño de las ventanas (menús, tiendas, diario…), de los avisos y del cuadro de diálogo.
+  // Tamaño de las ventanas (menús, tiendas, diario…) y de los avisos. El cuadro de diálogo de las charlas no cambia.
   const MENU_SIZES = { normal: ['Normal', 1], small: ['Chico', .85], tiny: ['Muy chico', .72] };
   // Avisos durante el juego: todos, solo los importantes (en rojo) o ninguno. Antes era activado o desactivado.
   const ALERT_LEVELS = { all: ['Todos'], important: ['Solo importantes'], none: ['Ninguno'] };
@@ -520,7 +520,7 @@
       },'toggle');
       sizeToggle.setAttribute('aria-label','Tamaño de los controles táctiles'); sizeRow.append(sizeToggle); parent.append(sizeRow);
       parent.append(el('h3','sheet-heading','Interfaz y cámara'));
-      [['hud','Tamaño de la interfaz',HUD_SIZES],['menus','Tamaño de menús, tiendas y diálogos',MENU_SIZES],['view','Zoom de la cámara',VIEW_SIZES]].forEach(([key,label,options]) => {
+      [['hud','Tamaño de la interfaz',HUD_SIZES],['menus','Tamaño de menús y tiendas',MENU_SIZES],['view','Zoom de la cámara',VIEW_SIZES]].forEach(([key,label,options]) => {
         const keys = Object.keys(options), row = el('div','setting-row'); row.append(el('span','',label));
         const toggle = button(options[game.settings[key]][0].toUpperCase(), () => {
           game.settings[key] = keys[(keys.indexOf(game.settings[key]) + 1) % keys.length]; persistSettings(); applyView();
