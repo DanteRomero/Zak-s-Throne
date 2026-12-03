@@ -451,8 +451,11 @@ h1>span{text-shadow:3px 4px 0 #0b211b55,0 0 34px #e7be7230}
 
 /* v2.60: ajustes para celular y compu. */
 /* Energía: un rayito en vez de la palabra, blanco con contorno para que se lea con la barra llena o vacía. */
-.energy span{font:bold 12px/7px Georgia,serif;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000}
-@media(pointer:coarse) and (max-height:430px){.energy{height:8px}.energy span{display:block;font-size:11px;line-height:6px}}
+/* v2.61: el rayito es un dibujo que ocupa el alto de la barra, así nunca se sale del rectángulo. */
+.energy{height:13px}
+.energy span{display:flex;align-items:center;justify-content:center;gap:3px;padding:1px 0;font:bold 8px/1 'Courier New',monospace;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000}
+.energy span::before{content:'';height:100%;aspect-ratio:3/4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M7 1 L2 9 H6 L5 15 L10 6 H6.5 L8 1 Z' fill='%23fff' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(pointer:coarse) and (max-height:430px){.energy{height:10px}.energy span{display:flex;padding:0;font-size:7px}}
 /* Hierbas y objeto vacíos: fondo sólido y texto apagado, para que no se vea el mapa a través de la línea de las monedas. */
 .purse-herbs:disabled{opacity:1;color:#bfe0a866;border-color:#9eac8233}.purse-herbs:disabled b{color:#e4dfbf66}
 /* «01 — El comienzo» con fondo propio: se lee aunque quede sobre un techo o un árbol. */

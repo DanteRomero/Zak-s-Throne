@@ -118,7 +118,10 @@
    assert('Los botones de los menús no se enciman con los paneles ni con los controles', menus.length >= 4 && menus.every(m => others.every(o => !hit(m, o))));
    // v2.61: con el panel lleno, las monedas, las hierbas y la mochila siguen adentro.
    const panel = box(document.querySelector('#hud .player-panel'));
-   assert('Monedas, hierbas y mochila quedan adentro del panel del jugador', ['hud-coins', 'herb-button', 'item-button'].map(id => box(document.getElementById(id))).every(b => b.left >= panel.left && b.right <= panel.right && b.bottom <= panel.bottom));}
+   assert('Monedas, hierbas y mochila quedan adentro del panel del jugador', ['hud-coins', 'herb-button', 'item-button'].map(id => box(document.getElementById(id))).every(b => b.left >= panel.left && b.right <= panel.right && b.bottom <= panel.bottom));
+   // v2.61: el rayito de la energía no se sale de su barra.
+   const bar = box(document.querySelector('#hud .energy')), bolt = getComputedStyle(document.getElementById('energy-text'), '::before');
+   assert('El rayito de la energía entra en su barra', bolt.content !== 'none' && parseFloat(bolt.height) > 0 && parseFloat(bolt.height) <= bar.height - 2);}
   // v2.60: el clima y el nombre de la mascota van debajo del panel, sin tapar la línea de las monedas.
   {g.petData(); g.player.pets.dog = {name: 'Firulais'}; g.player.pet = 'dog'; const sky = g.weatherNow; g.weatherNow = () => 'storm';
    await wait(120); g.onEvent('tick');

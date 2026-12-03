@@ -914,7 +914,8 @@
     text('hud-name',c.name); text('hud-level','NVL. ' + p.level);
     $('health-fill').style.width = Math.max(0,Math.min(100,p.hp / s.maxHealth * 100)) + '%'; text('health-text',fmt(p.hp) + ' / ' + fmt(s.maxHealth));
     $('energy-fill').style.width = Math.max(0,Math.min(100,number(p.stamina) * 100)) + '%';
-    text('energy-text',p.exhausted > 0 ? 'ϟ ' + Math.ceil(p.exhausted) + ' s' : 'ϟ');
+    // El rayito lo dibuja el CSS (.energy span::before), del alto de la barra; acá solo van los segundos de agotamiento.
+    text('energy-text',p.exhausted > 0 ? Math.ceil(p.exhausted) + ' s' : '');
     $('xp-fill').style.width = Math.min(100,p.xp / Zak.xpNeeded(p.level) * 100) + '%';
     text('points-badge',p.points); $('points-badge').classList.toggle('hidden',p.points < 1);
     $('journal-badge').classList.toggle('hidden',game.unclaimedRewards().length < 1);
