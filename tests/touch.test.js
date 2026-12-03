@@ -115,7 +115,10 @@
    cancelAnimationFrame(g.frame); document.getElementById('hud-level').textContent = 'NVL. 98'; document.getElementById('hud-coins').textContent = '◉ 87200'; document.getElementById('hud-item').textContent = '🧪 12'; document.getElementById('hud-herbs').textContent = '5/5';
    const menus = [...document.querySelectorAll('.bottom-hud .hud-button')].filter(shown).map(box);
    const others = [document.querySelector('#hud .player-panel'), document.querySelector('#hud .location-panel'), ...document.querySelectorAll('#touch-controls button')].filter(shown).map(box);
-   assert('Los botones de los menús no se enciman con los paneles ni con los controles', menus.length >= 4 && menus.every(m => others.every(o => !hit(m, o))));}
+   assert('Los botones de los menús no se enciman con los paneles ni con los controles', menus.length >= 4 && menus.every(m => others.every(o => !hit(m, o))));
+   // v2.61: con el panel lleno, las monedas, las hierbas y la mochila siguen adentro.
+   const panel = box(document.querySelector('#hud .player-panel'));
+   assert('Monedas, hierbas y mochila quedan adentro del panel del jugador', ['hud-coins', 'herb-button', 'item-button'].map(id => box(document.getElementById(id))).every(b => b.left >= panel.left && b.right <= panel.right && b.bottom <= panel.bottom));}
   // v2.60: el clima y el nombre de la mascota van debajo del panel, sin tapar la línea de las monedas.
   {g.petData(); g.player.pets.dog = {name: 'Firulais'}; g.player.pet = 'dog'; const sky = g.weatherNow; g.weatherNow = () => 'storm';
    await wait(120); g.onEvent('tick');

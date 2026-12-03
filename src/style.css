@@ -505,3 +505,10 @@ h1>span{text-shadow:3px 4px 0 #0b211b55,0 0 34px #e7be7230}
  #toast-container{top:calc(max(6px,env(safe-area-inset-top)) + 42px);max-width:240px}
  .toast{max-width:240px;font-size:10px}
 }
+
+/* v2.61: la línea de monedas, hierbas y objeto siempre entra en el panel del jugador. */
+/* En pantalla táctil no hay teclado: sin las letras R y F, los botones ocupan menos. */
+@media(pointer:coarse){.purse-herbs kbd{display:none}}
+@media(pointer:coarse) and (max-height:430px){.purse{font-size:9px;gap:4px}.purse-herbs{font-size:9px;padding:2px 4px}.purse>span:first-child{min-width:38px}}
+/* Si igual no entra (muchas monedas, un objeto con número largo), el panel se estira en vez de dejarla afuera. */
+#hud .player-vitals{min-width:max-content}

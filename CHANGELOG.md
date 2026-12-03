@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.61 — 2026-12-03
+
+* Fix
+  - **En el celular, el recuadro de la mochila quedaba afuera del panel de vida y energía.** En pantalla táctil los botones de hierbas y mochila ya no muestran las letras R y F, que son del teclado, y la línea es un poco más compacta en horizontal. Si igual no entra (muchas monedas o un objeto con número largo), el panel se estira para que todo quede adentro, también en compu.
+
 ## v2.60 — 2026-12-03
 
 * Change
@@ -150,7 +155,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - **La política de privacidad muestra el mail de contacto** (`contactEmail` en `src/config.js`) para pedir el borrado de datos.
     - docs/CLOUD.md trae las plantillas en castellano de los mails de Supabase: confirmar la cuenta y cambiar la contraseña.
-
-## v2.46 — 2026-11-30
-* Change
-    - **«Boludo» ya se puede usar como apodo:** salió de la lista del filtro, en el juego y en la regla de Supabase (docs/RANKING.md).
