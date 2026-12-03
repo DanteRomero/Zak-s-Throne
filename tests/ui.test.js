@@ -376,5 +376,25 @@
    document.getElementById('pause-button').click();clickText('Apariencia');await wait();
    assert('Con la medalla de Papá Noel se desbloquean los trajes navideños',!document.querySelector('.look-option[data-outfit="duende"]').classList.contains('locked')&&document.querySelector('.look-option[data-outfit="conejo"]').classList.contains('locked'));
    Zak.UI.hideModal();Zak.FORCE_EVENT=null;}
+  // v2.57: avisos, tamaño de los menús y tiendas que no vuelven al principio.
+  {Zak.UI.hideModal(false);g.newGame('gero');g.cutscene=null;g.state='playing';
+   document.getElementById('toast-container').replaceChildren();g.settings.alerts='none';g.emit('toast',{message:'Nada',error:true});
+   assert('Con los avisos en «Ninguno» no sale ni el importante',!document.querySelector('#toast-container .toast'));
+   g.settings.alerts='important';g.settings.notices=false;g.emit('toast',{message:'Común'});g.emit('toast',{message:'Importante',error:true});
+   assert('En «Solo importantes» sale solo el importante',document.getElementById('toast-container').textContent==='Importante');
+   g.settings.alerts='all';g.settings.notices=true;
+   document.getElementById('settings-button').click();await wait();
+   const alerts=document.getElementById('setting-alerts'),menus=document.getElementById('setting-menus');
+   assert('Las opciones tienen los avisos y el tamaño de los menús',alerts.textContent==='TODOS'&&menus.textContent==='NORMAL');
+   alerts.click();alerts.click();assert('Avisos: todos, solo importantes, ninguno',alerts.textContent==='NINGUNO'&&g.settings.alerts==='none'&&!g.settings.notices);alerts.click();
+   menus.click();menus.click();
+   assert('Menús muy chicos: la ventana y el diálogo se achican',menus.textContent==='MUY CHICO'&&getComputedStyle(document.documentElement).getPropertyValue('--menu').trim()==='0.72'&&g.menuScale===0.72&&getComputedStyle(document.getElementById('modal')).zoom==='0.72');
+   menus.click();assert('Y vuelve a normal',g.menuScale===1);
+   Zak.UI.hideModal(false);g.state='playing';g.player.coins=99999;
+   const chiche=g.world.npcs.find(n=>n.name==='Don Chiche');Zak.UI.showNpc(chiche);await wait();
+   const modal=document.getElementById('modal');modal.scrollTop=modal.scrollHeight;await wait();const before=modal.scrollTop;
+   [...document.querySelectorAll('#modal-content .shop-buy')].find(b=>!b.disabled).click();await wait();await wait();
+   assert('Comprar en una tienda no te devuelve al principio de la lista',before>0&&Math.abs(modal.scrollTop-before)<4);
+   Zak.UI.hideModal();}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

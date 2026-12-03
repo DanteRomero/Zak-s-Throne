@@ -59,10 +59,20 @@
   // Tamaño de los recuadros del HUD (vida, bolsa, jefe, diario…) y cuánto mundo entra en pantalla.
   const HUD_SIZES = { tiny: ['Muy chica', .7], small: ['Chica', .85], normal: ['Normal', 1], large: ['Grande', 1.15] };
   const VIEW_SIZES = { normal: ['Cerca', 1], far: ['Lejos', 1.3], farther: ['Muy lejos', 1.6] };
+  // Tamaño de las ventanas (menús, tiendas, diario…), de los avisos y del cuadro de diálogo.
+  const MENU_SIZES = { normal: ['Normal', 1], small: ['Chico', .85], tiny: ['Muy chico', .72] };
+  // Avisos durante el juego: todos, solo los importantes (en rojo) o ninguno. Antes era activado o desactivado.
+  const ALERT_LEVELS = { all: ['Todos'], important: ['Solo importantes'], none: ['Ninguno'] };
+  if (MENU_SIZES[preferences.menus]) game.settings.menus = preferences.menus;
+  if (ALERT_LEVELS[preferences.alerts]) game.settings.alerts = preferences.alerts;
+  else if (preferences.notices === false) game.settings.alerts = 'important';
+  game.settings.notices = game.settings.alerts === 'all';
+  const alertAllowed = (error = false) => game.settings.alerts !== 'none' && (game.settings.notices || error);
   if (HUD_SIZES[preferences.hud]) game.settings.hud = preferences.hud;
   if (VIEW_SIZES[preferences.view]) game.settings.view = preferences.view;
   function applyView() {
     document.documentElement.style.setProperty('--hud', HUD_SIZES[game.settings.hud][1]);
+    const menu = (MENU_SIZES[game.settings.menus] || MENU_SIZES.normal)[1]; document.documentElement.style.setProperty('--menu', menu); game.menuScale = menu;
     if (!game.renderer) return;
     const view = VIEW_SIZES[game.settings.view][1];
     if (game.renderer.view !== view) { game.renderer.view = view; game.renderer.resize(game.state === 'playing' || game.state === 'paused'); }
@@ -104,6 +114,8 @@
   function updateSaveCount() { text('save-count', [1,2,3].filter(index => readSlot(index).state === 'valid').length + ' / 3'); }
   function openModal(title, eyebrow, build, back = null) {
     const wasOpen = visibleModal();
+    // Si se vuelve a dibujar la misma ventana (comprar, vender, ponerse algo), queda donde estabas en la lista.
+    const keepScroll = wasOpen && $('modal-title') && $('modal-title').textContent === title ? $('modal').scrollTop : 0;
     slotsView = null;
     if (!wasOpen) {
       lastFocus = document.activeElement;
@@ -120,12 +132,13 @@
     content.replaceChildren(el('div', 'modal-eyebrow', eyebrow), el('h2', '', title));
     content.querySelector('h2').id = 'modal-title';
     build(content);
+    $('modal').scrollTop = keepScroll;
     const version = ++modalVersion;
     requestAnimationFrame(() => {
       if (version !== modalVersion || !visibleModal()) return;
       const first = content.querySelector('button:not(:disabled), input, [tabindex="0"]');
       // Sin desplazar: la ventana siempre arranca desde arriba (por ejemplo, el diálogo del herrero).
-      (first || $('close-modal')).focus({ preventScroll: true }); $('modal').scrollTop = 0;
+      (first || $('close-modal')).focus({ preventScroll: true }); $('modal').scrollTop = keepScroll;
     });
   }
   function hideModal(resume = true) {
@@ -488,11 +501,17 @@
     const returnToPause = !!game.player && (game.state === 'playing' || game.state === 'paused');
     openModal('A tu manera', 'OPCIONES Y CONTROLES', parent => {
       parent.append(el('h3','sheet-heading','Pantalla y sonido'));
-      [['sound','Sonido ambiental y combate'],['particles','Partículas y efectos'],['shake','Sacudida de pantalla'],['tutorial','Consejos al empezar'],['intro','Escena de llegada en las partidas nuevas'],['tips','Tips: tecla para interactuar'],['notices','Avisos durante el juego'],['fullscreen','Pantalla completa al jugar (celular)']].forEach(([key,label]) => {
+      [['sound','Sonido ambiental y combate'],['particles','Partículas y efectos'],['shake','Sacudida de pantalla'],['tutorial','Consejos al empezar'],['intro','Escena de llegada en las partidas nuevas'],['tips','Tips: tecla para interactuar'],['fullscreen','Pantalla completa al jugar (celular)']].forEach(([key,label]) => {
         const row = el('div','setting-row'); row.append(el('span','',label));
         const toggle = button(game.settings[key] ? 'ACTIVADO' : 'DESACTIVADO', () => { game.settings[key] = !game.settings[key]; persistSettings(); toggle.textContent = game.settings[key] ? 'ACTIVADO' : 'DESACTIVADO'; toggle.setAttribute('aria-pressed',String(game.settings[key])); },'toggle');
         toggle.setAttribute('aria-label',label); toggle.setAttribute('aria-pressed',String(game.settings[key])); row.append(toggle); parent.append(row);
       });
+      {const keys = Object.keys(ALERT_LEVELS), row = el('div','setting-row'); row.append(el('span','','Avisos durante el juego'));
+       const toggle = button(ALERT_LEVELS[game.settings.alerts][0].toUpperCase(), () => {
+         game.settings.alerts = keys[(keys.indexOf(game.settings.alerts) + 1) % keys.length]; game.settings.notices = game.settings.alerts === 'all'; persistSettings();
+         toggle.textContent = ALERT_LEVELS[game.settings.alerts][0].toUpperCase(); if (game.settings.alerts === 'none') $('toast-container').replaceChildren();
+       },'toggle');
+       toggle.id = 'setting-alerts'; toggle.setAttribute('aria-label','Avisos durante el juego'); row.append(toggle); parent.append(row);}
       parent.append(el('h3','sheet-heading','Pantalla táctil'));
       const sizes = Object.keys(CONTROL_SIZES), sizeRow = el('div','setting-row'); sizeRow.append(el('span','','Tamaño de los controles táctiles'));
       const sizeToggle = button(CONTROL_SIZES[game.settings.controls][0].toUpperCase(), () => {
@@ -501,7 +520,7 @@
       },'toggle');
       sizeToggle.setAttribute('aria-label','Tamaño de los controles táctiles'); sizeRow.append(sizeToggle); parent.append(sizeRow);
       parent.append(el('h3','sheet-heading','Interfaz y cámara'));
-      [['hud','Tamaño de la interfaz',HUD_SIZES],['view','Zoom de la cámara',VIEW_SIZES]].forEach(([key,label,options]) => {
+      [['hud','Tamaño de la interfaz',HUD_SIZES],['menus','Tamaño de menús, tiendas y diálogos',MENU_SIZES],['view','Zoom de la cámara',VIEW_SIZES]].forEach(([key,label,options]) => {
         const keys = Object.keys(options), row = el('div','setting-row'); row.append(el('span','',label));
         const toggle = button(options[game.settings[key]][0].toUpperCase(), () => {
           game.settings[key] = keys[(keys.indexOf(game.settings[key]) + 1) % keys.length]; persistSettings(); applyView();
@@ -892,13 +911,13 @@
     const phase = Zak.DAY_PHASES[Zak.dayClock(p.playTime).phase], clockText = String(hours).padStart(2,'0') + ':' + String(minutes).padStart(2,'0');
     const zakDimension = Zak.isZakDimension(biome), bloodMoon = p.bloodMoon === true;
     const sky = game.weatherNow ? game.weatherNow() : null, rainy = sky === 'rain' || sky === 'storm';
-    text('hud-time',zakDimension ? '☾ NOCHE ETERNA' + (bloodMoon ? ' · LUNA ROJA' : '') : bloodMoon ? '☾ LUNA ROJA · ' + clockText : (sky ? Zak.WEATHER_NAMES[sky] : phase.icon + ' ' + phase.name.toUpperCase()) + ' · ' + clockText);
+    text('hud-time',zakDimension ? '☾ NOCHE ETERNA' + (bloodMoon ? ' · LUNA ROJA' : '') : bloodMoon ? '☾ LUNA ROJA · ' + clockText : (sky ? (Zak.weatherName ? Zak.weatherName(sky) : Zak.WEATHER_NAMES[sky]) : phase.icon + ' ' + phase.name.toUpperCase()) + ' · ' + clockText);
     $('hud-time').classList.toggle('blood-moon',bloodMoon);
     const portraitKey = c.id + JSON.stringify(Zak.Outfits.clean(game.player.look));
     if (lastPortrait !== portraitKey) { Zak.drawPortrait($('hud-portrait'),c.id,undefined,game.player.look); lastPortrait = portraitKey; }
     const statuses = [];
     if (bloodMoon) statuses.push('☾ Luna roja: x2 EXP y ◉');
-    if (sky === 'rain') statuses.push('🌧 Lluvia: los peces pican más rápido');
+    if (sky === 'rain') statuses.push(game.snowing && game.snowing() ? '❄ Nevada' : '🌧 Lluvia: los peces pican más rápido');
     if (sky === 'storm') statuses.push('⛈ Tormenta: cuidado con los rayos');
     if (sky === 'fog') statuses.push('🌫 Niebla: se ve poco');
     (Zak.UI.statusTags || []).forEach(tags => tags(statuses));
@@ -1107,7 +1126,7 @@
   Zak.UI = Object.assign(Zak.UI || {}, { iconed, journalBlock, showMissions, el, button, paragraph, openModal, hideModal, closeModal, toast, updateHud, showNpc, showBag, isTouch, showPause, showJournal, confirmAction });
   game.onEvent = (type, detail = {}) => {
     if (type === 'tick') { document.body.classList.toggle('cutscene', !!game.cutscene && game.state === 'playing'); document.body.classList.toggle('intro', !!game.cutscene && game.cutscene.id === 'intro' && game.state === 'playing'); updateHud(); if (game.player && game.state === 'playing' && game.player.kills - lastKills >= 5) submitScore(); }
-    else if (type === 'toast') { if (game.settings.notices || detail.error) toast(detail.message,detail.error); }
+    else if (type === 'toast') { if (alertAllowed(detail.error)) toast(detail.message,detail.error); }
     else if (type === 'start') {
       hasStarted = true;
       hideModal(false); showPlaying(); updateSound();
@@ -1122,8 +1141,8 @@
     else if (type === 'npc') showNpc(detail.npc);
     else if (type === 'bag') showBag();
     else if (type === 'progress') submitScore();
-    else if (type === 'boss') { if (game.settings.notices) toast('☠ ' + detail.name + ' te vio. Mirá sus avisos y rodá a tiempo.',true); }
-    else if (type === 'biome') { updateHud(true); if (game.settings.notices) toast(detail.name + (detail.safe ? ' · Zona segura' : ' · Mirá por dónde pisás')); }
+    else if (type === 'boss') { if (alertAllowed()) toast('☠ ' + detail.name + ' te vio. Mirá sus avisos y rodá a tiempo.',true); }
+    else if (type === 'biome') { updateHud(true); if (alertAllowed()) toast(detail.name + (detail.safe ? ' · Zona segura' : ' · Mirá por dónde pisás')); }
     else if (type === 'knockout') {
       openModal('De vuelta en casa', 'UN TROPIEZO EN EL CAMINO',parent => {
         paragraph(parent,detail.quote || 'Un respiro, y volvemos a intentarlo.','death-quote');

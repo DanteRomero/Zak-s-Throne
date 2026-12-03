@@ -1774,8 +1774,9 @@
       game.hurtPlayer(1, 'lightning', false, {pierce: true}); equal(en.stones.lightning, 1, 'without a dormant stone nothing happens');
       ok(game.effects.some(e => e.type === 'stoneawake' && e.kind === 'lightning'), 'the animation plays');
     });
-    test('v2.55: cannibals drop a mossy stone 10% of the time and arcane crystal gives a dormant stone 10% of the time', () => {
-      const p = fixture('dante'), en = game.enchantData(); Math.random = () => .05;
+    test('v2.57: cannibals drop a mossy stone 3% of the time and arcane crystal gives a dormant stone 10% of the time', () => {
+      const p = fixture('dante'), en = game.enchantData(); Math.random = () => .04;
+      const n = enemy('cannibal'); game.hitEnemy(n, 1e9, true); equal(game.enchantDrops.length, 0, '4% is not enough'); Math.random = () => .02;
       const c = enemy('cannibal'); game.hitEnemy(c, 1e9, true); equal(game.enchantDrops.length, 1, 'it drops');
       Object.assign(game.enchantDrops[0], {x: p.x, y: p.y - 4}); game.updateEnchant(1.2); equal(en.stones.nature, 1, 'picked up'); ok(en.done.nature);
       Math.random = () => .5; const d = enemy('cannibal'); game.hitEnemy(d, 1e9, true); equal(game.enchantDrops.length, 0, 'not this time');
@@ -1953,6 +1954,15 @@
       for (const id of ['xmastrade', 'eastertrade', 'halloweentrade']) Z.drawMedal(c, id, 20, 20);
       for (const w of ['snowball', 'chochammer', 'scythe', 'necro']) Z.drawCharacter(c, {x: 30, y: 40, characterId: 'gero', dir: 'right', weapon: w, attackAnim: .1, attackX: 1, attackY: 0}, .2);
     });
+    test('v2.57: at Christmas it snows instead of raining; storms keep their lightning but no rain', holiday('christmas', () => {
+      const p = fresh('gero', true), base = Z.weatherAt; game.biome = 'village';
+      try {
+        Z.weatherAt = () => ({kind: 'rain', k: 1}); game.wetness = 0; game.updateWeather(1);
+        equal(game.rain, 0, 'no rain'); equal(game.snow, 1, 'snow'); equal(game.wetness, 0, 'no puddles'); ok(!game.raining() && game.snowing()); equal(Z.weatherName('rain'), '❄ NEVADA');
+        Z.weatherAt = () => ({kind: 'storm', k: 1}); game.updateWeather(1); equal(game.rain, 0); ok(game.storming(), 'lightning still falls'); ok(Z.weatherName('storm').includes('NIEVE'));
+        Z.FORCE_EVENT = null; Z.weatherAt = () => ({kind: 'rain', k: 1}); game.updateWeather(1); equal(game.rain, 1, 'the rest of the year it rains'); equal(Z.weatherName('rain'), Z.WEATHER_NAMES.rain);
+      } finally { Z.weatherAt = base; }
+    }));
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };

@@ -280,8 +280,10 @@ Z.drawWeather = function (c, g, ox, oy, W, H, time) {
  if (g.eventId === 'christmas' && Z.isOutdoors(g.biome) && g.biome !== 'forest') {
   // Copos que caen despacio, anclados al mundo.
   c.save();
-  for (let k = 0; k < 90; k++) {
-   const speed = 22 + hash(k, 5) * 26, wrap = (v, n) => ((v % n) + n) % n, sway = Math.sin(time * (.8 + hash(k, 6)) + k) * 8;
+  const snow = g.snow || 0, flakes = 90 + Math.round(260 * snow);
+  if (snow > .02) { c.fillStyle = 'rgba(200,214,228,' + (snow * .14) + ')'; c.fillRect(0, 0, W, H); }
+  for (let k = 0; k < flakes; k++) {
+   const speed = 22 + hash(k, 5) * 26 + snow * 24, wrap = (v, n) => ((v % n) + n) % n, sway = Math.sin(time * (.8 + hash(k, 6)) + k) * 8;
    const x = wrap(hash(k, 7) * (W + 40) - ox + sway, W + 40) - 20, y = wrap(hash(k, 8) * (H + 20) + time * speed - oy, H + 20) - 10, s = hash(k, 9) > .7 ? 2 : 1;
    c.globalAlpha = .55 + hash(k, 10) * .4; R(c, x, y, s, s, '#ffffff');
   }

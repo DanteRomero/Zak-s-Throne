@@ -3087,6 +3087,9 @@
       const stage=s&&Z.SCENES&&Z.SCENES[s.id]&&Z.SCENES[s.id].stage;if(stage)stage.call(game,c,s,W,H,time);
       if(bar>0){rect(c,0,0,W,bar,"#050308");rect(c,0,H-bar,W,bar,"#050308");}
       const l=s&&s.line;
+      // Tamaño de menús y diálogos (Opciones): el cuadro se achica hacia abajo, al centro.
+      const ms=Math.max(.6,Math.min(1,game.menuScale||1));
+      if(l&&ms<1){const ax=W/2,ay=H-bar-10;c.translate(ax,ay);c.scale(ms,ms);c.translate(-ax,-ay);}
       if(l){
         const shown=Math.min(l.text.length,Math.max(0,Math.floor((s.t-l.at)*(Z.CUTSCENE_CPS||32)))),zak=l.speaker==="Zak"||l.voice==="zak";
         // El texto se parte una sola vez, con la frase completa: así no salta de renglón mientras se escribe.

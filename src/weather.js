@@ -50,11 +50,15 @@ Z.puddlesOf = function (world) {
  world.puddles = list; return list;
 };
 Z.WEATHER_NAMES = {rain: '🌧 LLUVIA', storm: '⛈ TORMENTA', fog: '🌫 NIEBLA'};
+// En Navidad y Año Nuevo (events.js, Z.snowSeason) no llueve: nieva. La tormenta trae rayos, pero con nieve.
+const snowy = () => !!(Z.snowSeason && Z.snowSeason());
+Z.weatherName = kind => snowy() && kind === 'rain' ? '❄ NEVADA' : snowy() && kind === 'storm' ? '⛈ TORMENTA DE NIEVE' : Z.WEATHER_NAMES[kind];
 
 Object.assign(Z.Game.prototype, {
  // El clima que se nota ahora (afuera y ya entrado, no las primeras gotas). null bajo techo o con cielo despejado.
  weatherNow() { return this.weather && this.weather.k > RAIN.wet && Z.isOutdoors(this.biome) ? this.weather.kind : null; },
- raining() { const w = this.weatherNow(); return w === 'rain' || w === 'storm'; },
+ raining() { const w = this.weatherNow(); return !snowy() && (w === 'rain' || w === 'storm'); },
+ snowing() { const w = this.weatherNow(); return snowy() && (w === 'rain' || w === 'storm'); },
  storming() { return this.weatherNow() === 'storm'; },
  foggy() { return this.weatherNow() === 'fog'; },
  puddleAt(x, y) {
@@ -63,13 +67,15 @@ Object.assign(Z.Game.prototype, {
  },
  updateWeather(dt) {
   const p = this.player, w = Z.weatherAt(p.playTime, p.runId, this.luck()), outside = Z.isOutdoors(this.biome);
-  this.weather = w; this.rain = w.kind === 'rain' || w.kind === 'storm' ? w.k : 0; this.fog = w.kind === 'fog' ? w.k : 0;
+  const wet = w.kind === 'rain' || w.kind === 'storm' ? w.k : 0, snow = snowy();
+  this.weather = w; this.rain = snow ? 0 : wet; this.snow = snow ? wet : 0; this.fog = w.kind === 'fog' ? w.k : 0;
   this.wetness = this.rain > .05 ? Math.min(1, (this.wetness || 0) + dt / RAIN.fill) : Math.max(0, (this.wetness || 0) - dt / RAIN.dry);
   if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 2.5);
   const now = w.k > .5 ? w.kind : null;
   if (now !== (this.weatherNotified || null)) {
    const before = this.weatherNotified; this.weatherNotified = now;
-   const msg = now === 'rain' ? 'Se largó a llover. Los peces pican más rápido y se forman charcos.'
+   const msg = snow && now === 'rain' ? 'Empezó a nevar.' : snow && now === 'storm' ? '¡Tormenta de nieve con rayos! Si ves la marca en el piso, salí de ahí.' : snow && before === 'rain' ? 'Paró de nevar.'
+    : now === 'rain' ? 'Se largó a llover. Los peces pican más rápido y se forman charcos.'
     : now === 'storm' ? '¡Tormenta eléctrica! Caen rayos: si ves la marca en el piso, salí de ahí.'
     : now === 'fog' ? 'Bajó una niebla espesa. No se ve nada... y en el cementerio algo se mueve.'
     : before === 'fog' ? 'Se levantó la niebla.' : before === 'storm' ? 'Pasó la tormenta.' : before === 'rain' ? 'Paró de llover.' : '';

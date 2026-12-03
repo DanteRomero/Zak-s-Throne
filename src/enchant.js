@@ -18,7 +18,7 @@ const E = Z.ENCHANT = {
  remove: {coins: 2500, time: 300}, runePrice: 4000,
  activate: {mages: 10, coins: 10000, pool: ['fire', 'ice', 'nature']},
  // Piedras: lo que hace falta para que se prendan o caigan.
- bossChance: .6, cannibalChance: .1, oreChance: .1,
+ bossChance: .6, cannibalChance: .03, oreChance: .1,
  // Efectos de los golpes. `share` es la parte del daño del golpe del arma.
  burn: {time: 2, tick: .5, share: .1},
  wave: {range: 300, speed: 340, width: 60, share: .6},

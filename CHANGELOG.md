@@ -8,6 +8,19 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.58 — 2026-12-03
+
+* Feature
+  - **Tamaño de menús, tiendas y diálogos:** nueva opción en Opciones (normal, chico o muy chico). Achica las ventanas con sus letras y dibujos, los avisos y el cuadro de diálogo.
+  - **Avisos a elección:** «Avisos durante el juego» ahora es todos, solo los importantes o ninguno. Antes los importantes salían aunque los desactivaras.
+  - **En Navidad y Año Nuevo nieva en vez de llover:** nevada sin charcos ni gotas, y en el reloj dice «Nevada». La tormenta sigue trayendo rayos, pero con nieve.
+* Change
+  - Los avisos de arriba son más chicos y tapan menos la pantalla.
+  - Las bolas de nieve de los vecinos ya no muestran un cartel.
+  - La piedra mágica musgosa la suelta un caníbal el 3% de las veces (antes, el 10%).
+* Fix
+  - Al comprar o vender en una tienda, la lista se queda donde estabas en vez de volver al principio.
+
 ## v2.57 — 2026-12-02
 
 * Change
@@ -133,11 +146,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - **El corral de Monin es un pedacito de selva:** piso de césped y más plantas: cañas de bambú, enredadera en la pared, helechos, flores, hongos y una piedra con musgo, además de la palmera, la liana, el tronco y las bananas.
     - **La alfombra redonda de La guardería** ya no dice «Bienvenidos».
-
-## v2.43 — 2026-11-25
-* Feature
-    - **Manada de caníbales:** cuantos más hay juntos, más fuerte pegan. Uno solo pega su daño base; cada otro caníbal vivo a menos de 150 píxeles le suma un 25% (dos juntos, ×1,25; tres, ×1,5), hasta el doble. Arriba de la cabeza se ve cuánto.
-* Change
-    - **Caníbales más resistentes:** un 50% más de vida que un chorro (150 de base y +2,25 por nivel, antes 100 y +1,5) y un poco de armadura.
-* Fix
-    - **El corral de Monin en La guardería** decía «Libre» y no tenía nada. Ahora tiene su nombre en el cartel y su decoración: una palmera en maceta, una liana para colgarse, un tronco y un racimo de bananas.

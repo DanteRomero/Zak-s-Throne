@@ -32,6 +32,8 @@ Z.eventFor = date => {
 // Las pruebas fijan el evento con Z.FORCE_EVENT (null: ninguno) o la fecha con Z.EVENT_DATE.
 Z.eventDate = () => Z.EVENT_DATE ? new Date(Z.EVENT_DATE) : new Date();
 Z.eventNow = () => Z.FORCE_EVENT !== undefined ? Z.FORCE_EVENT : Z.eventFor(Z.eventDate());
+// En Navidad y Año Nuevo no llueve: nieva (weather.js).
+Z.snowSeason = () => Z.eventNow() === 'christmas';
 
 /* ---------- Consumibles, amuletos, armaduras, armas y mascotas ---------- */
 const ITEMS = {
@@ -579,7 +581,7 @@ P.updateSnowballs = function (dt) {
  this.snowballs = this.snowballs.filter(b => {
   b.t += dt; if (b.t < b.total) return true;
   this.effect(b.tx, b.ty, 'snowpuff', .6, {seed: b.tx});
-  if (Math.hypot(p.x - b.tx, p.y - 12 - b.ty) < 18) { this.effect(p.x, p.y - 34, 'miss', .9, {text: '¡Plaf!'}); if (!this.snowToast || this.time - this.snowToast > 30) { this.snowToast = this.time; this.emit('toast', {message: '❄ ' + b.from + ' te tiró una bola de nieve. ¡No duele!'}); } }
+  if (Math.hypot(p.x - b.tx, p.y - 12 - b.ty) < 18) this.effect(p.x, p.y - 34, 'miss', .9, {text: '¡Plaf!'});
   return false;
  });
 };

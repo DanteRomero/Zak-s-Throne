@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.57**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.58**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -46,7 +46,8 @@ La dirección de movimiento orienta al personaje; el ratón permite dirigir ataq
 - **Botones para el pulgar derecho:** ⟲ rueda, ✦ usa la habilidad, E se ilumina cuando hay algo para usar cerca, ❦ usa una hierba, 🎒 usa el objeto elegido de la bolsa, » activa o desactiva la carrera y el botón de arma rota entre las conseguidas.
 - **Arriba:** ficha, bolsa y amuletos (🎒), diario, pausa y ⛶ para pantalla completa, que también intenta fijar la orientación horizontal.
 - El teléfono vibra al recibir daño (se desactiva junto con la sacudida de pantalla). Se juega en horizontal o en vertical, aunque en horizontal se ve más mundo. Los botones de la interfaz también permiten acceder a habilidades, armas, ficha, bolsa, diario y pausa.
-- **Interfaz y cámara a tu gusto:** en Opciones, «Tamaño de la interfaz» achica o agranda los recuadros de la vida, la ubicación, los botones de arriba, el diario y la barra del jefe (muy chica, chica, normal o grande), y «Zoom de la cámara» aleja la vista para ver más mundo alrededor (cerca, lejos o muy lejos). Sirven también en la computadora.
+- **Interfaz y cámara a tu gusto:** en Opciones, «Tamaño de la interfaz» achica o agranda los recuadros de la vida, la ubicación, los botones de arriba, el diario y la barra del jefe (muy chica, chica, normal o grande), y «Zoom de la cámara» aleja la vista para ver más mundo alrededor (cerca, lejos o muy lejos). «Tamaño de menús, tiendas y diálogos» achica las ventanas, sus letras y dibujos, los avisos y el cuadro de diálogo (normal, chico o muy chico). Sirven también en la computadora.
+- **Avisos:** los carteles que aparecen arriba durante el juego son chicos y se pueden elegir en Opciones, «Avisos durante el juego»: todos, solo los importantes (los rojos, como un rayo o un jefe) o ninguno.
 
 El juego se adapta al tamaño de pantalla; en teléfonos conviene usar orientación horizontal. Los indicadores combinan texto, iconos y color. Las opciones permiten ajustar sonido, efectos visuales y la sacudida de pantalla.
 
@@ -124,6 +125,7 @@ El clima cubre **toda la superficie a la vez**: la aldea, Los Yuyos y el cemente
 
 - **🌧 Lluvia:** se oscurece el cielo y caen gotas. Los peces pican **más rápido**. Mientras dura se forman **charcos**, que salpican cuando los pisás, y el pasto brilla mojado. Cuando para, todo se seca en unos segundos.
 - **⛈ Tormenta eléctrica:** llueve más fuerte y caen **rayos**. Antes de cada uno aparece en el piso una **marca amarilla que titila**: salí de ahí o rodá. Si te pega, te saca **un tercio de la vida**, sin importar la armadura, y te deja **paralizado 2,5 s**. En la aldea (zona segura) los rayos caen lejos y no lastiman. **En Los Yuyos**, además, donde cae un rayo se **prende fuego el pasto** durante unos segundos: si lo pisás, te quemás.
+- **❄ En Navidad y Año Nuevo no llueve: nieva.** En vez de lluvia hay nevada (sin charcos), y la tormenta trae rayos igual, pero con nieve.
 - **🌫 Niebla:** solo se ve cerca tuyo; más allá, todo es blanco grisáceo. **En el cementerio**, de vez en cuando un **esqueleto sale de la tierra pegado a vos**, con un susto en la pantalla. No hay más de tres a la vez.
 
 ## Guita, hierbas y El Almacén
@@ -683,7 +685,7 @@ Mientras el arma está en la mesa no la podés usar. El tiempo es real: corre au
 
 El efecto de cada golpe les llega a todos los enemigos de ese golpe. La ola de fuego y la onda eléctrica alcanzan a todos los que tocan. La suerte se tira en cada golpe que conecta.
 
-**Piedras mágicas.** La **apagada** sale un 10% de las veces al picar cristal arcano en el Patio de las Gárgolas. Se prende **volcánica** (60%) cuando te pega una bola de fuego del Rey Mago, **ártica** (60%) cuando te congela, y **relámpago** siempre que te cae un rayo. La **musgosa** la suelta un caníbal el 10% de las veces.
+**Piedras mágicas.** La **apagada** sale un 10% de las veces al picar cristal arcano en el Patio de las Gárgolas. Se prende **volcánica** (60%) cuando te pega una bola de fuego del Rey Mago, **ártica** (60%) cuando te congela, y **relámpago** siempre que te cae un rayo. La **musgosa** la suelta un caníbal el 3% de las veces.
 
 **Baltasar, el hechicero**, está frente a una carpa de la Feria de las Almas. Saca un encantamiento por ◉ 2.500 en 5 minutos (uno por vez), vende la **runa de combinación** a ◉ 4.000 y despierta una piedra apagada: hay que bajar 10 magos y pagarle ◉ 10.000. Sale fuego, hielo o naturaleza, al azar; la de rayo no la despierta.
 
@@ -735,9 +737,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 282 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 283 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 177 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 184 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 37 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
