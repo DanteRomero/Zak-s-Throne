@@ -984,7 +984,7 @@
       text('boss-hint',warning || fmt(boss.hp) + ' / ' + fmt(boss.maxHp));
       $('boss-bar').classList.toggle('warning',!!warning);
     }
-    const quests = game.quests(), next = quests.find(quest => !quest.done); text('quest-current',next ? next.title : 'Todos los caminos recorridos');
+    const story = game.story(); if (story) text('quest-chapter',story.finished ? 'CONTINUARÁ…' : 'CAP. ' + story.current.number + ' · ' + story.current.title.toUpperCase()); if (story) text('quest-current',story.finished ? Zak.STORY_END.title : story.next.title);
     const cooldown = Math.max(0,number(p.abilityCooldown));
     text('ability-label',c.ability + (c.abilityPassive ? ' · Pasiva' : cooldown > 0 ? ' · ' + Math.ceil(cooldown) + ' s' : ''));
     $('ability-button').disabled = c.abilityPassive || cooldown > 0; $('ability-button').title = c.abilityDescription;

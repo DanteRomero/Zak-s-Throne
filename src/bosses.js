@@ -466,7 +466,7 @@ Object.assign(Z.Game.prototype, {
    this.portalWarned=near;}
   if(this.exitPortal&&this.biome==='throne'){
    const ex=this.exitPortal;ex.time-=dt;
-   if(Math.hypot(p.x-ex.x,p.y-ex.y)<22){this.leaveThrone();return;}
+   if(Math.hypot(p.x-ex.x,p.y-ex.y)<22){this.leaveThrone();if(this.playStoryEnding)this.playStoryEnding();return;}
    if(ex.time<=0){ex.time=0;this.startCutscene('execute');}
   }
  },

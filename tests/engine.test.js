@@ -1992,6 +1992,40 @@
       ok(!Z.collides(game.world, game.world.spawn.x, game.world.spawn.y, 8), 'the spawn stays free');
       equal(JSON.stringify(Z.createWorld().objects.filter(o => !/^lamp-/.test(o.id)).map(o => o.id)), JSON.stringify(others.objects.filter(o => !o.event).map(o => o.id)), 'no other id moves');
     });
+    test('v2.64: the main story starts at chapter 1 and moves on as you play', () => {
+      const p = fresh('gero', true), toasts = []; game.onEvent = (type, data) => { if (type === 'toast') toasts.push(data.message); };
+      let st = game.story(); equal(st.current.number, 1); equal(st.next.id, 'bow'); equal(st.total, Z.STORY.length); ok(!st.finished);
+      p.weapons.push('bow', 'stone', 'sword'); p.discovered.push('cave', 'weeds'); game.checkQuests();
+      st = game.story(); equal(st.current.id, 'mandan', 'chapter 2'); equal(st.next.id, 'level5'); ok(toasts.some(t => /Capítulo 1 completo/.test(t)), 'chapter toast');
+      const count = toasts.filter(t => /Capítulo 1 completo/.test(t)).length; game.checkQuests(); equal(toasts.filter(t => /Capítulo 1 completo/.test(t)).length, count, 'only once');
+      ok(game.questFlags.story_done_comienzo); const save = game.snapshot(); game.restore(save, 1); ok(game.questFlags.story_done_comienzo, 'saved');
+    });
+    test('v2.64: old saves land in their chapter without a pile of chapter toasts', () => {
+      fresh('gero', true); const old = JSON.parse(JSON.stringify(game.snapshot()));
+      Object.assign(old.player, {level: 12}); old.player.weapons.push('bow', 'stone', 'sword'); old.player.discovered.push('cave', 'weeds', 'cave2', 'cave3');
+      old.questFlags = {defeat_capo: true, defeat_yarara: true, defeat_vampire: true, defeat_golem: true, quest_bow: true, claimed_bow: true};
+      const toasts = []; game.onEvent = (type, data) => { if (type === 'toast') toasts.push(data.message); };
+      game.restore(old, 1); game.checkQuests(); const st = game.story();
+      equal(st.current.id, 'altar', 'chapter 4'); equal(st.next.id, 'cerbero'); ok(!toasts.some(t => /Capítulo/.test(t)), 'no chapter toasts on load');
+      ok(game.questFlags.story_done_tierra && game.questFlags.claimed_bow && !game.questFlags.story_done_altar);
+    });
+    test('v2.64: crossing Zak\'s portal the first time plays the ending; after that the story says to be continued', () => {
+      const p = fresh('gero', true); game.enterThrone(); game.finishCutscene(); const zak = game.enemies.find(e => e.type === 'zak'); zak.life = 2; game.hitEnemy(zak, 1e9, true);
+      zak.x = Z.THRONE_SPOTS.seat.x; zak.y = Z.THRONE_SPOTS.seat.y; advance(3.5); Object.assign(p, {x: game.exitPortal.x, y: game.exitPortal.y}); advance(.05);
+      equal(game.biome, 'village'); ok(game.cutscene && game.cutscene.id === 'storyEnding', 'ending scene');
+      const said = []; for (let guard = 0; game.cutscene && guard < 40; guard++) { const l = game.cutscene.line; if (l && !said.includes(l.text)) said.push(l.text); advance(.1); game.advanceCutscene(true); }
+      ok(!game.cutscene, 'scene ends'); ok(said.includes(Z.STORY_LINES.what) && said.includes(Z.STORY_LINES.zak), 'both lines');
+      const st = game.story(); ok(st.finished); equal(st.current, null); ok(game.questFlags.story_done_trono);
+      game.enterThrone(); game.finishCutscene(); const z2 = game.enemies.find(e => e.type === 'zak'); z2.life = 2; game.hitEnemy(z2, 1e9, true);
+      z2.x = Z.THRONE_SPOTS.seat.x; z2.y = Z.THRONE_SPOTS.seat.y; advance(3.5); Object.assign(p, {x: game.exitPortal.x, y: game.exitPortal.y}); advance(.05);
+      equal(game.biome, 'village'); equal(game.cutscene, null, 'only once');
+      const save = game.snapshot(); game.restore(save, 1); ok(game.story().finished, 'saved');
+    });
+    test('v2.64: someone who beat Zak before the story existed gets the ending the next time they cross his portal', () => {
+      const p = fresh('gero', true); game.questFlags.defeat_zak = true; ok(!game.story().finished);
+      game.enterThrone(); game.finishCutscene(); game.exitPortal = {x: p.x, y: p.y, time: 40}; advance(.05);
+      ok(game.cutscene && game.cutscene.id === 'storyEnding'); game.finishCutscene(); ok(game.questFlags.story_scene_ending);
+    });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };

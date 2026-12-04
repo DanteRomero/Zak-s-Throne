@@ -8,6 +8,15 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.64 — 2026-12-04
+* Feature
+    - **Historia principal en seis capítulos:** El comienzo, Los que mandan, Bajo tierra, El guardián del altar, La dimensión de Zak y El trono. Cada uno cuenta por qué vas a donde vas y te marca el próximo paso.
+    - **El recuadro del diario en la pantalla** dice el capítulo en el que estás y lo que tenés que hacer ahora.
+    - **La historia en el diario (J):** una tarjeta arriba con el capítulo actual. Al tocarla se ven los capítulos terminados, los pasos del actual y los que faltan, ocultos como «???».
+    - **Final (por ahora):** la primera vez que cruzás el portal de Zak, caés en la aldea y descubrís que no volviste a casa. Zak se ríe: «¿Creíste que ibas a volver? Esta es tu nueva dimensión. ¡Disfrutala!». Después, la historia queda en «Continuará…» y se sigue jugando como siempre.
+* Change
+    - Las partidas guardadas arrancan en el capítulo que les toca según lo que ya hicieron. Quien ya había vencido a Zak ve el final la próxima vez que cruce su portal.
+
 ## v2.63 — 2026-12-03
 * Change
     - **Onda eléctrica (encantamiento de Rayo):** empuja el doble de lejos (120 en vez de 55), y al final de la onda los enemigos quedan quietos 0,8 s.
@@ -139,12 +148,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - **Elegir personaje en el celular:** «Tu nombre en el ranking» quedaba encima de las estadísticas.
 * Change
     - En la pausa, si queda un botón solo en el último renglón, ocupa el ancho entero.
-
-## v2.49 — 2026-11-30
-* Change
-    - **Los conjuntos ahora tienen el estilo del juego:** se dibujan píxel por píxel con el mismo cuerpo, contorno y paleta que los personajes, en vez de usar las imágenes achicadas.
-    - **Caminan, atacan y ruedan con animación**, igual que los personajes. Las túnicas y las polleras se mecen al caminar; las capas, las alas y las bufandas flamean.
-    - El puño y las herramientas usan los colores de la manga y el guante del conjunto.
-    - Las cabezas de la ropa femenina tienen la cara fina, con ojos grandes, como la de Mer.
-    - **Casi todo se puede separar:** quedan tres enterizos (los dos Espectros y el Hechicero encapuchado); los otros 45 conjuntos se combinan por cabeza y ropa.
-    - Las partidas guardadas con la v2.48 conservan la apariencia elegida.

@@ -127,7 +127,12 @@
   clickText('Aceptar el pedido');assert('Aceptar el pedido lo deja en curso',g.requestState('tito')==='active');close();
   g.state='playing';document.getElementById('journal-button').click();document.querySelector('.journal-missions').click();
   assert('El bloque de misiones del diario muestra los pedidos en curso',document.getElementById('modal-title').textContent==='Misiones'&&document.getElementById('modal-content').textContent.includes('Leña para el horno')&&document.getElementById('modal-content').textContent.includes('Para Tito'));
-  close();assert('Cerrar las misiones vuelve al diario',/DIARIO DE VIAJE/.test(document.querySelector('.modal-eyebrow').textContent)&&!!document.querySelector('.journal-blocks'));close();
+  close();assert('Cerrar las misiones vuelve al diario',/DIARIO DE VIAJE/.test(document.querySelector('.modal-eyebrow').textContent)&&!!document.querySelector('.journal-blocks'));
+  {const card=document.querySelector('.journal-story'),st=g.story();
+   assert('El diario muestra la historia con el capítulo actual',!!card&&card.textContent.includes(st.current.title)&&card.textContent.includes('CAPÍTULO '+st.current.number));
+   card.click();const text=document.getElementById('modal-content').textContent;
+   assert('La ventana de la historia muestra los capítulos y oculta los que faltan',document.getElementById('modal-title').textContent==='Historia'&&text.includes('Capítulo 1')&&text.includes('???')&&text.includes(st.next.title));
+   close();Zak.UI.updateHud(true);assert('El recuadro del HUD dice el capítulo y el próximo paso',/CAP\. \d/.test(document.getElementById('quest-chapter').textContent)&&document.getElementById('quest-current').textContent===st.next.title);close();}
   const merchant=g.world.npcs.find(n=>n.shop==='merchant');g.player.coins=5000;g.emit('npc',{npc:merchant});
   document.querySelector('#modal-content [aria-label="Conseguir Segundo engarce"]').click();
   assert('El Mercader del Vacío vende el segundo engarce',g.player.amuletSlots===2&&g.player.coins===1000);close();

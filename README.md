@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.63**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.64**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -180,7 +180,7 @@ La Esfera mágica no va al altar: es un trofeo que solo sirve para vender. El Re
 
 - **Ficha (C):** tiene dos páginas. En **Tu personaje** está su retrato en un recuadro, el nivel y la experiencia, las estadísticas con los puntos para mejorar, cómo peleás ahora (vida, poder de golpe, armadura, velocidad…) y su habilidad, ventaja y desventaja. En **Tu compañero** está el retrato del que elijas, su nivel, sus números (daño por golpe, cada cuánto pega y saca su especial, cuánto le duran los efectos), su especial, su habilidad del nivel 5 y un campo para **cambiarle el nombre**. Los que todavía no tenés se ven como silueta, con la pista de cómo se consiguen.
 - **Bolsa (B):** todo lo que llevás encima menos la guita: objetos para usar, amuletos, armas con su nivel, armadura y herramientas, hierbas, materiales y **reliquias** (llaves del trono y ofrendas de los jefes).
-- **Diario (J):** arriba, tus enemigos y jefes vencidos y tu récord contra Zak. Después, tres bloques: **Medallero**, **Bestiario** y **Misiones** (los pedidos de los vecinos, en curso y cumplidos; el bloque avisa cuando hay alguno listo para entregar). Abajo, el desafío semanal y los objetivos del diario, con su guita para reclamar.
+- **Diario (J):** arriba, tus enemigos y jefes vencidos y tu récord contra Zak. Debajo, la **historia**: el capítulo en el que estás y lo que tenés que hacer ahora (tocala para ver todos los capítulos). Después, tres bloques: **Medallero**, **Bestiario** y **Misiones** (los pedidos de los vecinos, en curso y cumplidos; el bloque avisa cuando hay alguno listo para entregar). Abajo, el desafío semanal y los objetivos del diario, con su guita para reclamar.
 
 ## Bolsa, consumibles y amuletos
 
@@ -486,6 +486,23 @@ Al vencerlo, Zak no muere: vuelve al trono, dice «Dejémoslo acá y volvé a tu
 
 **Revancha: Zak furioso.** Una vez que lo venciste, cada vez que abrís la puerta del trono elegís entre la pelea de siempre y la **revancha**: Zak viene furioso, con **50% más de vida**, hace todo **un 30% más rápido** y suelta más guita. El tiempo de la revancha no pisa tu Récord Zak: va a su propio ranking, **Revancha Zak**.
 
+## La historia
+
+La aventura sigue una historia en seis capítulos, desde que caés en Palihue City hasta el trono de Zak. El recuadro del diario, a la derecha de la pantalla, dice en qué capítulo estás y qué hacer ahora; el diario (J) tiene la historia completa. Los capítulos que todavía no empezaste se ven como «???».
+
+| Capítulo | Lo que hay que hacer |
+| --- | --- |
+| 1 · El comienzo | Juntar el arco, las piedras y la espada; descubrir la Cueva del Eco y Los Yuyos |
+| 2 · Los que mandan | Llegar al nivel 5 y vencer al Capo y a la Yarará |
+| 3 · Bajo tierra | Bajar a la Cueva Profunda y a Las Entrañas; vencer al Chupasangre y al Gólem |
+| 4 · El guardián del altar | Vencer a Cerbero y dejar las cinco ofrendas |
+| 5 · La dimensión de Zak | Vencer al Rey Mago |
+| 6 · El trono | Vencer a Zak y cruzar su portal |
+
+Al cruzar el portal de Zak por primera vez caés en la aldea y no en tu casa: Zak se ríe y te dice que esta es tu nueva dimensión. Por ahora no hay salida, y la historia queda en «Continuará…»; todo lo demás se sigue jugando. Terminar un capítulo también cuenta los anteriores, aunque te hayas salteado algún paso. Los objetivos del diario que no son de la historia (la primera compra, el herrero, el bestiario, la Espada Elemental) siguen en el diario con su guita.
+
+Las partidas guardadas arrancan en el capítulo que les toca. Quien ya había vencido a Zak ve el final la próxima vez que cruce su portal.
+
 ## La llegada
 
 Cada partida nueva empieza con una escena: estás en tu pieza jugando a la compu, la pantalla se apaga y una voz desconocida te invita a su juego. Tocás «Jugar», un portal violeta te chupa y caés en la plaza de Palihue City. Ahí **Don Ramón** te muestra las zonas de la dimensión inicial (la aldea, Los Yuyos, el Bosque profundo, las tres cuevas y el Altar del gobernante), con sus enemigos y sus jefes. Tu personaje aparece con la apariencia que elegiste.
@@ -724,6 +741,7 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/outfits.js`: los conjuntos de apariencia y cómo se combinan.
 - `src/ui-looks.js`: la ventana para elegir la apariencia.
 - `src/intro.js`: la escena de llegada de las partidas nuevas.
+- `src/story.js`: la historia principal (capítulos, la escena final y su lugar en el diario). Para alargarla, se suman capítulos al final de `Z.STORY`.
 - `src/ranking.js` y `src/config.js`: ranking local u online (Supabase).
 - `src/cloud.js`: cuentas y partidas en la nube (Supabase), y el borrado de la cuenta.
 - `sw.js`: el service worker que guarda los archivos del juego para que arranque sin conexión.
@@ -737,9 +755,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 286 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 290 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 187 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
