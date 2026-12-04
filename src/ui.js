@@ -177,9 +177,10 @@
     hideModal(false); game.state = 'menu'; game.renderer.resize(false);
     document.body.classList.remove('playing','exited','choosing');
     $('menu-screen').classList.remove('hidden'); $('character-screen').classList.add('hidden'); $('hud').classList.add('hidden');
-    updateSaveCount(); $('new-game').focus();
+    updateSaveCount(); if (Zak.UI.onMenu) Zak.UI.onMenu(); else $('new-game').focus();
   }
   function requestMenu() {
+    if (game.shared && Zak.UI.leaveWorld) { Zak.UI.leaveWorld(); return; }
     confirmAction('¿Volver al inicio?', 'La partida sigue en memoria hasta que empieces otra. Los cambios que no guardaste se perderán al cerrar la pestaña o iniciar una aventura nueva.', showMenu, showPause);
   }
   function showCharacters() {
@@ -234,7 +235,9 @@
     const check = Zak.Ranking.checkName($('player-name').value); $('player-name').value = check.name;
     if (check.error) { $('player-name').classList.add('invalid'); $('player-name').focus(); toast(check.error,true); return; }
     const name = Zak.Ranking.setName(check.name);
-    updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; game.player.look = Zak.Outfits.clean(pendingLook); submitScore();
+    updateSound(); autoFullscreen(); game.newGame(selected); game.player.rankName = name; game.player.look = Zak.Outfits.clean(pendingLook);
+    // Si venía de «Mundo compartido» (ui-worlds.js), el personaje es de ese mundo y no va al ranking de amigos.
+    const world = Zak.UI.takePendingWorld ? Zak.UI.takePendingWorld() : null; if (world) Zak.UI.startInWorld(world); else submitScore();
     // La intro (src/intro.js): la pieza, la compu, el portal y la llegada. El tutorial sale cuando termina.
     if (game.settings.intro) game.startIntro(); });
   function saveLabel(data) {
@@ -482,14 +485,16 @@
       if (game.player) {
         const p = game.player, card = el('div','pause-card'), face = el('canvas','pause-portrait'), info = el('div','pause-info');
         face.width = 40; face.height = 48; face.setAttribute('aria-hidden','true'); Zak.drawPortrait(face,p.characterId,undefined,p.look);
-        info.append(el('strong','',saveLabel({player:p})),el('small','',(game.currentSlot ? 'Ranura ' + game.currentSlot : 'Todavía sin guardar') + ' · ' + Zak.formatTime(p.playTime || 0) + ' de aventura'));
+        info.append(el('strong','',saveLabel({player:p})),el('small','',(game.shared && Zak.UI.pauseWorldLine ? Zak.UI.pauseWorldLine() : game.currentSlot ? 'Ranura ' + game.currentSlot : 'Todavía sin guardar') + ' · ' + Zak.formatTime(p.playTime || 0) + ' de aventura'));
         card.append(face,info,el('span','pause-coins','◉ ' + fmt(p.coins || 0))); parent.append(card);
       }
       const actions = el('div','modal-actions');
       actions.append(iconed(button('Continuar la aventura', () => hideModal(), 'button primary'),'▶'));
       const grid = el('div','pause-grid');
-      grid.append(iconed(button('Guardar partida', () => showSlots('save')),'💾'), ...(game.player ? [iconed(button('Apariencia', showLookPause),'✂')] : []), iconed(button('Ranking de amigos', () => showRanking('level', showPause)),'♛'), iconed(button('Nombre en el ranking: ' + (game.player && game.player.rankName || Zak.Ranking.profile().name || '—'), showRankName),'✎'), ...(Zak.Cloud.available() ? [iconed(button('Cuenta y nube',showCloud),'☁')] : []), iconed(button('Opciones y controles',showSettings),'⚙'), iconed(button('Volver al inicio',requestMenu,'button secondary leave'),'⌂'));
-      actions.append(grid); parent.append(actions); paragraph(parent,'La partida se guarda manualmente. Cerrá la pausa para seguir explorando.','hint');
+      // En un mundo compartido (ui-worlds.js): guardar en el mundo, jugadores, chat y ranking del mundo, en vez de las ranuras y el ranking de amigos.
+      const solo = game.shared && Zak.UI.worldPauseButtons ? Zak.UI.worldPauseButtons() : [iconed(button('Guardar partida', () => showSlots('save')),'💾'), iconed(button('Ranking de amigos', () => showRanking('level', showPause)),'♛'), iconed(button('Nombre en el ranking: ' + (game.player && game.player.rankName || Zak.Ranking.profile().name || '—'), showRankName),'✎')];
+      grid.append(solo[0], ...(game.player ? [iconed(button('Apariencia', showLookPause),'✂')] : []), ...solo.slice(1), ...(Zak.Cloud.available() ? [iconed(button('Cuenta y nube',showCloud),'☁')] : []), iconed(button('Opciones y controles',showSettings),'⚙'), iconed(button('Volver al inicio',requestMenu,'button secondary leave'),'⌂'));
+      actions.append(grid); parent.append(actions); paragraph(parent,game.shared ? 'En un mundo compartido tu progreso se guarda solo, cada minuto y al salir.' : 'La partida se guarda manualmente. Cerrá la pausa para seguir explorando.','hint');
     });
   }
   // Cambiar la apariencia en plena partida: queda en la partida al guardarla.
@@ -837,7 +842,7 @@
   // Publica el progreso como mucho cada 8 s; los pedidos que llegan antes se agrupan.
   let submitTimer = null, lastSubmit = 0, lastKills = 0, submitWarned = false;
   function submitScore() {
-    if (!game.player) return;
+    if (!game.player || game.shared) return;
     clearTimeout(submitTimer);
     submitTimer = setTimeout(() => {
       lastSubmit = Date.now(); lastKills = game.player.kills;
@@ -1139,7 +1144,7 @@
   $('skip-intro').addEventListener('click',() => { game.finishIntro(); $('world').focus(); });
   document.querySelector('.brand').addEventListener('click',event => { event.preventDefault(); if (game.state === 'characters') showMenu(); });
   // Lo que usan las ventanas nuevas (ui-extras.js).
-  Zak.UI = Object.assign(Zak.UI || {}, { iconed, journalBlock, showMissions, el, button, paragraph, openModal, hideModal, closeModal, toast, updateHud, showNpc, showBag, isTouch, showPause, showJournal, confirmAction });
+  Zak.UI = Object.assign(Zak.UI || {}, { iconed, journalBlock, showMissions, el, button, paragraph, openModal, hideModal, closeModal, toast, updateHud, showNpc, showBag, isTouch, showPause, showJournal, confirmAction, showCharacters, showPlaying, showCloud, showMenu, autoFullscreen });
   game.onEvent = (type, detail = {}) => {
     if (type === 'tick') { document.body.classList.toggle('cutscene', !!game.cutscene && game.state === 'playing'); document.body.classList.toggle('intro', !!game.cutscene && game.cutscene.id === 'intro' && game.state === 'playing'); updateHud(); if (game.player && game.state === 'playing' && game.player.kills - lastKills >= 5) submitScore(); }
     else if (type === 'toast') { if (alertAllowed(detail.error)) toast(detail.message,detail.error); }
@@ -1212,7 +1217,8 @@
   const signature = data => JSON.stringify({ ...data, savedAt: 0 });
   let lastStored = '';
   function keepResume() {
-    if (!mobile() || !game.player || (game.state !== 'playing' && game.state !== 'paused')) return;
+    // En un mundo compartido no: su progreso se guarda en el mundo (worlds.js), nunca como partida de Solo.
+    if (!mobile() || !game.player || game.shared || (game.state !== 'playing' && game.state !== 'paused')) return;
     try {
       const data = validate(game.snapshot());
       if (signature(data) === lastStored) { dropResume(); return; } // Recién guardada: no hay nada que perder.
@@ -1239,7 +1245,7 @@
   }
   document.addEventListener('visibilitychange',() => {
     const ctx = game.sound && game.sound.ctx;
-    if (document.hidden) { keepResume(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    if (document.hidden) { keepResume(); if (game.shared && Zak.Worlds) Zak.Worlds.save(); if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }
     else { dropResume(); if (game.settings.sound && game.sound) game.sound.unlock(); }
   });
   // «Atrás» de Android en la app instalada: cierra la ventana abierta o pone pausa, en vez de cerrar el juego.

@@ -524,3 +524,29 @@ h1>span{text-shadow:3px 4px 0 #0b211b55,0 0 34px #e7be7230}
 .story-chapter{margin-bottom:6px}.story-chapter.locked{opacity:.45}.story-chapter.done .sheet-heading{color:#a9c59a}
 .story-summary{font-size:12px!important;font-style:italic;color:#d6d0b8!important;margin:4px 0 8px}
 .story-chapter.end{border-left:2px solid #9b6fd6;padding-left:14px}.story-more{font:11px 'Courier New',monospace!important;letter-spacing:3px;color:#c7a4f2!important}
+
+/* v2.65: mundos compartidos. Inicio con «Solo» y «Mundo compartido», ventanas de los mundos, chat y regalos. */
+.mode-actions{display:flex;flex-direction:column;gap:10px}
+.mode-actions .exit-link{margin-top:2px}
+@media(max-width:700px) and (orientation:portrait){.mode-actions{gap:8px}}
+.world-list{margin:10px 0}
+.world-slot .slot-index{font-size:24px}
+.world-actions{flex-wrap:wrap}
+.world-code{display:flex;align-items:center;gap:14px;background:#0f261e;border:1px dashed var(--gold);padding:12px 16px;margin:6px 0 14px}
+.world-code small{font:9px 'Courier New',monospace;letter-spacing:2px;color:var(--muted)}
+.world-code strong{font:bold 26px 'Courier New',monospace;letter-spacing:6px;color:var(--gold);flex:1}
+.world-member .shop-buy{margin-left:auto;align-self:center}
+.world-kick{background:#5a2620!important;border-color:#cd8170!important;color:#ffd7cc!important}
+.world-member.offline{opacity:.55}
+.world-code-input{text-transform:uppercase;letter-spacing:4px;font-family:'Courier New',monospace}
+.chat-log{max-height:260px;min-height:120px;overflow:auto;background:#0f261e;border:1px solid var(--line);padding:10px 12px;margin:8px 0}
+.chat-line{margin:0 0 6px!important;font-size:13px!important;line-height:1.4;color:#e4e0c8!important;word-break:break-word}
+.chat-line b{color:#9fd8ff;font-weight:normal}.chat-line.mine b{color:var(--gold)}
+.chat-emotes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chat-form{display:flex;gap:8px}.chat-form input{flex:1;min-width:0;background:#0b1f19;border:1px solid #b8aa7c88;color:var(--paper);padding:10px 12px;font:14px Georgia}
+.chat-form .button{width:auto;padding:10px 16px;font-size:14px}
+.gift-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.gift-row span{flex:1}.gift-row input{width:90px;background:#0b1f19;border:1px solid #b8aa7c88;color:var(--paper);padding:6px 8px;font:13px 'Courier New',monospace}
+.gift-row small{width:70px;color:var(--muted);font-size:10px}
+#chat-button.offline{opacity:.6}
+#chat-badge{background:#9fd8ff!important}

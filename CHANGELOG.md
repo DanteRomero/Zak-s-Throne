@@ -8,6 +8,20 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.65 — 2026-12-04
+* Feature
+    - **Mundos compartidos:** el inicio ahora tiene **Solo** (las tres ranuras de siempre) y **Mundo compartido**. Cada cuenta puede estar en hasta 3 mundos de hasta 8 jugadores. Se crean con un código de 6 letras para pasarles a los amigos, y quedan guardados.
+    - **Cada uno con lo suyo:** en cada mundo empezás con un personaje nuevo y tu progreso se guarda solo en la nube de tu cuenta.
+    - **Se ven en las zonas seguras** (la aldea, la guardería, el Santuario y la Feria), con su nombre en celeste. En las zonas peligrosas cada uno pelea con sus propios enemigos.
+    - **Chat del mundo** (botón 💬) y **gestos** que aparecen arriba del personaje.
+    - **Regalos:** guita, cosas de la bolsa y materiales, desde Pausa → Jugadores. Llegan aunque el otro esté desconectado.
+    - **Pescar juntos:** con alguien del mundo pescando cerca, pican más rápido.
+    - **Ranking de cada mundo**, solo con sus jugadores. Los personajes de los mundos no van al ranking de amigos.
+    - El creador puede cambiarle el nombre al mundo y sacar a alguien.
+* Change
+    - **Juego nuevo** y **Cargar juego** ahora están adentro de **Solo**. Las partidas guardadas siguen igual.
+    - La política de privacidad cuenta qué se guarda de los mundos compartidos.
+
 ## v2.64 — 2026-12-04
 * Feature
     - **Historia principal en seis capítulos:** El comienzo, Los que mandan, Bajo tierra, El guardián del altar, La dimensión de Zak y El trono. Cada uno cuenta por qué vas a donde vas y te marca el próximo paso.
@@ -140,11 +154,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 ## v2.51 — 2026-11-30
 * Change
     - **El registro de cambios muestra solo las últimas 15 versiones.** Las anteriores siguen en el historial de git.
-
-## v2.50 — 2026-11-30
-* Fix
-    - **Celular en vertical:** los botones de los menús (Personaje, Bolsa, Diario, Pausa y Pantalla completa) tapaban el objeto elegido del panel de vida. Ahora van en columna, a la derecha, debajo del lugar. La barra del jefe y los avisos se corrieron para no quedar debajo de esa columna.
-    - **El compañero ya no se te encima:** te sigue un poco más separado (el gólem, que es más ancho, un poco más todavía).
-    - **Elegir personaje en el celular:** «Tu nombre en el ranking» quedaba encima de las estadísticas.
-* Change
-    - En la pausa, si queda un botón solo en el último renglón, ocupa el ancho entero.

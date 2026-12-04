@@ -19,6 +19,7 @@ python tests/browser_check.py tests/index.html --script tests/engine.test.js
 python tests/browser_check.py index.html --script tests/ui.test.js
 python tests/browser_check.py index.html --script tests/ranking.test.js
 python tests/browser_check.py index.html --script tests/cloud.test.js
+python tests/browser_check.py index.html --script tests/worlds.test.js
 python tests/browser_check.py index.html --touch --width 844 --height 390 --script tests/touch.test.js
 python tests/browser_check.py index.html --touch --width 400 --height 850 --script tests/touch.test.js
 ```
@@ -40,3 +41,4 @@ Hay amigos jugando partidas reales, guardadas en su navegador con claves que emp
 - No cambies ese prefijo.
 - Las partidas viejas tienen que seguir cargando. Si cambia el formato, agregá valores por defecto o una migración, con un test que cargue un guardado viejo.
 - Tené cuidado con `src/cloud.js`: borrar una ranura en la nube también la borra en los otros dispositivos de esa cuenta.
+- Los personajes de los mundos compartidos (`src/worlds.js`) se guardan en la nube y, en el dispositivo, con el prefijo `zak.throne.world.`. Nunca deben mezclarse con las ranuras de Solo.

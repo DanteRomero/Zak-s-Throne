@@ -2,17 +2,17 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.64**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.65**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
 1. Hacé doble clic en `Jugar.bat`, o abrí `index.html` con Chrome o Microsoft Edge.
-2. Elegí **Juego nuevo**, seleccioná un personaje y empezá la aventura.
+2. Elegí **Solo** y después **Juego nuevo**, seleccioná un personaje y empezá la aventura. Para jugar con amigos, elegí **Mundo compartido** (ver [Mundos compartidos](#mundos-compartidos)).
 3. El arco está en la aldea. Buscá el brillo y acercate para recogerlo.
 
 El juego funciona directamente desde sus archivos: no requiere servidor, instalación, conexión, cuenta ni dependencias. Conservá la carpeta `src` junto a `index.html`.
 
-**Juego nuevo** empieza una partida independiente sin borrar las tres ranuras. **Cargar juego** solo permite elegir ranuras con una partida válida. **Salir** detiene el juego; si el navegador no permite cerrar una pestaña abierta manualmente, podés cerrarla con su botón habitual.
+En **Solo**, **Juego nuevo** empieza una partida independiente sin borrar las tres ranuras. **Cargar juego** solo permite elegir ranuras con una partida válida. **Salir** detiene el juego; si el navegador no permite cerrar una pestaña abierta manualmente, podés cerrarla con su botón habitual.
 
 ## Controles
 
@@ -50,6 +50,21 @@ La dirección de movimiento orienta al personaje; el ratón permite dirigir ataq
 - **Avisos:** los carteles que aparecen arriba durante el juego son chicos y se pueden elegir en Opciones, «Avisos durante el juego»: todos, solo los importantes (los rojos, como un rayo o un jefe) o ninguno.
 
 El juego se adapta al tamaño de pantalla; en teléfonos conviene usar orientación horizontal. Los indicadores combinan texto, iconos y color. Las opciones permiten ajustar sonido, efectos visuales y la sacudida de pantalla.
+
+## Mundos compartidos
+
+El inicio tiene dos modos: **Solo**, con las tres ranuras de siempre, y **Mundo compartido**, para jugar con amigos. Un mundo compartido es como un servidor entre amigos; hace falta una cuenta (**Cuenta y nube**).
+
+- **Crear o entrar:** cada cuenta puede estar en **hasta 3 mundos**, y cada mundo tiene **hasta 8 jugadores**. Quien crea un mundo recibe un **código de 6 letras** para pasarles a sus amigos, que entran con **Entrar con un código**. El mundo queda guardado: cualquiera de sus jugadores entra cuando quiere, sin que haga falta el que lo creó.
+- **Cada uno con lo suyo:** en cada mundo empezás con un **personaje nuevo**, y no se trae nada de Solo. Tu progreso se guarda **solo**, en la nube de tu cuenta, cada minuto, al volver al inicio y al minimizar el juego. Si se corta internet, queda en el dispositivo y sube la próxima vez que entres.
+- **Dónde se ven:** solo en las **zonas seguras** (la aldea, la guardería, el Santuario y la Feria de las Almas), con su nombre en celeste. En las zonas peligrosas cada uno pelea con **sus propios enemigos**: no ves a los demás ni ellos a los tuyos.
+- **Chat y gestos:** el botón 💬 abre el **chat del mundo**, que leen todos los conectados del mundo estén donde estén (las malas palabras se tapan con ***). Los **gestos** (saludar, jaja, dale, gracias, ¿pescamos?) aparecen arriba de tu personaje en las zonas seguras.
+- **Pescar juntos:** si alguien de tu mundo está pescando cerca tuyo, a los dos les pica **más rápido**.
+- **Regalos:** desde **Pausa → Jugadores**, estando en una zona segura, le podés mandar a otro guita, cosas de la bolsa y materiales. Le llega aunque esté peleando o desconectado.
+- **Ranking del mundo:** cada mundo tiene su ranking, solo con sus jugadores (nivel, enemigos, jefes, récord contra Zak y medallas). Los personajes de los mundos **no** van al ranking de amigos.
+- **El creador** puede cambiarle el nombre al mundo y sacar a alguien: el que sale pierde su personaje de ese mundo y no puede volver a entrar. Cualquiera puede cambiar su apodo en el mundo o **salir** (se borra su personaje de ese mundo). Si sale el creador, el mundo queda a cargo del que entró primero después.
+
+Hay que preparar Supabase una vez: [docs/WORLDS.md](docs/WORLDS.md).
 
 ## Ranking de amigos
 
@@ -741,6 +756,7 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/outfits.js`: los conjuntos de apariencia y cómo se combinan.
 - `src/ui-looks.js`: la ventana para elegir la apariencia.
 - `src/intro.js`: la escena de llegada de las partidas nuevas.
+- `src/worlds.js` y `src/ui-worlds.js`: los mundos compartidos (servidor, tiempo real, los demás jugadores en el mapa, chat, regalos) y sus ventanas.
 - `src/story.js`: la historia principal (capítulos, la escena final y su lugar en el diario). Para alargarla, se suman capítulos al final de `Z.STORY`.
 - `src/ranking.js` y `src/config.js`: ranking local u online (Supabase).
 - `src/cloud.js`: cuentas y partidas en la nube (Supabase), y el borrado de la cuenta.
@@ -757,13 +773,14 @@ node tests/rules.test.js
 
 Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 290 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) y 48 de la nube (también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 59 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
 python tests/browser_check.py index.html --script tests/ui.test.js
 python tests/browser_check.py index.html --script tests/ranking.test.js
 python tests/browser_check.py index.html --script tests/cloud.test.js
+python tests/browser_check.py index.html --script tests/worlds.test.js
 python tests/browser_check.py index.html --touch --width 844 --height 390 --script tests/touch.test.js
 python tests/browser_check.py index.html --touch --width 400 --height 850 --script tests/touch.test.js
 python tests/browser_check.py index.html --screenshot .screenshots/menu.png
