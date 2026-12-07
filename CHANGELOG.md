@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.66 — 2026-12-07
+* Fix
+    - **Ya no quedás trabado al empezar en Navidad:** Mica, una de los chicos de las estrellitas, aparecía justo en el punto donde arranca la partida (también en los mundos compartidos) y no te dejaba moverte. Los cuatro chicos ahora arrancan y pasean lejos de ese lugar.
+    - Si alguna vez quedás encimado con un vecino, podés caminar para salir.
+
 ## v2.65 — 2026-12-04
 * Feature
     - **Mundos compartidos:** el inicio ahora tiene **Solo** (las tres ranuras de siempre) y **Mundo compartido**. Cada cuenta puede estar en hasta 3 mundos de hasta 8 jugadores. Se crean con un código de 6 letras para pasarles a los amigos, y quedan guardados.
@@ -150,7 +155,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - Se adelanta con E, Espacio, Enter o tocando la pantalla, y se saltea con Esc o el botón «Saltear». Se apaga en Opciones: «Escena de llegada en las partidas nuevas».
 * Change
     - Los consejos del principio salen cuando termina la escena de llegada.
-
-## v2.51 — 2026-11-30
-* Change
-    - **El registro de cambios muestra solo las últimas 15 versiones.** Las anteriores siguen en el historial de git.

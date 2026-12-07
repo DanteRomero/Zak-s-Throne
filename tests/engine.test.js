@@ -2026,6 +2026,14 @@
       game.enterThrone(); game.finishCutscene(); game.exitPortal = {x: p.x, y: p.y, time: 40}; advance(.05);
       ok(game.cutscene && game.cutscene.id === 'storyEnding'); game.finishCutscene(); ok(game.questFlags.story_scene_ending);
     });
+    test('v2.66: in Christmas nobody starts on the spawn point, and a player stuck on a neighbor can walk out', holiday('christmas', () => {
+      fixture('gero', true); advance(.1); const w = game.world, sp = w.spawn, p = game.player;
+      for (const n of w.npcs.filter(n => n.event)) { ok(!Z.collides({...w, npcs: []}, n.x, n.y, n.radius || 9), n.name + ' starts stuck'); if (n.static) continue;
+        const [rx, ry] = n.roam || [65, 55], dx = Math.max(0, Math.abs(n.homeX - sp.x) - rx), dy = Math.max(0, Math.abs(n.homeY - sp.y) - ry); ok(Math.hypot(dx, dy) > (n.radius || 9) + 11, n.name + ' can reach the spawn'); }
+      Object.assign(p, sp); game.biome = 'village'; for (const k of ['d', 'a', 's', 'w']) { Object.assign(p, sp); game.keys.clear(); game.keys.add(k); advance(.5); ok(Math.hypot(p.x - sp.x, p.y - sp.y) > 10, 'walks ' + k); }
+      game.keys.clear(); const kid = w.npcs.find(n => n.name === 'Mica'); Object.assign(kid, {x: p.x, y: p.y, homeX: p.x, homeY: p.y, static: true}); const at = {x: p.x, y: p.y};
+      game.move(p, 30, 0, 8); ok(p.x > at.x + 10, 'walks out of a neighbor'); const out = p.x; game.move(p, -30, 0, 8); ok(p.x >= out - .01 || Math.hypot(p.x - kid.x, p.y - kid.y) >= 8 + (kid.radius || 9) - .01, 'but not back into them');
+    }));
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };

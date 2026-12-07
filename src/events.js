@@ -516,7 +516,9 @@ P.buildEventStuff = function (ev) {
  if (ev === 'christmas') {
   obj('evxtree', 694, 980, 24, 12, true);
   add({id: 'ev-santa', name: 'Papá Noel', shop: 'santa', static: true, radius: 11, tag: 44, look: {...PALE, top: '#c23a3f', topShade: '#962a30', topLight: '#e05a5a', legs: '#c23a3f', legsShade: '#962a30', shoe: '#1f1a18', hair: '#f4f1e6', hairStyle: 'short', beard: '#f4f1e6', mustache: '#f4f1e6', fat: 2, xmasHat: true, belly: true, stripe: '#f4f1e6'}, label: 'Hablar con Papá Noel', ...SHOPKEEPER, lines: ['¡Jo, jo, jo! Llegaste justo. Este año los renos se tomaron vacaciones y repartí todo a pie.', 'Hay regalos perdidos por todo el mapa: se me cayeron del trineo. Traémelos y te cambio cosas lindas.', '¿Te portaste bien este año? No me contestes, que ya sé. Igual te atiendo.']});
-  KIDS.forEach((k, i) => add({id: 'ev-kid-' + i, name: k.name, look: {...k.look, sparkler: true}, x: 690 + i * 40, y: 960 + (i % 2) * 120, roam: [120, 80], rest: [.5, 2], speed: 38, lines: KID_LINES.christmas.slice(i % 2).concat(KID_LINES.christmas.slice(0, i % 2)), kidEvent: true}));
+  // Lejos del punto de inicio de la plaza (770, 960): Mica arrancaba justo ahí y te dejaba trabado.
+  const KID_SPOTS = [[620, 1010], [960, 1060], [700, 1200], [880, 900]];
+  KIDS.forEach((k, i) => add({id: 'ev-kid-' + i, name: k.name, look: {...k.look, sparkler: true}, x: KID_SPOTS[i][0], y: KID_SPOTS[i][1], roam: [70, 50], rest: [.5, 2], speed: 38, lines: KID_LINES.christmas.slice(i % 2).concat(KID_LINES.christmas.slice(0, i % 2)), kidEvent: true}));
   for (const [x, y] of [[802, 700], [802, 860], [802, 1180], [802, 1380], [520, 994], [1200, 994], [1330, 994]]) obj('evcane', x, y, 6, 4, false);
   const g = ok(2330, 3640, 'bazaar'); if (g) add({id: 'ev-ghost', kind: 'xghost', name: 'Fantasmita rebelde', label: 'Hablar con el fantasmita', ...g, roam: [12, 8], rest: [3, 8], speed: 8, zone: 'bazaar', hat: 'xmas', lines: GHOST_LINES.christmas});
  }

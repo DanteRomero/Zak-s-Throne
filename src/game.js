@@ -238,9 +238,12 @@ class Game {
   return true;
  }
  move(entity,dx,dy,radius=8,zone=null,ignoreNpc=null){
+  // Si el jugador quedó encimado con un vecino, puede caminar para salir (solo alejándose de él).
+  const stuck=entity===this.player&&ignoreNpc==null?(this.world.npcs||[]).find(n=>Math.hypot(n.x-entity.x,n.y-entity.y)<radius+(n.radius||9)):null;
+  const free=(x,y)=>{if(!Z.collides(this.world,x,y,radius,ignoreNpc))return true;if(!stuck||Z.collides(this.world,x,y,radius,stuck.id))return false;return Math.hypot(x-stuck.x,y-stuck.y)>Math.hypot(entity.x-stuck.x,entity.y-stuck.y);};
   const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/6));for(let i=0;i<steps;i++){
-   const nx=entity.x+dx/steps;if((!zone||Z.biomeAt(nx,entity.y)===zone)&&!Z.collides(this.world,nx,entity.y,radius,ignoreNpc))entity.x=nx;
-   const ny=entity.y+dy/steps;if((!zone||Z.biomeAt(entity.x,ny)===zone)&&!Z.collides(this.world,entity.x,ny,radius,ignoreNpc))entity.y=ny;}
+   const nx=entity.x+dx/steps;if((!zone||Z.biomeAt(nx,entity.y)===zone)&&free(nx,entity.y))entity.x=nx;
+   const ny=entity.y+dy/steps;if((!zone||Z.biomeAt(entity.x,ny)===zone)&&free(entity.x,ny))entity.y=ny;}
  }
  updateNpcs(dt){
   this.world.npcs.forEach(n=>{if(n.static){n.moving=false;return;}n.wait=(n.wait||0)-dt;
