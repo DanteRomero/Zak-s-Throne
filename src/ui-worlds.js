@@ -113,6 +113,9 @@ function showWorld(w) {
   more.append(iconed(button('Salir del mundo', () => confirmAction('¿Salir de «' + w.name + '»?', 'Se borra tu personaje de este mundo y su progreso. Para volver vas a necesitar el código y empezar de nuevo.' + (w.isOwner && w.members.length > 1 ? ' El mundo queda a cargo del que entró primero después de vos.' : w.members.length <= 1 ? ' Como sos el único, el mundo se borra.' : ''), async () => {
    try { await W.leave(w.id); toast('Saliste de «' + w.name + '».'); showWorlds(); } catch (error) { toast(error.message, true); showWorld(w); }
   }, () => showWorld(w), 'Salir del mundo'), 'button secondary leave'), '⌂'));
+  if (w.isOwner) more.append(iconed(button('Borrar el mundo', () => confirmAction('¿Borrar «' + w.name + '» para todos?', 'Se borra el mundo entero: los personajes y el progreso de ' + (w.members.length === 1 ? 'tu personaje' : 'los ' + w.members.length + ' jugadores') + ', los regalos sin abrir y el ranking del mundo. El código deja de andar. No se puede deshacer. Tus partidas de Solo no se tocan.', async () => {
+   try { await W.remove(w.id); toast('Borraste «' + w.name + '».'); showWorlds(); } catch (error) { toast(error.message, true); showWorld(w); }
+  }, () => showWorld(w), 'Borrar el mundo'), 'button secondary leave world-delete'), '🗑'));
   actions.append(more); parent.append(actions);
  }, () => showWorlds());
 }
@@ -234,6 +237,10 @@ W.on(what => {
   const open = view === 'chat' && chatLog && chatLog.isConnected;
   if (open) { const empty = chatLog.querySelector('.chat-empty'); if (empty) empty.remove(); chatLog.append(chatLine(what.chat)); chatLog.scrollTop = chatLog.scrollHeight; W.state.unread = 0; }
   else if (!what.chat.mine) toast('💬 ' + what.chat.n + ': ' + what.chat.t);
+ }
+ if (what && what.gone) {
+  UI.showMenu();
+  toast(what.gone === 'deleted' ? 'El creador borró el mundo «' + what.name + '». Tus partidas de Solo siguen como estaban.' : 'Ya no sos parte del mundo «' + what.name + '».', true);
  }
  if (what === 'players' && !$('modal-overlay').classList.contains('hidden') && $('modal-title').textContent === 'Jugadores del mundo') showPlayers();
  updateChat();

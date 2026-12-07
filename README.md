@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.66**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.67**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -62,7 +62,7 @@ El inicio tiene dos modos: **Solo**, con las tres ranuras de siempre, y **Mundo 
 - **Pescar juntos:** si alguien de tu mundo está pescando cerca tuyo, a los dos les pica **más rápido**.
 - **Regalos:** desde **Pausa → Jugadores**, estando en una zona segura, le podés mandar a otro guita, cosas de la bolsa y materiales. Le llega aunque esté peleando o desconectado.
 - **Ranking del mundo:** cada mundo tiene su ranking, solo con sus jugadores (nivel, enemigos, jefes, récord contra Zak y medallas). Los personajes de los mundos **no** van al ranking de amigos.
-- **El creador** puede cambiarle el nombre al mundo y sacar a alguien: el que sale pierde su personaje de ese mundo y no puede volver a entrar. Cualquiera puede cambiar su apodo en el mundo o **salir** (se borra su personaje de ese mundo). Si sale el creador, el mundo queda a cargo del que entró primero después.
+- **El creador** puede cambiarle el nombre al mundo y sacar a alguien: el que sale pierde su personaje de ese mundo y no puede volver a entrar. También puede **borrar el mundo para todos** (con los personajes y el progreso de todos sus jugadores; el código deja de andar): los que estén jugando ahí vuelven al inicio con un aviso. Para eso hay que correr una vez el SQL de [docs/WORLDS.md](docs/WORLDS.md#4-borrar-mundos-v267). Cualquiera puede cambiar su apodo en el mundo o **salir** (se borra su personaje de ese mundo). Si sale el creador, el mundo queda a cargo del que entró primero después.
 
 Hay que preparar Supabase una vez: [docs/WORLDS.md](docs/WORLDS.md).
 
@@ -773,7 +773,7 @@ node tests/rules.test.js
 
 Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 291 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 59 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js

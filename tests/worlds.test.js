@@ -28,6 +28,7 @@
     leave_world: (me, a) => { if (!member(a.p_world, me)) return fail('not_member'); server.members = server.members.filter(m => !(m.world_id === a.p_world && m.user_id === me)); server.saves = server.saves.filter(s => !(s.world_id === a.p_world && s.user_id === me));
       const left = server.members.filter(m => m.world_id === a.p_world).sort((x, y) => x.at - y.at); const x = server.worlds.find(w => w.id === a.p_world); if (!left.length) server.worlds = server.worlds.filter(w => w !== x); else if (x.owner === me) x.owner = left[0].user_id; return null; },
     kick_member: (me, a) => { const x = server.worlds.find(w => w.id === a.p_world && w.owner === me); if (!x || a.p_user === me) return fail('not_owner'); server.members = server.members.filter(m => !(m.world_id === a.p_world && m.user_id === a.p_user)); server.saves = server.saves.filter(s => !(s.world_id === a.p_world && s.user_id === a.p_user)); x.banned.push(a.p_user); return null; },
+    delete_world: (me, a) => { const x = server.worlds.find(w => w.id === a.p_world && w.owner === me); if (!x) return fail('not_owner'); server.worlds = server.worlds.filter(w => w !== x); server.members = server.members.filter(m => m.world_id !== x.id); server.saves = server.saves.filter(s => s.world_id !== x.id); server.gifts = server.gifts.filter(g => g.world_id !== x.id); return null; },
     load_world_save: (me, a) => { if (!member(a.p_world, me)) return fail('not_member'); const s = server.saves.find(s => s.world_id === a.p_world && s.user_id === me); return s ? {data: s.data, saved_at: s.saved_at} : null; },
     save_world_progress: (me, a) => { if (!member(a.p_world, me)) return fail('not_member'); server.saves = server.saves.filter(s => !(s.world_id === a.p_world && s.user_id === me)); server.saves.push({world_id: a.p_world, user_id: me, saved_at: a.p_saved_at, data: JSON.parse(JSON.stringify(a.p_data)), summary: a.p_summary}); return null; },
     send_gift: (me, a) => { if (!member(a.p_world, me) || a.p_to === me || !member(a.p_world, a.p_to)) return fail('bad_gift'); RPC.save_world_progress(me, a); const nick = server.members.find(m => m.world_id === a.p_world && m.user_id === me).nick; server.gifts.push({world_id: a.p_world, to: a.p_to, from: nick, gift: a.p_gift}); return null; },
@@ -225,6 +226,27 @@
   await W.leave(world.id);
   assert('Al salir el creador, el mundo queda a cargo del que sigue', !member(world.id, ana) && server.worlds.find(w => w.id === world.id).owner === beto && !server.saves.some(s => s.user_id === ana && s.world_id === world.id));
   assert('Y se borra la copia de ese mundo en el dispositivo', !localStorage.getItem('zak.throne.world.' + world.id));
+
+  // v2.67: el creador borra el mundo para todos; un jugador común no puede.
+  await Z.Cloud.signOut(); await Z.Cloud.signIn('ana@demo.com', '123456'); const doomed = await W.create('Para borrar', 'Ana');
+  await Z.Cloud.signOut(); await Z.Cloud.signIn('caro@demo.com', '123456'); await W.join(doomed.code, 'Caro');
+  let notOwner = ''; try { await W.remove(doomed.id); } catch (error) { notOwner = error.message; }
+  assert('Solo el creador puede borrar el mundo', /Solo el creador/.test(notOwner) && server.worlds.some(w => w.id === doomed.id));
+  closeAll(); $('worlds-button').click(); await wait(40); [...document.querySelectorAll('#modal-content button')].find(b => b.textContent.includes('Para borrar')).click(); await wait(40);
+  assert('El que no creó el mundo no ve «Borrar el mundo»', !modalButton('Borrar el mundo'));
+  modalButton('Crear tu personaje en este mundo').click(); await wait(40); document.querySelector('[data-character="gero"]').click(); $('player-name').value = 'Caro'; $('begin-adventure').click(); await wait(60);
+  g.cutscene = null; g.state = 'playing'; localStorage.setItem('zak.throne.world.' + doomed.id, JSON.stringify({user: caro, data: {}, synced: true}));
+  sock().push({topic: 'realtime:world:' + doomed.id, event: 'broadcast', payload: {type: 'broadcast', event: 'deleted', payload: {u: 'alguien'}}}); await wait();
+  assert('Un aviso de borrado que no viene del creador no hace nada', W.active() && g.state === 'playing');
+  sock().push({topic: 'realtime:world:' + doomed.id, event: 'broadcast', payload: {type: 'broadcast', event: 'deleted', payload: {u: ana}}}); await wait();
+  assert('Si el creador lo borra, el que está jugando vuelve al inicio con un aviso', !W.active() && g.state === 'menu' && /borró el mundo «Para borrar»/.test($('toast-container').textContent) && !localStorage.getItem('zak.throne.world.' + doomed.id));
+  await Z.Cloud.signOut(); await Z.Cloud.signIn('ana@demo.com', '123456');
+  closeAll(); $('worlds-button').click(); await wait(40); [...document.querySelectorAll('#modal-content button')].find(b => b.textContent.includes('Para borrar')).click(); await wait(40);
+  modalButton('Borrar el mundo').click(); await wait(); assert('Borrar pide confirmar y avisa que es para todos', /para todos/.test($('modal-title').textContent) && /No se puede deshacer/.test(modalText()));
+  modalButton('Borrar el mundo').click(); await wait(60);
+  assert('El creador borra el mundo: se van los miembros, el progreso y el código', !server.worlds.some(w => w.id === doomed.id) && !server.members.some(m => m.world_id === doomed.id) && !server.saves.some(s => s.world_id === doomed.id));
+  let gone = ''; try { await W.join(doomed.code, 'Ana'); } catch (error) { gone = error.message; }
+  assert('El código de un mundo borrado ya no anda', /No hay ningún mundo con ese código/.test(gone));
 
   // Partidas de Solo: siguen andando igual y van al ranking.
   closeAll(); Z.UI.showMenu(); $('new-game').click(); $('player-name').value = 'Ana'; const before = server.scores; $('begin-adventure').click(); await wait(8200);

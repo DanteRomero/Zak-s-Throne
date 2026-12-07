@@ -8,6 +8,14 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.67 — 2026-12-07
+* Feature
+    - **Borrar un mundo compartido:** el creador tiene «Borrar el mundo» en la pantalla del mundo. Pide confirmar y lo borra para todos: los personajes y el progreso de sus jugadores, los regalos sin abrir y su ranking. El código deja de andar. Las partidas de Solo no se tocan.
+    - Los que estén jugando en ese mundo vuelven al inicio con un aviso.
+* Change
+    - Si te sacan de un mundo mientras jugás en él, también volvés al inicio con un aviso.
+    - **Supabase:** para borrar mundos hay que correr una vez el SQL de [docs/WORLDS.md](docs/WORLDS.md#4-borrar-mundos-v267). Mientras tanto, el botón avisa que falta prepararlo.
+
 ## v2.66 — 2026-12-07
 * Fix
     - **Ya no quedás trabado al empezar en Navidad:** Mica, una de los chicos de las estrellitas, aparecía justo en el punto donde arranca la partida (también en los mundos compartidos) y no te dejaba moverte. Los cuatro chicos ahora arrancan y pasean lejos de ese lugar.
@@ -146,12 +154,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
   - En la intro, al tocar «Jugar» la voz misteriosa se ríe de forma malévola antes de que salga el portal.
 * Change
   - Los diálogos de la intro ya no avanzan solos: esperan a que toques E, Espacio, Enter o la pantalla.
-
-## v2.52 — 2026-11-30
-* Feature
-    - **Escena de llegada:** cada partida nueva empieza en tu pieza, jugando a la compu. La pantalla se apaga y una voz desconocida te invita a su juego; tocás «Jugar», un portal violeta sale de la pantalla y te chupa.
-    - **Caés en la plaza de Palihue City** y Don Ramón te muestra las zonas de la dimensión inicial: la aldea, Los Yuyos, el Bosque profundo, la Cueva del Eco, la Cueva Profunda, Las Entrañas y el Altar del gobernante. La cámara va a cada una, con su luz y sus enemigos.
-    - Tu personaje aparece con la apariencia que elegiste.
-    - Se adelanta con E, Espacio, Enter o tocando la pantalla, y se saltea con Esc o el botón «Saltear». Se apaga en Opciones: «Escena de llegada en las partidas nuevas».
-* Change
-    - Los consejos del principio salen cuando termina la escena de llegada.

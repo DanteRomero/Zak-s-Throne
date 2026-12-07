@@ -7,7 +7,7 @@ Desde la v2.65, el inicio tiene dos modos: **Solo** (las tres ranuras de siempre
 - Los del mismo mundo **se ven solo en las zonas seguras** (la aldea, la guardería, el Santuario y la Feria de las Almas). Ahí se saludan con gestos, pescan juntos y se regalan guita, objetos y materiales. En las zonas peligrosas cada uno pelea con sus propios enemigos.
 - El **chat** es de todo el mundo y se lee desde cualquier zona.
 - Cada mundo tiene **su propio ranking**. Los personajes de los mundos no aparecen en el ranking de amigos.
-- Quien crea el mundo puede **cambiarle el nombre** y **sacar a alguien**. El que sale pierde su personaje de ese mundo y no puede volver a entrar con el código.
+- Quien crea el mundo puede **cambiarle el nombre**, **sacar a alguien** y **borrarlo para todos**. El que sale pierde su personaje de ese mundo y no puede volver a entrar con el código.
 
 Hace falta una cuenta (ver [CLOUD.md](CLOUD.md)) y usa el mismo proyecto de Supabase. Hay que prepararlo una sola vez.
 
@@ -144,6 +144,15 @@ begin
   update public.worlds set banned = array_append(banned, p_user) where id = p_world and not (p_user = any (banned));
 end $$;
 
+-- Desde la v2.67: el creador borra el mundo para todos.
+create or replace function public.delete_world(p_world uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- Solo el creador. Al borrar el mundo se borran en cascada sus miembros, sus partidas y sus regalos.
+  delete from public.worlds where id = p_world and owner = auth.uid();
+  if not found then raise exception 'not_owner'; end if;
+end $$;
+
 create or replace function public.load_world_save(p_world uuid) returns jsonb
 language plpgsql security definer stable set search_path = '' as $$
 begin
@@ -183,11 +192,11 @@ end $$;
 
 revoke execute on function public.world_json(uuid) from public, anon, authenticated;
 revoke execute on function public.is_world_member(text), public.my_worlds(), public.create_world(text, text), public.join_world(text, text),
-  public.rename_world(uuid, text), public.set_world_nick(uuid, text), public.leave_world(uuid), public.kick_member(uuid, uuid),
+  public.rename_world(uuid, text), public.set_world_nick(uuid, text), public.leave_world(uuid), public.kick_member(uuid, uuid), public.delete_world(uuid),
   public.load_world_save(uuid), public.save_world_progress(uuid, text, jsonb, jsonb), public.send_gift(uuid, uuid, jsonb, text, jsonb, jsonb),
   public.claim_gifts(uuid) from public, anon;
 grant execute on function public.is_world_member(text), public.my_worlds(), public.create_world(text, text), public.join_world(text, text),
-  public.rename_world(uuid, text), public.set_world_nick(uuid, text), public.leave_world(uuid), public.kick_member(uuid, uuid),
+  public.rename_world(uuid, text), public.set_world_nick(uuid, text), public.leave_world(uuid), public.kick_member(uuid, uuid), public.delete_world(uuid),
   public.load_world_save(uuid), public.save_world_progress(uuid, text, jsonb, jsonb), public.send_gift(uuid, uuid, jsonb, text, jsonb, jsonb),
   public.claim_gifts(uuid) to authenticated;
 ```
@@ -231,7 +240,26 @@ revoke execute on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
 ```
 
-## 4. Publicar
+## 4. Borrar mundos (v2.67)
+
+Si preparaste los mundos antes de la v2.67, corré esto una vez en **SQL Editor** para que el creador pueda borrar su mundo. Si recién corrés el paso 1, ya está incluido.
+
+```sql
+create or replace function public.delete_world(p_world uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- Solo el creador. Al borrar el mundo se borran en cascada sus miembros, sus partidas y sus regalos.
+  delete from public.worlds where id = p_world and owner = auth.uid();
+  if not found then raise exception 'not_owner'; end if;
+end $$;
+
+revoke execute on function public.delete_world(uuid) from public, anon;
+grant execute on function public.delete_world(uuid) to authenticated;
+```
+
+Mientras no lo corras, **Borrar el mundo** avisa que falta prepararlo; lo demás de los mundos sigue andando.
+
+## 5. Publicar
 
 Subí el juego como siempre. No hay claves nuevas.
 

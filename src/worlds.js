@@ -159,6 +159,8 @@ const handlers = {
     notify({chat: line});
    } else if (event === 'gift' && String(data.to) === me()) Worlds.claim();
    else if (event === 'roster') Worlds.refresh();
+   // El creador borró el mundo: los que están adentro vuelven al inicio.
+   else if (event === 'deleted' && S.world && String(data.u) === String(S.world.owner)) Worlds.gone('deleted');
   }
  },
  presence(name, joins, leaves) {
@@ -193,10 +195,19 @@ const Worlds = Z.Worlds = {
  async rename(id, name) { await rpc('rename_world', {p_world: id, p_name: clean(name, LIMITS.name)}); if (S.world && S.world.id === id) { S.world.name = clean(name, LIMITS.name); if (S.game && S.game.shared) S.game.shared.name = S.world.name; } this.roster(); },
  async setNick(id, nick) { await rpc('set_world_nick', {p_world: id, p_nick: clean(nick, LIMITS.nick)}); if (S.world && S.world.id === id) { S.world.nick = clean(nick, LIMITS.nick); if (S.game) trackPresence(S.game); } this.roster(); },
  async leave(id) { await rpc('leave_world', {p_world: id}); writeCache(id, null); },
+ // Solo el creador: borra el mundo para todos (personajes, progreso y regalos) y el código deja de andar.
+ async remove(id) {
+  await rpc('delete_world', {p_world: id}); writeCache(id, null);
+  if (S.world && S.world.id === id) { if (S.live) S.live.send(mainName(), 'deleted', {u: me()}); this.stop(); }
+ },
+ // El mundo ya no está para vos (lo borraron o te sacaron): se deja de jugar ahí sin intentar guardar.
+ gone(reason) {
+  if (!S.world) return; const {id, name} = S.world; writeCache(id, null); this.stop(); notify({gone: reason, name});
+ },
  async kick(id, user) { await rpc('kick_member', {p_world: id, p_user: user}); if (S.world && S.world.id === id) { S.world.members = S.world.members.filter(m => m.user_id !== user); this.roster(); } },
  // Avisa a los demás que cambió la lista (alguien entró, salió o cambió de nombre).
  roster() { if (S.live && S.world) S.live.send(mainName(), 'roster', {u: me()}); },
- async refresh() { if (!S.world) return; try { const w = (await this.mine()).find(x => x.id === S.world.id); if (w && S.world) { Object.assign(S.world, w); notify('players'); } } catch (_) {} },
+ async refresh() { if (!S.world) return; try { const w = (await this.mine()).find(x => x.id === S.world.id); if (!S.world) return; if (w) { Object.assign(S.world, w); notify('players'); } else this.gone('removed'); } catch (_) {} },
  // Lo que hay para cargar al entrar: la copia sin subir de este dispositivo gana (se jugó sin conexión) y si no, la de la nube.
  async progress(world) {
   const user = me(), cache = readCache(world.id), local = cache && cache.user === user ? cache : null;
