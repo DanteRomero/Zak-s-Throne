@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.69 — 2026-12-08
+* Change
+    - **Los faroles iluminan de verdad:** de noche abren un círculo de luz cálida que deja ver el piso, los vecinos y las casas que tienen alrededor, con un borde tramado en pixel art y un leve temblor de llama. Antes solo se veía un destello encima de la oscuridad.
+    - También iluminan dentro de la Cueva del Eco.
+
 ## v2.68 — 2026-12-08
 * Fix
     - **Los regalos de Navidad y los huevos de Pascua ya no aparecen fuera del mapa:** algunos caían arriba del muro del cementerio, donde no se llega. Ahora solo aparecen adentro de las zonas donde se camina, lejos de los bordes.
@@ -146,8 +151,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
   - La bolsa muestra las piedras, las runas y qué tiene encantado cada arma.
 * Change
   - Las partidas guardadas siguen cargando: arrancan sin piedras ni encantamientos.
-
-## v2.54 — 2026-12-01
-
-* Fix
-  - En la intro, la palabra «JUGAR» queda centrada dentro del botón violeta de la compu.

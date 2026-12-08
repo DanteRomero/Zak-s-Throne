@@ -2397,6 +2397,8 @@
       if(k%3===0){rect(c,px,py-11,2,5,"#8c7347");rect(c,px,py-11,1,1,"#a98d5c");}
     }
   }
+  // Luz de un farol: [radio, cuánto saca de la oscuridad]. Al centro casi toda; se apaga a los 116 píxeles.
+  const LAMP_LIGHT=[[22,.9],[52,.66],[88,.28],[116,0]];
   const ORE_COLORS={
     stone:{base:"#6b6e72",dark:"#3f4247",light:"#9fa2a4"},
     coal:{base:"#5e6064",dark:"#36383d",light:"#8b8d90",spot:"#141518"},
@@ -2610,6 +2612,13 @@
       this.canvas=canvas;this.ctx=Px.install(canvas.getContext("2d",{alpha:false}));
       canvas.width=640;canvas.height=360;this.ctx.imageSmoothingEnabled=false;
       this.background=null;this.worldRef=null;this.camera={x:0,y:0};this.elapsed=0;
+    }
+    // Capa de oscuridad (v2.69): la noche y la sombra de la cueva se pintan acá, los faroles le abren huecos de luz
+    // y recién después se apoya sobre el mundo. Así la luz deja ver el piso y lo que hay alrededor, no solo un destello.
+    darkLayer(W, H) {
+      if (!this.dark || this.dark.width !== W || this.dark.height !== H) { this.dark = document.createElement("canvas"); this.dark.width = W; this.dark.height = H; }
+      const d = this.dark.getContext("2d"); d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = "source-over"; d.globalAlpha = 1; d.imageSmoothingEnabled = false; d.clearRect(0, 0, W, H);
+      return d;
     }
     resize(dynamic = false) {
       const host=this.canvas.parentElement||this.canvas,bounds=host.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
@@ -3017,19 +3026,27 @@
           c.restore();c.globalAlpha=1;
           if(g>.01)Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[120,0],[340,.55]],"#0a0810",g);
         }
-        if(cave>.01)Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[50,0],[162,.18],[270,.6]],"#0d121a",cave*(1-night*.55));
+        const dark=night>.01||cave>.01?this.darkLayer(W,H):null;
+        if(cave>.01)Px.shade(dark,lp.x-ox,lp.y-oy-10,W,H,[[50,0],[162,.18],[270,.6]],"#0d121a",cave*(1-night*.55));
         // Bosque profundo: verde oscuro y cerrado; se ve bien solo cerca tuyo.
         if(game.biome==="forest"){c.fillStyle="rgba(6,30,14,.3)";c.fillRect(0,0,W,H);Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[130,0],[340,.42]],"#03140a");}
         // Tarde: la luz se vuelve dorada desde las 14:00, llega al máximo a las 18:00 y se apaga a las 20:00.
         const sunset=hour<14||hour>=20?0:hour<18?(hour-14)/4:(20-hour)/2;
         // Noche cerrada (v2.32): un azul profundo y, alrededor tuyo, la poca luz que da la luna.
-        if(night>.01){c.fillStyle="rgba(10,14,38,"+(night*.64)+")";c.fillRect(0,0,W,H);Px.shade(c,lp.x-ox,lp.y-oy-10,W,H,[[60,0],[170,.4],[320,.62]],"#03050f",night);}
+        if(night>.01){dark.fillStyle="rgba(10,14,38,"+(night*.64)+")";dark.fillRect(0,0,W,H);Px.shade(dark,lp.x-ox,lp.y-oy-10,W,H,[[60,0],[170,.4],[320,.62]],"#03050f",night);}
+        if(dark){
+          // Cada farol borra la oscuridad a su alrededor, con un borde tramado en pixel art y un temblor de llama.
+          dark.globalCompositeOperation="destination-out";
+          for(const o of objects)if(o.type==="lantern"&&visible(o.x,o.y,LAMP_LIGHT[LAMP_LIGHT.length-1][0]))Px.shade(dark,o.x-ox+o.w/2,o.y-oy-6,W,H,LAMP_LIGHT,"#000000",.92+Math.sin(time*7+o.x)*.05);
+          dark.globalCompositeOperation="source-over";c.drawImage(this.dark,0,0);
+        }
         if(sunset>.01){c.fillStyle="rgba(217,122,69,"+(sunset*.18)+")";c.fillRect(0,0,W,H);}
         redSky();
-        if(cave>.05&&night<=.05)for(const o of objects)if(o.type==="lantern"&&visible(o.x,o.y,60))Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,40,"#f3bc59",cave*(.3+Math.sin(time*7+o.x)*.03));
+        if(cave>.05&&night<=.05)for(const o of objects)if(o.type==="lantern"&&visible(o.x,o.y,60))Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,40,"#f3bc59",cave*(.22+Math.sin(time*7+o.x)*.03));
         if(night>.05)for(const o of objects){
           if(!visible(o.x,o.y,(H*.445)))continue;
-          if(o.type==="lantern")Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,64,"#ffd272",night*.62);
+          // Sobre la luz, un tinte cálido: el piso alrededor del farol se ve amarillento.
+          if(o.type==="lantern"){Px.glow(c,o.x-ox+o.w/2,o.y-oy-6,92,"#ffc860",night*.2);Px.glow(c,o.x-ox+o.w/2,o.y-oy-20,30,"#ffe2a0",night*.5);}
           else if(o.type==="house"){
             const wy=o.y+Math.max(9,o.h*.3)-oy;
             c.globalAlpha=night*.8;Px.glow(c,o.x-ox+o.w/2,wy+8,o.w*.7,"#f2c27a",night*.16);c.globalAlpha=night*.8;

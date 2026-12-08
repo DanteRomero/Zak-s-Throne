@@ -2040,6 +2040,16 @@
         ok(r && s.x >= r.x && s.x <= r.x + r.w && s.y >= r.y && s.y <= r.y + r.h, 'inside ' + s.zone + ' at ' + s.x + ',' + s.y);
         if (s.zone === 'altar') ok(s.y > Z.ALTAR_ZONE.y + 16, 'below the cemetery wall: ' + s.y); }
     }));
+    test('v2.69: at night the lanterns light up the ground around them', () => {
+      const p = fixture('gero', true), weather = Z.weatherAt; Z.FORCE_EVENT = null; if (weather) Z.weatherAt = () => ({kind: 'clear', k: 0});
+      try {
+        game.state = 'playing'; game.cutscene = null; p.playTime = 16 * 60; Object.assign(p, {x: 770, y: 960}); game.biome = 'village';
+        const lamp = game.world.objects.find(o => o.type === 'lantern' && o.x === 887 && o.y === 1090), r = game.renderer, cv = r.canvas;
+        const shade = () => { r.initialized = false; r.draw(game, 0); r.draw(game, 0); const ctx = cv.getContext('2d'), sx = Math.round(lamp.x + lamp.w / 2 - game.camera.x), sy = Math.round(lamp.y + 18 - game.camera.y), d = ctx.getImageData(sx - 6, sy, 12, 10).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; return sum / (d.length / 4); };
+        const lit = shade(), objects = game.world.objects; game.world.objects = objects.filter(o => o.type !== 'lantern'); const dark = shade(); game.world.objects = objects;
+        ok(lit > dark * 1.35, 'ground next to the lantern: ' + Math.round(lit) + ' vs ' + Math.round(dark) + ' without it');
+      } finally { if (weather) Z.weatherAt = weather; }
+    });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };
