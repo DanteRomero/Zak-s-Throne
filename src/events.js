@@ -424,6 +424,8 @@ P.festiveSpot = function () {
  for (let k = 0; k < 60; k++) {
   const x = (w.left || 0) + 40 + Math.random() * (w.width - (w.left || 0) - 80), y = 40 + Math.random() * (Math.max(Z.SURFACE_HEIGHT, 4460) - 80), zone = Z.biomeAt(x, y);
   if (!SPOT_ZONES.includes(zone) || Z.collides(w, x, y, 10) || Math.hypot(x - p.x, y - p.y) < 160) continue;
+  // Tiene que caer adentro del recuadro de su zona: arriba del muro del cementerio el mapa dice «altar», pero ahí no se llega.
+  const r = (w.zones || []).find(z => z.id === zone); if (!r || x < r.x + 24 || x > r.x + r.w - 24 || y < r.y + 24 || y > r.y + r.h - 24) continue;
   if ((this.festiveItems || []).some(i => Math.hypot(i.x - x, i.y - y) < 120)) continue;
   return {x: Math.round(x), y: Math.round(y), zone};
  }

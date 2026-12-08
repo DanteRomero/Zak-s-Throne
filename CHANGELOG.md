@@ -8,6 +8,10 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.68 — 2026-12-08
+* Fix
+    - **Los regalos de Navidad y los huevos de Pascua ya no aparecen fuera del mapa:** algunos caían arriba del muro del cementerio, donde no se llega. Ahora solo aparecen adentro de las zonas donde se camina, lejos de los bordes.
+
 ## v2.67 — 2026-12-07
 * Feature
     - **Borrar un mundo compartido:** el creador tiene «Borrar el mundo» en la pantalla del mundo. Pide confirmar y lo borra para todos: los personajes y el progreso de sus jugadores, los regalos sin abrir y su ranking. El código deja de andar. Las partidas de Solo no se tocan.
@@ -147,10 +151,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 
 * Fix
   - En la intro, la palabra «JUGAR» queda centrada dentro del botón violeta de la compu.
-
-## v2.53 — 2026-12-01
-
-* Feature
-  - En la intro, al tocar «Jugar» la voz misteriosa se ríe de forma malévola antes de que salga el portal.
-* Change
-  - Los diálogos de la intro ya no avanzan solos: esperan a que toques E, Espacio, Enter o la pantalla.

@@ -2034,6 +2034,12 @@
       game.keys.clear(); const kid = w.npcs.find(n => n.name === 'Mica'); Object.assign(kid, {x: p.x, y: p.y, homeX: p.x, homeY: p.y, static: true}); const at = {x: p.x, y: p.y};
       game.move(p, 30, 0, 8); ok(p.x > at.x + 10, 'walks out of a neighbor'); const out = p.x; game.move(p, -30, 0, 8); ok(p.x >= out - .01 || Math.hypot(p.x - kid.x, p.y - kid.y) >= 8 + (kid.radius || 9) - .01, 'but not back into them');
     }));
+    test('v2.68: gifts and eggs only fall where you can walk, never above the cemetery wall', holiday('christmas', () => {
+      fixture('gero', true); advance(.1); const w = game.world; game.festiveItems = [];
+      for (let k = 0; k < 400; k++) { const s = game.festiveSpot(); if (!s) continue; const r = w.zones.find(z => z.id === s.zone);
+        ok(r && s.x >= r.x && s.x <= r.x + r.w && s.y >= r.y && s.y <= r.y + r.h, 'inside ' + s.zone + ' at ' + s.x + ',' + s.y);
+        if (s.zone === 'altar') ok(s.y > Z.ALTAR_ZONE.y + 16, 'below the cemetery wall: ' + s.y); }
+    }));
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };
