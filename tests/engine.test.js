@@ -2157,6 +2157,10 @@
       for (const [name, fn] of [['sword', () => game.hitEnemy(e, 3000, false, false, 'sword')], ['exact', () => game.hitEnemy(e, 400, true)], ['beam', () => game.quietHit(e, 50, 1)]]) { e.frenzy = 0; const calm = lost(fn); e.frenzy = 5; near(lost(fn), calm * .65, name); }
       e.frenzy = 5; e.beamSum = 0; game.quietHit(e, 100, 1); near(e.beamSum, 65, 'the number shown is the real one'); game.enemies = all; const other = guard('triton', TT.plaza.x, TT.plaza.y); other.frenzy = 5; near((() => { const hp = other.hp; game.hitEnemy(other, 100, true); return hp - other.hp; })(), 100, 'only him'); ok(p);
     });
+    test('v2.72: enchantment odds: 10% fire and nature, 5% ice and lightning, and the text says so', () => {
+      const p = fixture('gero'); p.weapon = 'sword'; const e = enemy('capo', p.x + 40, p.y), roll = game.chance, odds = []; game.chance = v => { odds.push(v); return false; };
+      try { for (const [id, want] of [['fire', .1], ['nature', .1], ['ice', .05], ['lightning', .05]]) { odds.length = 0; p.enchant.on.sword = [id]; game.enchantStrike('sword', [e]); equal(odds.join(), String(want), id); ok(Z.ENCHANTS[id].detail.includes(' ' + want * 100 + '% de '), id + ' text'); } } finally { game.chance = roll; }
+    });
     test('v2.70: the altar opens a light blue portal to The land of the gods that cannot be crossed yet', () => {
       temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); const e = game.templeBoss('centaur'); game.enemies = [e]; e.dead = true; e.respawn = 999; place(TT.altar.x, TT.altar.y + 34); advance(.05); equal(game.nearbyAction().item.type, 'taltar'); game.interact(); equal(game.cutscene, null, 'needs the hoof');
       game.questFlags[TF.hoof] = true; game.interact(); equal(game.cutscene && game.cutscene.id, 'godsPortal'); hear(); advance(.1); ok(game.templeFlag('portal') && game.world.templeDoors.altar.open); for (const k of ['defeat_triton', 'defeat_medusa', 'defeat_centaur']) game.questFlags[k] = true; ok(game.templeFlag('hoof'), 'hoof stays');

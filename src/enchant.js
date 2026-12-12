@@ -33,14 +33,14 @@ const E = Z.ENCHANT = {
  passive: {strength: 1.15, endurance: 1.15, armor: 2, health: 1.15, speed: 1.15}
 };
 Z.ENCHANTS = {
- fire: {name: 'Fuego', icon: '🔥', color: '#ff6a2a', light: '#ffd08a', every: 3, chance: .35,
-  detail: 'Cada 3 golpes prende fuego a los enemigos que golpea: 2 s de quemadura, un poco de daño cada 0,5 s. 35% de soltar una ola de fuego hacia adelante que quema todo lo que toca.', passive: '+15% de fuerza'},
- ice: {name: 'Hielo', icon: '❄', color: '#6fd0ff', light: '#e6f8ff', every: 3, chance: .25,
-  detail: 'Cada 3 golpes ralentiza un 50% a los enemigos que golpea durante 2 s. 25% de congelarlos 3 s (a los jefes, 1 s).', passive: '+15% de resistencia y +2 de armadura'},
- nature: {name: 'Naturaleza', icon: '🌿', color: '#4f9a3a', light: '#c8f2a6', every: 3, chance: .35,
-  detail: 'Cada 3 golpes te devuelve un poco de vida de los enemigos que golpea. 35% de que les salgan raíces alrededor que los pinchan y envenenan 3 s.', passive: '+15% de vida máxima'},
- lightning: {name: 'Rayo', icon: '⚡', color: '#ffe066', light: '#fff6c8', every: 5, chance: .25,
-  detail: 'Cada 5 golpes les cae un rayo a los enemigos que golpea: pega fuerte. 25% de soltar una onda eléctrica alrededor tuyo que daña, empuja bien lejos y deja quietos 0,8 s a los enemigos, jefes incluidos (más alcance que la Espada Elemental).', passive: '+15% de velocidad'}
+ fire: {name: 'Fuego', icon: '🔥', color: '#ff6a2a', light: '#ffd08a', every: 3, chance: .1,
+  detail: 'Cada 3 golpes prende fuego a los enemigos que golpea: 2 s de quemadura, un poco de daño cada 0,5 s. 10% de soltar una ola de fuego hacia adelante que quema todo lo que toca.', passive: '+15% de fuerza'},
+ ice: {name: 'Hielo', icon: '❄', color: '#6fd0ff', light: '#e6f8ff', every: 3, chance: .05,
+  detail: 'Cada 3 golpes ralentiza un 50% a los enemigos que golpea durante 2 s. 5% de congelarlos 3 s (a los jefes, 1 s).', passive: '+15% de resistencia y +2 de armadura'},
+ nature: {name: 'Naturaleza', icon: '🌿', color: '#4f9a3a', light: '#c8f2a6', every: 3, chance: .1,
+  detail: 'Cada 3 golpes te devuelve un poco de vida de los enemigos que golpea. 10% de que les salgan raíces alrededor que los pinchan y envenenan 3 s.', passive: '+15% de vida máxima'},
+ lightning: {name: 'Rayo', icon: '⚡', color: '#ffe066', light: '#fff6c8', every: 5, chance: .05,
+  detail: 'Cada 5 golpes les cae un rayo a los enemigos que golpea: pega fuerte. 5% de soltar una onda eléctrica alrededor tuyo que daña, empuja bien lejos y deja quietos 0,8 s a los enemigos, jefes incluidos (más alcance que la Espada Elemental).', passive: '+15% de velocidad'}
 };
 Z.ENCHANT_ORDER = Object.keys(Z.ENCHANTS);
 Z.STONES = {

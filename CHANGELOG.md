@@ -8,6 +8,10 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.72 — 2026-12-12
+* Change
+    - **Los efectos por suerte de los encantamientos salen menos:** la ola de Fuego y las raíces de Naturaleza pasan del 35% al 10%; el congelamiento de Hielo y la onda eléctrica de Rayo, del 25% al 5%. Los efectos fijos, cada 3 o 5 golpes, siguen igual.
+
 ## v2.71 — 2026-12-12
 * Change
     - **Arco de Centauro y Tridente del Tritón:** el espíritu del Centauro y la ola con pirañas ahora salen el 5% de las veces (antes, 10%). La Cabeza de Medusa sigue igual.
@@ -126,9 +130,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
   - La piedra mágica musgosa la suelta un caníbal el 3% de las veces (antes, el 10%).
 * Fix
   - Al comprar o vender en una tienda, la lista se queda donde estabas en vez de volver al principio.
-
-## v2.57 — 2026-12-02
-
-* Change
-  - **Las tiendas de las fechas especiales cuestan el doble:** Papá Noel, el Conejo de Pascua y la Parca piden el doble de regalos, huevos, dulces y almas por todo lo que cambian. Por ejemplo, el Yeti sale 120 regalos y el Báculo de necromancia, 1600 dulces y 12 almas.
-  - Lo que ya cambiaste se queda en tu partida, y lo que tenés juntado no se toca.
