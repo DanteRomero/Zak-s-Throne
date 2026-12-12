@@ -824,7 +824,7 @@
         go.disabled = !has; const acts = el('div','bag-actions'); acts.append(go); card.append(acts); amulets.append(card);
       });
       parent.append(amulets);
-      bagTiles(parent,'Armas',p.weapons.map(w => [WEAPON_ICONS[w] || Zak.WEAPON_TYPES[w].icon || '⚔',Zak.WEAPON_TYPES[w].name,w === 'elemental' ? 'forjada' : Zak.WEAPON_TYPES[w].event ? 'de ' + Zak.WEAPON_TYPES[w].event : 'nivel ' + (p.weaponLevels[w] || 1)]),'');
+      bagTiles(parent,'Armas',p.weapons.map(w => [WEAPON_ICONS[w] || Zak.WEAPON_TYPES[w].icon || '⚔',Zak.WEAPON_TYPES[w].name,w === 'elemental' ? 'forjada' : Zak.WEAPON_TYPES[w].trophy ? 'trofeo ' + Zak.WEAPON_TYPES[w].trophy : Zak.WEAPON_TYPES[w].event ? 'de ' + Zak.WEAPON_TYPES[w].event : 'nivel ' + (p.weaponLevels[w] || 1)]),'');
       const armor = p.armorTier ? Zak.ARMORS[p.armorTier] : null;
       bagTiles(parent,'Equipo y herramientas',[
         [armor ? armor.icon : '🛡',armor ? armor.name : 'Armadura',armor ? '+' + armor.armor + ' armadura' : 'sin armadura',!armor],
@@ -895,9 +895,9 @@
   function renderWeapons() {
     const bar = $('weapon-bar'); bar.replaceChildren(); const list = shownWeapons(); weaponsDrawn = list.join();
     list.forEach(id => {
-      const index = (Zak.WEAPON_ORDER || WEAPONS).indexOf(id), definition = Zak.WEAPON_TYPES[id], slot = button('', () => game.equip(id),'weapon-slot');
-      slot.dataset.weapon = id; slot.title = definition.name + ' (' + (index + 1) + ') · ' + definition.description;
-      slot.setAttribute('aria-label',slot.title); slot.append(el('kbd','',index + 1),el('span','',weaponIcon(id)),el('span','ammo',''),el('i','weapon-recharge')); bar.append(slot);
+      const key = Zak.weaponKey ? Zak.weaponKey(id) : String((Zak.WEAPON_ORDER || WEAPONS).indexOf(id) + 1), definition = Zak.WEAPON_TYPES[id], slot = button('', () => game.equip(id),'weapon-slot');
+      slot.dataset.weapon = id; slot.title = definition.name + ' (' + key + ') · ' + definition.description;
+      slot.setAttribute('aria-label',slot.title); slot.append(el('kbd','',key),el('span','',weaponIcon(id)),el('span','ammo',''),el('i','weapon-recharge')); bar.append(slot);
     });
   }
   // Los estados (clima, mascota, efectos) van justo debajo del panel del jugador, o de la barra del jefe si está en esa columna.
@@ -1015,6 +1015,8 @@
   }
   // Qué está por hacer el jefe, en pocas palabras y con la forma de esquivarlo.
   function bossWarning(boss) {
+    // Los jefes del templo sagrado traen sus avisos (temple-bosses.js).
+    const temple = Zak.templeWarning && Zak.templeWarning(boss); if (temple) return temple; if (temple === '') return '';
     if (boss.rain) return '¡LLUVIA DE CUCHILLOS! RODÁ (CTRL) · ' + boss.rain.hits + ' DE 5 TE NOQUEA';
     if (boss.telegraph > 0) return boss.type === 'capo' ? '¡VA A EMBESTIR! RODÁ (CTRL)' : boss.kind === 'tail' ? '¡COLAZO! ALEJATE O RODÁ (CTRL)' : '¡VENENO! RODÁ (CTRL)';
     if (boss.yielding) return game.exitPortal ? 'PORTAL A LA ALDEA · ' + Math.ceil(game.exitPortal.time) + ' s' : 'ZAK DEJA DE PELEAR';

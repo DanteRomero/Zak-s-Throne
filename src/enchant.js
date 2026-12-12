@@ -238,7 +238,7 @@ Object.assign(P, {
   this.awakenStone(kind, 'event'); return true;
  },
  /* ---------- Golpes encantados ---------- */
- weaponDamage(w) { const stats = this.stats(), weapon = Z.WEAPON_TYPES[w] || Z.WEAPON_TYPES.fists; return stats.power * weapon.damageMultiplier * stats.damageMultiplier * this.weaponLevelMultiplier(w); },
+ weaponDamage(w = this.player.weapon) { const stats = this.stats(), weapon = Z.WEAPON_TYPES[w] || Z.WEAPON_TYPES.fists; return stats.power * weapon.damageMultiplier * stats.damageMultiplier * this.weaponLevelMultiplier(w); },
  // Un golpe que conectó con un arma encantada: los efectos alcanzan a todos los que tocó ese golpe.
  enchantStrike(w, targets) {
   const list = this.weaponAway(w) ? [] : this.weaponEnchants(w); if (!list.length || !targets.length) return;

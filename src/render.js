@@ -712,7 +712,7 @@
     const ready = !(p.attackCooldown > 0) && !(p.stunned > 0) && !(p.weapon === "stone" && !p.stoneAmmo), color = ready ? "#ffe9a8" : "#b9ae8c", dark = "#2a2118", alpha = ready ? .55 : .3;
     const stroke = (shape, width, tone) => { c.strokeStyle = tone; c.lineWidth = width; c.beginPath(); shape(); c.stroke(); };
     c.save(); c.globalAlpha = alpha;
-    if (p.weapon === "bow" || p.weapon === "stone") {
+    if (p.weapon === "bow" || p.weapon === "stone" || weapon.bow) {
       const path = game.attackPath(), length = Math.hypot(path.x1 - path.x0, path.y1 - path.y0), line = () => { c.moveTo(path.x0, path.y0); c.lineTo(path.x1, path.y1); };
       stroke(line, 4, dark); stroke(line, 2, color);
       if (ready && length > 0) { const d = (time * 170) % length; rect(c, path.x0 + dx * d - 1, path.y0 + dy * d - 1, 3, 3, "#ffffff"); }
@@ -2133,6 +2133,8 @@
     moonEyes=e.stats?.bloodMoon===true;
     if(e.type==="capo"||e.type==="yarara") return drawBoss(c,e,time);
     if(BIG_BOSSES[e.type]) return drawBigBoss(c,e,time);
+    // Los jefes del templo sagrado (temple-art.js).
+    if(Z.drawTempleBoss&&Z.drawTempleBoss(c,e,time))return;
     const x=Math.round(e.x), y=Math.round(e.y);
     const speed=e.alert?14:7, wave=Math.sin(time*speed+x), active=e.moving!==false;
     const walk=active?Math.round(wave):0, bob=active&&Math.abs(wave)>.75&&e.type!=="snake"&&e.type!=="worm"&&e.type!=="bat"?-1:!active&&Math.sin(time*2+x)>.7?1:0;
@@ -2756,6 +2758,8 @@
         // Manchones de trébol para cortar la repetición del pasto.
         if((zone==="village"||zone==="weeds")&&hash(x,y,44)>.94&&!onPath(x+6,y+6))for(let k=0;k<5;k++){const px=x+2+hash(k,x,y)*10,py=y+2+hash(k,y,x)*10;rect(c,px,py,2,1,"#8fae62");rect(c,px+1,py+1,1,1,"#527440");}
       }
+      // Zonas con dibujo propio (el templo sagrado, en temple-art.js).
+      if(Z.paintTemple)Z.paintTemple(c);
       const paths=world.paths||[{x:735,y:500,w:62,h:1300},{x:180,y:940,w:1550,h:65}];
       for(const path of paths){
         const {x,y,w,h}=path;
@@ -2849,7 +2853,7 @@
       for(const o of objects)if(!FLOOR.includes(o.type)&&visible(o.x+o.w/2,o.y+o.h/2,Math.max(o.w||0,o.h||0)+80))renderables.push({y:o.y+o.h,kind:"object",data:o});
       for(const npc of world.npcs||[])if(visible(npc.x,npc.y,50))renderables.push({y:npc.y,kind:"npc",data:npc});
       // El Rey Mago se dibuja aunque esté fuera de la vista mientras tira el láser: si un rayo llega a la pantalla, se ve.
-      for(const e of game.enemies||[])if(!e.dead&&visible(e.x,e.y,e.act&&e.act.id==="laser"?(Z.LASER_LENGTH||420):35))renderables.push({y:e.y,kind:"enemy",data:e});
+      for(const e of game.enemies||[])if(!e.dead&&visible(e.x,e.y,e.act&&e.act.id==="laser"?(Z.LASER_LENGTH||420):Z.isTempleBoss&&Z.isTempleBoss(e)?260:35))renderables.push({y:e.y,kind:"enemy",data:e});
       // En el recorrido de la intro la cámara muestra otras zonas: el jugador no aparece.
       if(game.player&&!menu&&!(scene&&scene.hidePlayer))renderables.push({y:p.y,kind:"player",data:p});
       if(!menu)for(const s of game.spirits||[])if(visible(s.x,s.y,30))renderables.push({y:s.y+14,kind:"spirit",data:s});
@@ -2859,10 +2863,12 @@
       // Los nombres de los vecinos se dibujan al final, en blanco con contorno negro: así no los tapa nadie y se leen sobre la nieve o el empedrado.
       const names=[];
       for(const item of renderables){
+        // Petrificado: el mismo dibujo, pero de piedra (temple-sprites.js).
+        Px.tint=(item.kind==="player"||item.kind==="enemy")&&item.data.petrified>0&&Z.stoneTint||null;
         if(item.kind==="object"){
           const o=item.data;
           const hiding=p.x>o.x-18&&p.x<o.x+o.w+18&&p.y<o.y+o.h&&p.y>o.y-40;
-          c.globalAlpha=!menu&&hiding&&["tree","house","arch","cliff","pillar","deadtree","zakthrone","wall"].includes(o.type)?.62:1;
+          c.globalAlpha=!menu&&hiding&&["tree","house","arch","cliff","pillar","deadtree","zakthrone","wall","tcolumn","tstatue","tdoor"].includes(o.type)?.62:1;
           drawObject(c,o,time);c.globalAlpha=1;
         }else if(item.kind==="enemy")drawEnemy(c,item.data,time);
         else if(item.kind==="spirit")drawSpirit(c,item.data,time);
@@ -2888,6 +2894,7 @@
             for(let k=0;k<6;k++){const a=k*Math.PI/3+time*5,r=14+(1-glow)*12;c.globalAlpha=glow;rect(c,Math.round(p.x+Math.cos(a)*r),Math.round(p.y-12+Math.sin(a)*r*.8),2,2,"#fff1b8");}c.globalAlpha=1;}
         }
       }
+      Px.tint=null;
       for(const [name,x,y] of names)Px.text(c,name,x,y,"#ffffff",6,"center","#000000",true);
       if(p.fishing&&!menu){
         // Caña, línea y corcho: cuando pica, el corcho se hunde y salta el aviso.
@@ -3218,13 +3225,13 @@
         const shrink=progress<.25?1:Math.max(.05,1-(progress-.25)/.75);c.globalAlpha=1;
         if(progress<.7){
           c.save();c.translate(Math.round(x),Math.round(y));Px.scale=shrink;Px.mode="flash";
-          if(body.dir==="left")c.scale(-1,1);
-          if(BIG_BOSSES[body.type])bigBossBody(c,body,time,0);else if(body.type==="capo"||body.type==="yarara")bossBody(c,body,time,0);else enemyBody(c,body,time,0,x);
+          if(body.faceLeft===undefined?body.dir==="left":body.faceLeft)c.scale(-1,1);
+          if(Z.templeBossBody&&Z.templeBossBody(c,body,time,0)){/* temple-art.js */}else if(BIG_BOSSES[body.type])bigBossBody(c,body,time,0);else if(body.type==="capo"||body.type==="yarara")bossBody(c,body,time,0);else enemyBody(c,body,time,0,x);
           Px.mode=null;Px.scale=1;c.restore();
         }
-        const count=BIG_BOSSES[body.type]?26:12,height=BIG_BOSSES[body.type]?40:14,tint=SHARD[body.type]||"#e9e2cc";
+        const big=BIG_BOSSES[body.type]||(Z.isTempleBoss&&Z.isTempleBoss(body)),count=big?26:12,height=big?40:14,tint=SHARD[body.type]||Z.ENEMY_TYPES[body.type]?.color||"#e9e2cc";
         for(let k=0;k<count;k++){
-          const a=hash(k,Math.floor(e.seed||0),6)*Math.PI*2,speed=14+hash(k,3,Math.floor(e.seed||0))*(BIG_BOSSES[body.type]?56:28),s=hash(k,9)>.6?3:2;
+          const a=hash(k,Math.floor(e.seed||0),6)*Math.PI*2,speed=14+hash(k,3,Math.floor(e.seed||0))*(big?56:28),s=hash(k,9)>.6?3:2;
           c.globalAlpha=Math.max(0,1-progress*progress);
           rect(c,x+Math.cos(a)*speed*progress,y-height+Math.sin(a)*speed*.7*progress+progress*progress*height*1.5,s,s,k%3?tint:"#ffffff");
         }
@@ -3256,16 +3263,16 @@
   Z.Renderer=Renderer;Z.drawPortal=drawPortal;Z.drawPortrait=drawPortrait;Z.drawCharacter=drawCharacter;Z.drawEnemy=drawEnemy;Z.drawSmithPortrait=drawSmithPortrait;Z.drawNpc=drawNpc;Z.dialogLines=dialogLines;
   Renderer.drawPortrait=drawPortrait;
   // Pinceles compartidos con los módulos que dibujan cosas nuevas (compañeros, clima, medallas y cartas).
-  Z.Draw={ambientCells,AMBIENT_CELL,P,hash,rect,poly,sprite,shadow,heart,pixelText,blob,eye,tone,box,dogBody,tuft,flower,zoneAt,isCaveZone,enemyBody,drawEnemy};
+  Z.Draw={ambientCells,AMBIENT_CELL,P,hash,rect,poly,sprite,shadow,heart,pixelText,blob,eye,tone,box,dogBody,tuft,flower,zoneAt,isCaveZone,enemyBody,drawEnemy,limb,crescent,ghost};
   // Retrato de un enemigo para el bestiario: normal, con la luna roja (ojos rojos) o en silueta (todavía no lo venciste).
-  const PORTRAIT_SCALE={rat:4.4,snake:4,spider:4,bat:3.6,dog:3.6,book:3.6,worm:3,thief:3,skeleton:3,archer:3,mage:2.8,imp:3,shadow:2.8,mimic:3.2,armor:2.2,gargoyle:2.4,capo:2.3,yarara:2,vampire:1.6,cerbero:1.3,golem:1.3,archmage:1.6,zak:1.1};
+  const PORTRAIT_SCALE={rat:4.4,snake:4,spider:4,bat:3.6,dog:3.6,book:3.6,worm:3,thief:3,skeleton:3,archer:3,mage:2.8,imp:3,shadow:2.8,mimic:3.2,armor:2.2,gargoyle:2.4,capo:2.3,yarara:2,vampire:1.6,cerbero:1.3,golem:1.3,archmage:1.6,zak:1.1,triton:1.45,medusa:1.5,centaur:1.3};
   const PORTRAIT_FLOOR={bat:.66,book:.66,gargoyle:.86};
-  Z.drawEnemyPortrait=function(canvas,type,{moon=false,silhouette=false,time=0}={}){
+  Z.drawEnemyPortrait=function(canvas,type,{moon=false,silhouette=false,time=0,zoom=1}={}){
     const c=canvas.getContext("2d"),W=canvas.width,H=canvas.height;c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
     const def=Z.ENEMY_TYPES[type];if(!def)return;
     const layer=document.createElement("canvas");layer.width=W;layer.height=H;const l=layer.getContext("2d");l.imageSmoothingEnabled=false;
     const e={id:"portrait-"+type,type,x:0,y:0,homeX:0,homeY:0,dir:"down",walk:0,moving:false,dead:false,hp:1,maxHp:1,level:1,stats:{bloodMoon:!!moon},alert:false,provoked:false,act:null,telegraph:0,dash:0,stun:0,charm:0,latched:0,hitFlash:0,aimX:0,aimY:1,life:0,cd:{},shield:0,seated:false,yielding:null,pose:null,air:false,lift:0,rain:null,special:0,cooldown:0,backoff:0};
-    const k=(PORTRAIT_SCALE[type]||2)*Math.min(W,H)/150,before=Px.scale,prev=currentGame;
+    const k=(PORTRAIT_SCALE[type]||2)*zoom*Math.min(W,H)/150,before=Px.scale,prev=currentGame;
     l.save();l.translate(Math.round(W/2),Math.round(H*(PORTRAIT_FLOOR[type]||.9)));l.scale(k,k);
     try{currentGame=null;drawEnemy(l,e,time);}catch(_){ }finally{currentGame=prev;Px.scale=before;Px.mode=null;l.restore();}
     if(silhouette){l.globalCompositeOperation="source-in";l.fillStyle="#0b0d10";l.fillRect(0,0,W,H);l.globalCompositeOperation="source-over";}

@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.69**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.70**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -29,7 +29,7 @@ En **Solo**, **Juego nuevo** empieza una partida independiente sin borrar las tr
 | Usar el objeto elegido / cambiar de objeto | F / G |
 | Bolsa y amuletos | B |
 | Pescar (con la caña) | E al lado de una laguna; E otra vez cuando pica |
-| Cambiar arma | 1 a 9 (de la 6 a la 9, las de las fechas especiales); también sus botones |
+| Cambiar arma | 1 a 9 (de la 6 a la 9, las de las fechas especiales); Z, X y V, las de los jefes del templo; también sus botones |
 | Ficha y mejoras | C |
 | Diario de viaje | J |
 | Medallas | L |
@@ -87,6 +87,7 @@ Los guardados se conservan en el almacenamiento local del navegador usado para j
 - **Yuyos:** pastos altos, serpientes y ratas. Acá se encuentra la espada y Paco recibe su bonificación de Campesino. En el rincón noreste anida **La Yarará Madre**. La valla del límite con la aldea llega hasta arriba de todo: al nido se llega por el camino de los yuyos.
 - **Cueva Profunda (Nvl 2):** se baja por la escalera del fondo noroeste de la Cueva del Eco; **hace falta una antorcha y haber vencido al Capo**. Está a oscuras: ves lo que alumbra la antorcha. Hay murciélagos, arañas, hierro y oro, y **no crecen hierbas medicinales**. En su extremo sureste baja otra escalera, custodiada por **El Chupasangre**.
 - **Las Entrañas (Nvl 3):** pocos gusanos de tierra, enterrados hasta que te acercás, las únicas vetas de diamante y **El Gólem Minero**.
+- **El templo sagrado:** debajo de Las Entrañas, detrás de una puerta de piedra escondida (ver **El templo sagrado**). Está lleno de luz y de agua cristalina. Tiene la entrada y tres salas amplias: la de las aguas en el medio, la de las estatuas a la derecha y la del altar circular a la izquierda.
 - **Altar del gobernante:** un cementerio al oeste de la aldea; se entra por el portón al final de la calle principal. Lo pueblan esqueletos con escudo y esqueletos arqueros. **Cerbero** custodia el altar de ofrendas.
 - **Dimensión de Zak:** el portal del altar lleva acá. Para volver, el **portal verde** del Santuario (dice «A CASA») te deja en la plaza de Palihue City; también se sale venciendo o perdiendo contra Zak. Las ofrendas se gastan una sola vez: **el portal queda prendido para siempre** y lo podés volver a cruzar, salvo mientras **Cerbero** esté vivo (se ve rojo y no deja pasar). Tiene cinco partes, con el mismo estilo oscuro y violeta del trono:
   - **Santuario** (zona segura): el portal verde de salida y una fuente que, como el pozo de la aldea, devuelve la vida y la energía y apaga las quemaduras, y además te llena botellas de **agua bendita** hasta tener 2. Ahí vaga **Ánima**, un alma que tiene un pedido.
@@ -102,7 +103,7 @@ Los guardados se conservan en el almacenamiento local del navegador usado para j
   - **Árboles frutales:** bananeros, mangos y cocoteros. Con **E** juntás 2 bananas, 1 mango o 1 coco; el árbol vuelve a dar a los **2 minutos**.
   - **Un mono para domesticar**, al **fondo** del bosque: lo más lejos de la entrada, en el rincón de arriba a la izquierda. Ver **Compañeros**.
 
-Las bajadas custodiadas no se abren mientras su jefe esté vivo; si reaparece mientras estás abajo, subir siempre se puede. Los enemigos vuelven a aparecer después de **35 segundos**; el Capo y la Yarará, después de **3 minutos**; el Chupasangre, de 4; el Gólem, de 5; y Cerbero, de 10.
+Las bajadas custodiadas no se abren mientras su jefe esté vivo; si reaparece mientras estás abajo, subir siempre se puede. Los enemigos vuelven a aparecer después de **35 segundos**; el Capo y la Yarará, después de **3 minutos**; el Chupasangre, de 4; el Gólem, de 5; Cerbero, de 10; y los tres jefes del templo sagrado, de 60.
 
 Al quedar noqueado volvés a la aldea. Si te vence un chorro aparece «Uhh... este gil me sacó guita»… y es literal: un chorro o el Capo se llevan el **30%** de tus monedas. Cualquier otra derrota cuesta el **10%**. Si Zak te ejecuta, perdés toda la guita, los materiales y las ofrendas (ver [El Trono de Zak](#el-trono-de-zak)).
 
@@ -501,9 +502,27 @@ Al vencerlo, Zak no muere: vuelve al trono, dice «Dejémoslo acá y volvé a tu
 
 **Revancha: Zak furioso.** Una vez que lo venciste, cada vez que abrís la puerta del trono elegís entre la pelea de siempre y la **revancha**: Zak viene furioso, con **50% más de vida**, hace todo **un 30% más rápido** y suelta más guita. El tiempo de la revancha no pisa tu Récord Zak: va a su propio ranking, **Revancha Zak**.
 
+### El templo sagrado
+
+Se llega después de vencer a Zak. **Don Ramón**, en la plaza de la aldea, te cuenta de los tres dioses y te da un **mapa** y una **gema dorada** (quedan en la bolsa). En Las Entrañas la gema brilla más cuanto más cerca estás: justo debajo del Gólem la mina tiembla y se abre la puerta.
+
+| Jefe | Dónde | Vida | Fuerza | Velocidad | Suelta (la primera vez) |
+| --- | --- | ---: | ---: | ---: | --- |
+| El Tritón | La sala de las aguas | 11700 | 32 | 82 | Tridente del Tritón y Escama real, que abre la puerta derecha |
+| Medusa | La sala de las estatuas | 13260 | 32 | 62 | Cabeza de Medusa y Cascabel de Medusa, que abre la puerta izquierda |
+| El Centauro | La sala del altar | 19500 | 36 | 64 | Arco de Centauro y Pezuña de Centauro, que abre el portal |
+
+Vuelven a los **60 minutos**. Los diálogos y lo que sueltan son solo de la primera vez. Las reliquias no se gastan: quedan en la bolsa.
+
+- **El Tritón:** al entrar levanta paredes de agua y no se puede salir hasta terminar la pelea; si te noquea, recupera toda la vida. Cada **15 segundos** cambia entre pelear de lejos y de cerca. *Bala burbuja*: seguida y sin aviso. *Oleada*: una ola con pirañas que te muerden 5 s. *Colazo*: en abanico, empuja. *Estocada*: una línea hacia adelante, tarda en salir, pega fuerte y desangra 5 s. *Escudo de agua*: 3 s sin recibir daño. *Inundación*: 8 s en los que vos vas casi a la mitad de velocidad y él más rápido.
+- **Medusa:** aparece cuando llegás al medio de la sala. *Arañazo*: dos zarpazos hacia adelante. *Colazo*: daña bastante y empuja. *Abrazo*: te aprieta y te lastima hasta que te soltás tocando atacar **12 veces** (o a los 7 s). *Mirada firme*: primero se aleja y después tira un rayo en un abanico ancho que te **petrifica 5 s**; petrificado recibís la mitad del daño, y no te abraza hasta un rato después. Se esquiva rodando. Cuando cae, el personaje le corta la cabeza.
+- **El Centauro:** *Flechazo*: envenena 2 s; otra flecha vuelve a empezar la cuenta, sin acumularse. *Embestida*: se prepara 1 s, pega fuerte y aturde. *Patada*: de cerca, muy seguida, empuja. *Frenesí*: 9 s con un 25% más de daño y todo mucho más rápido.
+
+Con la Pezuña, el **altar circular** abre un portal celeste a **La tierra de los dioses**. Por ahora no se puede cruzar.
+
 ## La historia
 
-La aventura sigue una historia en seis capítulos, desde que caés en Palihue City hasta el trono de Zak. El recuadro del diario, a la derecha de la pantalla, dice en qué capítulo estás y qué hacer ahora; el diario (J) tiene la historia completa. Los capítulos que todavía no empezaste se ven como «???».
+La aventura sigue una historia en nueve capítulos, desde que caés en Palihue City hasta el portal a La tierra de los dioses. El recuadro del diario, a la derecha de la pantalla, dice en qué capítulo estás y qué hacer ahora; el diario (J) tiene la historia completa. Los capítulos que todavía no empezaste se ven como «???».
 
 | Capítulo | Lo que hay que hacer |
 | --- | --- |
@@ -513,8 +532,11 @@ La aventura sigue una historia en seis capítulos, desde que caés en Palihue Ci
 | 4 · El guardián del altar | Vencer a Cerbero y dejar las cinco ofrendas |
 | 5 · La dimensión de Zak | Vencer al Rey Mago |
 | 6 · El trono | Vencer a Zak y cruzar su portal |
+| 7 · Los tres dioses | Hablar con Don Ramón y encontrar la puerta escondida con la gema |
+| 8 · El templo sagrado | Vencer al Tritón, a Medusa y al Centauro |
+| 9 · La tierra de los dioses | Abrir el portal celeste en el altar circular |
 
-Al cruzar el portal de Zak por primera vez caés en la aldea y no en tu casa: Zak se ríe y te dice que esta es tu nueva dimensión. Por ahora no hay salida, y la historia queda en «Continuará…»; todo lo demás se sigue jugando. Terminar un capítulo también cuenta los anteriores, aunque te hayas salteado algún paso. Los objetivos del diario que no son de la historia (la primera compra, el herrero, el bestiario, la Espada Elemental) siguen en el diario con su guita.
+Al cruzar el portal de Zak por primera vez caés en la aldea y no en tu casa: Zak se ríe y te dice que esta es tu nueva dimensión. Ahí la historia sigue con Don Ramón, que tiene un **!** sobre la cabeza. Con el portal celeste abierto queda en «Continuará…»; todo lo demás se sigue jugando. Terminar un capítulo también cuenta los anteriores, aunque te hayas salteado algún paso. Los objetivos del diario que no son de la historia (la primera compra, el herrero, el bestiario, la Espada Elemental) siguen en el diario con su guita.
 
 Las partidas guardadas arrancan en el capítulo que les toca. Quien ya había vencido a Zak ve el final la próxima vez que cruce su portal.
 
@@ -689,16 +711,19 @@ Los ataques empujan a perros, serpientes y ratas; las ratas prendidas deben term
 | Espada Elemental | El Taller | Fuerza ×4,5, el mayor alcance cuerpo a cuerpo; golpea en abanico; se forja con 5 Piedras Elementales y materiales |
 | ❄ Lanzanieves | Papá Noel (Navidad) | A distancia, fuerza ×1,1; frena a la mitad 2,5 s |
 | 🔨 Martillo de chocolate | El Conejo de Pascua | Fuerza ×4 en abanico, lento; aturde 0,8 s a los enemigos comunes |
+| 🏹 Arco de Centauro | El Centauro | A distancia, fuerza ×3,4; cada flecha envenena 2 s, cada 3 tiros salen dos flechas y 10% de las veces aparece el espíritu del Centauro 5 s: embiste, aturde y patea |
+| 🔱 Tridente del Tritón | El Tritón | Fuerza ×8,5 en un área recta larga, un 75% más lento; cada 3 golpes desangra 2 s y 10% de las veces suelta una ola en abanico que empuja y deja pirañas 5 s |
+| 🐍 Cabeza de Medusa | Medusa | Mantené atacar: un rayo en abanico que pega 8 veces por segundo. Después de 5 s seguidos frena a la mitad durante 3 s, y cada 10 s seguidos tiene un 10% de petrificar 5 s (petrificados también reciben daño) |
 | ☠ Guadaña de la Parca | La Parca (Halloween) | Fuerza ×4 en un abanico largo; devuelve el 3% del daño como vida |
 | 💀 Báculo de necromancia | La Parca (Halloween) | A distancia, fuerza ×1,5; cada 5 minutos levanta 3 esqueletos que pelean 30 s |
 
-Las armas de las fechas especiales no tienen niveles ni se encantan, y se ven en la barra solo cuando las tenés.
+Las armas de las fechas especiales y las tres de los jefes del templo sagrado no tienen niveles ni se encantan, y se ven en la barra solo cuando las tenés.
 
 Se interpretó «aumenta el daño en un ×0,5» como **50% adicional**, por lo que la espada multiplica por **1,5**.
 
 ### Encantamientos
 
-Se encantan en la **mesa mágica**, arriba a la derecha de la Biblioteca del Rey Mago: el arco, la espada, la piedra y la Espada Elemental. Los puños no, y las armaduras tampoco. Cada arma lleva hasta **dos** encantamientos distintos.
+Se encantan en la **mesa mágica**, arriba a la derecha de la Biblioteca del Rey Mago: el arco, la espada, la piedra y la Espada Elemental. Los puños, las armaduras y las armas de los jefes del templo, no. Cada arma lleva hasta **dos** encantamientos distintos.
 
 | | Primer encantamiento | Segundo encantamiento |
 | --- | --- | --- |
@@ -748,6 +773,10 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/enchant.js`: los encantamientos de armas, las piedras mágicas, la mesa mágica y Baltasar.
 - `src/events.js`: las fechas especiales (Navidad y Año Nuevo, Pascuas y Halloween): el calendario, los regalos, huevos, dulces y almas, las tiendas, los encargos de la Parca, los moáis, los diálogos, las armas, armaduras y mascotas de cada fecha, y la planta alta de La guardería.
 - `src/events-art.js`: los dibujos de las fechas especiales: arbolito, nieve, disfraces, moáis, el fantasmita rebelde, las mascotas y las armas.
+- `src/temple.js`: el templo sagrado (mapa, puertas, reliquias, portal), la charla de Don Ramón y las escenas.
+- `src/temple-bosses.js`: el Tritón, Medusa y el Centauro: sus ataques y lo que sueltan.
+- `src/temple-weapons.js`: el Arco de Centauro, el Tridente del Tritón y la Cabeza de Medusa.
+- `src/temple-art.js` y `src/temple-sprites.js`: los dibujos del templo y de las escenas, y los de los jefes y las armas.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
@@ -771,7 +800,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 293 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 311 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 

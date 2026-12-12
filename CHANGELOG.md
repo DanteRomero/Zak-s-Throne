@@ -8,6 +8,19 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.70 — 2026-12-12
+* Feature
+    - **La historia sigue después de Zak:** tres capítulos nuevos. Don Ramón (tiene un **!** arriba) te cuenta que él también lo enfrentó, quiénes son los tres dioses y de dónde salió Zak, y te da un mapa y una gema dorada.
+    - **Una puerta escondida en Las Entrañas:** la gema brilla más cuanto más te acercás. Justo debajo del Gólem la mina tiembla y se abre.
+    - **El templo sagrado:** una zona nueva llena de luz, agua, cascadas y columnas, con una entrada y tres salas amplias. Las de los costados están cerradas y se abren con las reliquias que sueltan los jefes, que no se gastan.
+    - **Tres jefes nuevos: el Tritón, Medusa y el Centauro,** cada uno con sus ataques, sus diálogos la primera vez y su lugar en el bestiario. Vuelven a los 60 minutos.
+    - **Tres armas nuevas,** una de cada jefe: Arco de Centauro (Z), Tridente del Tritón (X) y Cabeza de Medusa (V). No se encantan ni se mejoran en El Taller.
+    - **El portal a La tierra de los dioses:** se abre en el altar circular del templo. Es celeste y todavía no se puede cruzar.
+* Change
+    - La escena final después de vencer a Zak ahora te manda a hablar con Don Ramón.
+* Fix
+    - **El contragolpe usa el daño del arma que tenés en la mano:** antes siempre pegaba con el de los puños.
+
 ## v2.69 — 2026-12-08
 * Change
     - **Los faroles iluminan de verdad:** de noche abren un círculo de luz cálida que deja ver el piso, los vecinos y las casas que tienen alrededor, con un borde tramado en pixel art y un leve temblor de llama. Antes solo se veía un destello encima de la oscuridad.
@@ -132,22 +145,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
   - Las partidas guardadas siguen cargando: arrancan sin regalos, huevos, dulces ni almas.
 * Fix
   - **Láser reloj del Rey Mago:** al final gira menos de la mitad de rápido que antes. Los rayos miden 420 píxeles y se dibujan aunque el mago quede fuera de la pantalla: ya no pegan rayos que no se ven.
-
-## v2.55 — 2026-12-01
-
-* Feature
-  - **Encantamientos de armas:** en la mesa mágica, arriba a la derecha de la Biblioteca del Rey Mago (donde están los libros y los duendes), se encantan el arco, la espada, la piedra y la Espada Elemental. Los puños no, y las armaduras tampoco. Hasta dos encantamientos por arma, y nunca el mismo dos veces.
-  - **Primer encantamiento:** el arma al nivel máximo (la Espada Elemental no tiene niveles), ◉ 10.000 y la piedra mágica del encantamiento. La dejás en la mesa y la retirás a los 5 minutos.
-  - **Segundo encantamiento:** ◉ 15.000, la piedra y una runa de combinación. Tarda 7 minutos.
-  - Mientras el arma está en la mesa no la podés usar: en la barra de armas se ve apagada. El tiempo es real, así que corre aunque cierres el juego. Cuando está lista, te avisa.
-  - **🔥 Fuego:** cada 3 golpes prende fuego a los enemigos que golpea, 2 s, con daño cada 0,5 s. 35% de soltar una ola de fuego que va lejos hacia adelante y quema todo lo que toca. Pasiva: +15% de fuerza.
-  - **❄ Hielo:** cada 3 golpes ralentiza un 50% a los enemigos que golpea, 2 s. 25% de congelarlos 3 s (a los jefes, 1 s). Pasiva: +15% de resistencia y +2 de armadura.
-  - **🌿 Naturaleza:** cada 3 golpes te devuelve un poco de vida de los enemigos que golpea. 35% de que les crezcan raíces que los pinchan y envenenan 3 s. Pasiva: +15% de vida máxima.
-  - **⚡ Rayo:** cada 5 golpes les cae un rayo a los enemigos que golpea. 25% de soltar una onda eléctrica que daña y empuja lejos a los de alrededor, con más alcance que la Espada Elemental. Pasiva: +15% de velocidad.
-  - Las armas que pegan a varios enemigos les aplican el efecto a todos los de ese golpe. Las pasivas cuentan mientras tengas el arma encantada en la mano.
-  - **Piedras mágicas:** la apagada sale un 10% de las veces al picar una veta de cristal arcano en el Patio de las Gárgolas. Se prende volcánica (60%) si te pega una bola de fuego del Rey Mago, ártica (60%) si te congela, y relámpago siempre que te cae un rayo. La musgosa la suelta un caníbal el 10% de las veces. Cada una tiene su animación.
-  - **Baltasar, el hechicero:** frente a una carpa de la Feria de las Almas. Saca un encantamiento por ◉ 2.500 en 5 minutos, vende la runa de combinación (◉ 4.000) y despierta una piedra apagada: bajás 10 magos y le pagás ◉ 10.000. Sale fuego, hielo o naturaleza, al azar.
-  - **10 medallas nuevas:** una por cada piedra que se prende sola (la del rayo es de oro), otra por la que despierta Baltasar, por el primer encantamiento, por un arma con dos, por todas las armas encantadas, por todas con dos y por sacar un encantamiento.
-  - La bolsa muestra las piedras, las runas y qué tiene encantado cada arma.
-* Change
-  - Las partidas guardadas siguen cargando: arrancan sin piedras ni encantamientos.

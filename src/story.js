@@ -25,10 +25,23 @@ const STORY = Z.STORY = [
   steps: ['archmage']},
  {id: 'trono', title: 'El trono',
   summary: 'Zak te espera sentado en su trono. Si le ganás, quizás te devuelva a casa.',
-  steps: ['zak', {id: 'home', title: 'De vuelta a casa', detail: 'Vencé a Zak y cruzá el portal que abre antes de que se cierre.', done: game => !!game.questFlags[ENDING_FLAG]}]}
+  steps: ['zak', {id: 'home', title: 'De vuelta a casa', detail: 'Vencé a Zak y cruzá el portal que abre antes de que se cierre.', done: game => !!game.questFlags[ENDING_FLAG]}]},
+ // v2.70: después de Zak. El mapa, las charlas y el templo están en temple.js.
+ {id: 'dioses', title: 'Los tres dioses',
+  summary: 'Zak no se murió ni te devolvió a casa. En la aldea hay alguien que lo enfrentó mucho antes que vos, y que pasó años averiguando quién es en realidad.',
+  steps: [{id: 'ramon', title: 'Lo que sabe Don Ramón', detail: 'Hablá con Don Ramón en la plaza de la aldea. Dice que él también se enfrentó a Zak.', done: game => !!game.questFlags.story_temple_map},
+   {id: 'puerta', title: 'La gema sabe', detail: 'Bajá a Las Entrañas con la gema dorada y buscá justo debajo del Gólem: cuanto más brilla, más cerca estás.', done: game => !!game.questFlags.story_temple_secret}]},
+ {id: 'templo', title: 'El templo sagrado',
+  summary: 'La puerta escondida da a un templo lleno de luz y de agua cristalina. Nadie llegó hasta acá en años, y los que lo cuidan no quieren visitas.',
+  steps: [{id: 'triton', title: 'La sala de las aguas', detail: 'Subí por el templo y vencé al Tritón. Su Escama real abre la puerta de la derecha.', done: game => !!game.questFlags.defeat_triton},
+   {id: 'medusa', title: 'La sala de las estatuas', detail: 'Cruzá la puerta derecha y vencé a Medusa. Su cascabel abre la puerta de la izquierda.', done: game => !!game.questFlags.defeat_medusa},
+   {id: 'centaur', title: 'El guardián del altar circular', detail: 'Cruzá la puerta izquierda y vencé al Centauro que custodia el altar.', done: game => !!game.questFlags.defeat_centaur}]},
+ {id: 'portal', title: 'La tierra de los dioses',
+  summary: 'Las reliquias de los tres guardianes tiemblan cuando te acercás al altar circular. Don Ramón tenía razón: hay una forma de llegar al mundo de los dioses.',
+  steps: [{id: 'abrir', title: 'El portal celeste', detail: 'Usá el altar circular, en la sala izquierda del templo, para abrir el portal a La tierra de los dioses.', done: game => !!game.questFlags.story_temple_portal}]}
 ];
 // Lo que se ve cuando terminaste todos los capítulos que hay por ahora.
-Z.STORY_END = {title: 'Tu nueva dimensión', text: 'Zak no te devolvió a casa: esta es tu nueva dimensión. Por ahora no hay salida. Seguí explorando, ayudá a los vecinos y volvé a desafiarlo cuando quieras.'};
+Z.STORY_END = {title: 'El portal celeste', text: 'El portal a La tierra de los dioses está abierto, pero todavía no te deja cruzar. Del otro lado esperan Mera y Laro, y la historia completa de Zaktral. Mientras tanto, los guardianes del templo vuelven cada hora.'};
 const LINES = Z.STORY_LINES = {
  what: '¡¿Qué?! Pero esta no es mi dimensión… ¡No me llevó a mi casa!',
  laugh: 'JA, JA, JA…',
@@ -45,7 +58,7 @@ Z.SCENES.storyEnding = {steps: [
  {at: T.what, skip: true, run(s) { this.say(s, heroName(this), LINES.what); wait(s); }},
  {at: T.laugh, skip: true, run(s) { this.say(s, 'Zak', LINES.laugh); Object.assign(s.line, {voice: 'zak', quiet: true}); wait(s); this.sound.play('laugh'); this.shake(2, 1.2); }},
  {at: T.zak, skip: true, run(s) { this.say(s, 'Zak', LINES.zak); s.line.voice = 'zak'; wait(s); this.sound.play('thunder'); this.shake(5, .6); s.flashAt = s.t; s.flashColor = '130,50,220'; }},
- {at: T.end, skip: true, run() { this.endCutscene(); this.updateStory(); this.emit('toast', {message: '✦ ' + Z.STORY_END.title + '. Continuará…'}); }}
+ {at: T.end, skip: true, run() { this.endCutscene(); this.updateStory(); this.emit('toast', {message: '✦ Esta es tu nueva dimensión… Don Ramón te está mirando desde la plaza. Parece que quiere contarte algo.'}); }}
 ], tick(s) {
  // Mientras habla, mira para los dos lados buscando su casa.
  const l = s.line; if (l && l.speaker !== 'Zak' && s.t < T.laugh) this.player.dir = Math.floor(s.t * 1.6) % 2 ? 'left' : 'right';
@@ -118,7 +131,7 @@ UI.journalSections = [...(UI.journalSections || []), (parent, back, blocks) => {
  const {el, button} = Z.UI, card = button('', () => showStory(game, back), 'journal-story');
  const label = st.finished ? 'CONTINUARÁ…' : 'CAPÍTULO ' + st.current.number + ' DE ' + st.total;
  card.append(el('span', 'journal-story-label', '📜 HISTORIA · ' + label), el('strong', '', st.finished ? Z.STORY_END.title : st.current.title),
-  el('small', '', st.finished ? 'Por ahora no hay salida. Seguí explorando.' : 'Ahora: ' + st.next.title + ' — ' + st.next.detail));
+  el('small', '', st.finished ? 'Todavía no se puede cruzar. Seguí explorando.' : 'Ahora: ' + st.next.title + ' — ' + st.next.detail));
  card.setAttribute('aria-label', 'Historia · ' + label); parent.insertBefore(card, blocks);
 }];
 })();

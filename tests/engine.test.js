@@ -2009,17 +2009,18 @@
       equal(st.current.id, 'altar', 'chapter 4'); equal(st.next.id, 'cerbero'); ok(!toasts.some(t => /Capítulo/.test(t)), 'no chapter toasts on load');
       ok(game.questFlags.story_done_tierra && game.questFlags.claimed_bow && !game.questFlags.story_done_altar);
     });
-    test('v2.64: crossing Zak\'s portal the first time plays the ending; after that the story says to be continued', () => {
+    test('v2.64: crossing Zak\'s portal the first time plays the ending; after that the story sends you to Don Ramón', () => {
       const p = fresh('gero', true); game.enterThrone(); game.finishCutscene(); const zak = game.enemies.find(e => e.type === 'zak'); zak.life = 2; game.hitEnemy(zak, 1e9, true);
       zak.x = Z.THRONE_SPOTS.seat.x; zak.y = Z.THRONE_SPOTS.seat.y; advance(3.5); Object.assign(p, {x: game.exitPortal.x, y: game.exitPortal.y}); advance(.05);
       equal(game.biome, 'village'); ok(game.cutscene && game.cutscene.id === 'storyEnding', 'ending scene');
       const said = []; for (let guard = 0; game.cutscene && guard < 40; guard++) { const l = game.cutscene.line; if (l && !said.includes(l.text)) said.push(l.text); advance(.1); game.advanceCutscene(true); }
       ok(!game.cutscene, 'scene ends'); ok(said.includes(Z.STORY_LINES.what) && said.includes(Z.STORY_LINES.zak), 'both lines');
-      const st = game.story(); ok(st.finished); equal(st.current, null); ok(game.questFlags.story_done_trono);
+      const st = game.story(); ok(!st.finished); equal(st.current.id, 'dioses', 'v2.70: the story goes on'); equal(st.next.id, 'ramon'); ok(game.questFlags.story_done_trono);
       game.enterThrone(); game.finishCutscene(); const z2 = game.enemies.find(e => e.type === 'zak'); z2.life = 2; game.hitEnemy(z2, 1e9, true);
       z2.x = Z.THRONE_SPOTS.seat.x; z2.y = Z.THRONE_SPOTS.seat.y; advance(3.5); Object.assign(p, {x: game.exitPortal.x, y: game.exitPortal.y}); advance(.05);
       equal(game.biome, 'village'); equal(game.cutscene, null, 'only once');
-      const save = game.snapshot(); game.restore(save, 1); ok(game.story().finished, 'saved');
+      const save = game.snapshot(); game.restore(save, 1); equal(game.story().current.id, 'dioses', 'saved');
+      for (const k of ['story_temple_map', 'story_temple_secret', 'defeat_triton', 'defeat_medusa', 'defeat_centaur', 'story_temple_portal']) game.questFlags[k] = true; ok(game.story().finished && game.story().current === null, 'to be continued');
     });
     test('v2.64: someone who beat Zak before the story existed gets the ending the next time they cross his portal', () => {
       const p = fresh('gero', true); game.questFlags.defeat_zak = true; ok(!game.story().finished);
@@ -2049,6 +2050,132 @@
         const lit = shade(), objects = game.world.objects; game.world.objects = objects.filter(o => o.type !== 'lantern'); const dark = shade(); game.world.objects = objects;
         ok(lit > dark * 1.35, 'ground next to the lantern: ' + Math.round(lit) + ' vs ' + Math.round(dark) + ' without it');
       } finally { if (weather) Z.weatherAt = weather; }
+    });
+    // v2.70: el templo sagrado, sus tres jefes y sus tres armas.
+    const TF = Z.TEMPLE_FLAGS, TT = Z.TEMPLE, TB = Z.TEMPLE_BOSSES;
+    const temple = (id = 'gero', flags = []) => {
+      const p = fixture(id, true); game.state = 'playing'; game.cutscene = null; Z.FORCE_EVENT = null; game.questFlags.defeat_zak = true; game.questFlags.story_scene_ending = true;
+      for (const k of flags) game.questFlags[TF[k]] = true; p.level = 50; Object.assign(p.stats, {health: 100, strength: 60, speed: 20, endurance: 60}); p.hp = game.stats().maxHealth; game.syncTemple(); return p;
+    };
+    const place = (x, y) => { Object.assign(game.player, {x, y}); game.biome = Z.biomeAt(x, y); };
+    const hear = (max = 90) => { const said = []; for (let g = 0; game.cutscene && g < max; g++) { const l = game.cutscene.line; if (l && !said.includes(l.text)) said.push(l.text); advance(.1); game.advanceCutscene(true); } return said; };
+    // Un jefe del templo listo para pelear, quieto y con todos los ataques en espera.
+    const guard = (type, x, y) => { const e = game.templeBoss(type); game.enemies = [e]; Object.assign(e, {x, y, hp: e.maxHp, act: null, lurking: false, emerge: 1, awake: true, latched: 0}); e.cd = {ready: 1}; for (const k of Object.keys(TB[type])) e.cd[k] = 99; e.mode = 'far'; e.modeTime = 99; e.side = 1; e.sideTime = 9; e.frenzy = 0; return e; };
+    const untilTrue = (fn, seconds = 12) => { for (let k = 0; k < seconds * 60; k++) { if (fn()) return true; game.update(1 / 60); } return fn(); };
+    test('v2.70: after Zak, Don Ramón tells about the three gods, with a pause before Zaktral, and gives the map and the gem', () => {
+      const p = temple(); ok(Z.ramonCalls(game), 'he calls you'); const n = game.world.npcs.find(m => m.id === 'neighbor-0'); place(n.x + 24, n.y); game.talkTo(n);
+      equal(game.cutscene && game.cutscene.id, 'ramonGods'); let silence = false; const said = [];
+      for (let g = 0; game.cutscene && g < 900; g++) { const l = game.cutscene.line; if (l && said[said.length - 1] !== l.text) said.push(l.text); if (!l && /^Y por último/.test(said[said.length - 1] || '')) silence = true; advance(.1); if (l && l.wait) game.advanceCutscene(); }
+      ok(!game.cutscene, 'ends'); const at = re => said.findIndex(t => re.test(t)); ok(at(/^Mera/) > 0 && at(/^Laro/) > at(/^Mera/) && at(/^Y por último/) === at(/^Laro/) + 1 && at(/^Zaktral/) === at(/^Y por último/) + 1, 'order: ' + said.length); ok(silence, 'dramatic pause');
+      ok(at(/La tierra del olvido/) > 0 && at(/no le gustaba compartir/) > 0); ok(game.templeFlag('map') && !Z.ramonCalls(game)); equal(game.story().next.id, 'puerta');
+      const save = game.snapshot(); game.restore(save, 1); ok(game.templeFlag('map'), 'saved'); ok(p);
+    });
+    test('v2.70: before beating Zak there is no map and no hidden door', () => {
+      const p = fixture('gero', true); game.state = 'playing'; game.cutscene = null; const X = Z.TEMPLE_SECRET; ok(!Z.ramonCalls(game)); game.enemies = []; place(X.cx, X.cy - 6); advance(.5);
+      equal(game.cutscene, null); equal(game.gemGlow(), 0); ok(!game.world.templeDoors.secret.open); const a = game.nearbyAction(); ok(!a || a.item.type !== 'tsecret'); ok(p);
+    });
+    test('v2.70: in the lowest mine the gem shines more and more, and right below the Golem the stone door opens', () => {
+      temple('gero', ['map']); const X = Z.TEMPLE_SECRET, golem = game.world.enemySpawns.find(s => s.type === 'golem'); ok(Math.abs(golem.x - X.cx) < 60 && golem.y < X.cy, 'below the golem'); game.enemies = [];
+      place(X.cx - 300, X.cy - 40); equal(game.biome, 'cave3'); const far = game.gemGlow(); place(X.cx - 70, X.cy - 10); const close = game.gemGlow(); ok(far > 0 && close > far, far + ' ' + close);
+      place(X.cx, X.cy - 14); advance(.1); equal(game.cutscene && game.cutscene.id, 'templeDoor'); advance(6); ok(!game.cutscene && game.world.templeDoors.secret.open);
+      equal(game.nearbyAction().item.type, 'tsecret'); game.interact(); advance(1.5); ok(Z.isTemple(game.biome), game.biome); equal(game.biome, 'temple');
+      const out = game.world.objects.find(o => o.temple && o.type === 'stairs'); place(out.x + out.w / 2, out.y - 8); advance(.1); equal(game.nearbyAction().item, out); game.interact(); advance(1.5); equal(game.biome, 'cave3', 'and back');
+    });
+    test('v2.70: the side rooms are closed until you bring each relic, and the relics are never used up', () => {
+      temple('gero', ['map', 'secret', 'triton']); const d = game.world.templeDoors; game.enemies = []; ok(d.left.solid && d.right.solid);
+      place(d.right.x - 12, d.right.y + 34); const x0 = game.player.x; game.move(game.player, 60, 0, 8); ok(game.player.x < d.right.x, 'blocked'); game.player.x = x0; game.interact(); ok(!d.right.open, 'needs the scale');
+      game.questFlags[TF.scale] = true; ok(/Escama real/.test(game.nearbyAction().label)); game.interact(); ok(d.right.open && !d.right.solid); ok(game.templeFlag('scale'), 'scale stays');
+      for (let k = 0; k < 40; k++) game.move(game.player, 4, 0, 8); equal(Z.biomeAt(game.player.x, game.player.y), 'templeright');
+      place(d.left.x + d.left.w + 12, d.left.y + 34); game.interact(); ok(!d.left.open, 'the scale does not open it'); game.questFlags[TF.rattle] = true; game.interact(); ok(d.left.open && game.templeFlag('rattle'));
+      const save = game.snapshot(); game.restore(save, 1); ok(game.world.templeDoors.left.open && game.world.templeDoors.right.open && game.templeFlag('scale') && game.templeFlag('rattle'), 'saved');
+    });
+    test('v2.70: the Triton talks only the first time, closes the room with water and opens it when he falls', () => {
+      temple('gero', ['map', 'secret']); const e = game.templeBoss('triton'), w = game.world.templeDoors.water; game.enemies = [e]; place(TT.plaza.x, TT.plaza.y + 120); advance(.1);
+      equal(game.cutscene && game.cutscene.id, 'tritonIntro'); const said = hear(); ok(said.some(t => /mundo de los dioses/.test(t))); ok(game.tritonFight && w.every(o => o.solid), 'water walls');
+      const p = game.player; p.x = TT.stairs.x + 44; p.y = TT.mid.y + TT.mid.h - 30; e.cd = {ready: 1}; for (let k = 0; k < 30; k++) game.move(p, 0, 4, 8); ok(Z.biomeAt(p.x, p.y) === 'templemid', 'cannot leave');
+      game.hitEnemy(e, 1e9, true); ok(e.dead && !game.tritonFight && w.every(o => !o.solid), 'water goes down'); ok(p.weapons.includes('trident') && game.templeFlag('scale')); equal(Z.ENEMY_TYPES.triton.respawn, 3600);
+      // Vuelve: sin charla y sin repetir el tridente.
+      const count = p.weapons.length; e.dead = false; e.hp = e.maxHp; place(TT.plaza.x, TT.plaza.y + 120); advance(.1); equal(game.cutscene, null, 'no talk'); ok(game.tritonFight); game.hitEnemy(e, 1e9, true); equal(p.weapons.length, count); equal(p.weapons.filter(x => x === 'trident').length, 1);
+    });
+    test('v2.70: leaving or getting knocked out resets the Triton fight', () => {
+      temple('gero', ['map', 'secret', 'triton']); const e = guard('triton', TT.plaza.x, TT.plaza.y - 70); place(TT.plaza.x, TT.plaza.y + 120); advance(.1); ok(game.tritonFight); e.hp = 10;
+      place(TT.entry.x + 200, TT.entry.y + 200); advance(.1); ok(!game.tritonFight); equal(e.hp, e.maxHp, 'healed'); ok(game.world.templeDoors.water.every(o => !o.solid));
+    });
+    test('v2.70: Triton attacks: bubble, wave with piranhas for 5 s, tail, thrust that bleeds, 3 s shield and flood', () => {
+      const p = temple('gero', ['map', 'secret', 'triton']); Math.random = () => .99; place(TT.plaza.x, TT.plaza.y + 60); const e = guard('triton', TT.plaza.x, TT.plaza.y - 60); game.startTritonFight(); const full = () => { p.hp = game.stats().maxHealth; p.shove = null; };
+      e.cd.bubble = 0; ok(untilTrue(() => game.projectiles.some(s => s.type === 'tbubble')), 'bubble'); let hp = p.hp; ok(untilTrue(() => p.hp < hp), 'bubble hits'); const bubble = hp - p.hp; game.projectiles = [];
+      full(); place(TT.plaza.x, TT.plaza.y + 60); e.x = TT.plaza.x; e.y = TT.plaza.y - 60; e.cd.bubble = 99; e.cd.wave = 0; ok(untilTrue(() => game.templeWaves.length), 'wave'); ok(TB.triton.wave.cd > TB.triton.piranhas.time, 'cooldown longer than the piranhas'); ok(untilTrue(() => p.piranhas), 'piranhas'); hp = p.hp; advance(4.9); ok(p.piranhas && p.hp < hp); advance(.3); equal(p.piranhas, null); const bites = hp - p.hp; hp = p.hp; advance(1); near(p.hp, hp); ok(bites > 0);
+      full(); e.x = p.x; e.y = p.y - 40; e.mode = 'near'; e.cd.tail = 0; const y = p.y; hp = p.hp; ok(untilTrue(() => p.hp < hp), 'tail'); ok(hp - p.hp > bubble, 'a bit more than the bubble'); advance(.3); ok(p.y > y + 20, 'pushed'); e.act = null;
+      full(); e.x = p.x; e.y = p.y - 70; e.cd.tail = 99; e.cd.thrust = 0; hp = p.hp; ok(untilTrue(() => p.bleed), 'thrust bleeds'); ok(hp - p.hp > bubble * 1.8, 'hits hard'); equal(p.bleed.source, 'triton'); p.bleed = null; e.act = null; e.cd.thrust = 99;
+      e.hp = e.maxHp * .5; e.cd.shield = 0; advance(.05); ok(e.shield > 2.8 && e.shield <= 3); hp = e.hp; game.hitEnemy(e, 5000); equal(e.hp, hp, 'shield'); advance(3.05); game.hitEnemy(e, 500); ok(e.hp < hp, 'shield ends');
+      const speed = game.stats().moveSpeed; e.cd.flood = 0; ok(untilTrue(() => game.flood > 0), 'flood'); advance(.05); near(game.stats().moveSpeed, speed * TB.triton.flood.slow, 'slower'); ok(TB.triton.flood.speed > 1 && TB.triton.swap === 15);
+      e.mode = 'far'; e.modeTime = 15; for (const k of Object.keys(e.cd)) if (k !== 'ready') e.cd[k] = 99; advance(14.8); equal(e.mode, 'far'); advance(.4); equal(e.mode, 'near', 'changes every 15 s');
+    });
+    test('v2.70: Medusa appears at the middle, talks once, and gives her head with the beheading scene', () => {
+      const p = temple('gero', ['map', 'secret', 'triton', 'scale', 'right']), e = game.templeBoss('medusa'); game.enemies = [e]; place(TT.statues.x - 190, TT.statues.y); advance(.3); ok(e.lurking, 'hidden'); game.hitEnemy(e, 100); equal(e.hp, e.maxHp);
+      place(TT.statues.x - 60, TT.statues.y); advance(.1); equal(game.cutscene && game.cutscene.id, 'medusaIntro'); ok(hear().some(t => /No debiste entrar/.test(t))); ok(untilTrue(() => e.emerge >= 1)); ok(Z.ENEMY_TYPES.medusa.base.health > Z.ENEMY_TYPES.triton.base.health && Z.ENEMY_TYPES.medusa.base.speed < Z.ENEMY_TYPES.triton.base.speed && Z.ENEMY_TYPES.medusa.base.strength === Z.ENEMY_TYPES.triton.base.strength);
+      game.hitEnemy(e, 1e9, true); advance(.05); equal(game.cutscene && game.cutscene.id, 'medusaEnd'); advance(5); ok(!game.cutscene); ok(p.weapons.includes('medusahead') && game.templeFlag('rattle'));
+      e.dead = false; e.hp = e.maxHp; e.lurking = undefined; place(TT.statues.x - 60, TT.statues.y); advance(.1); equal(game.cutscene, null, 'no talk again'); untilTrue(() => e.emerge >= 1); game.hitEnemy(e, 1e9, true); advance(.05); equal(game.cutscene && game.cutscene.id, 'medusaEnd', 'the scene repeats'); advance(5); equal(p.weapons.filter(w => w === 'medusahead').length, 1); equal(Z.ENEMY_TYPES.medusa.respawn, 3600);
+    });
+    test('v2.70: Medusa attacks: scratches, tail, a hug you escape by mashing attack, and a gaze that petrifies 5 s', () => {
+      const p = temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa']); Math.random = () => .99; place(TT.statues.x, TT.statues.y + 40); const e = guard('medusa', TT.statues.x, TT.statues.y); const full = () => { p.hp = game.stats().maxHealth; p.shove = null; };
+      e.cd.scratch = 0; let hp = p.hp; ok(untilTrue(() => p.hp < hp), 'scratch'); const scratch = hp - p.hp; e.act = null; e.cd.scratch = 99;
+      full(); e.x = p.x; e.y = p.y - 40; e.cd.tail = 0; hp = p.hp; const y = p.y; ok(untilTrue(() => p.hp < hp), 'tail'); ok(hp - p.hp > scratch); advance(.3); ok(p.y > y + 25, 'pushed'); e.act = null;
+      full(); e.x = p.x; e.y = p.y - 60; e.cd.tail = 99; e.cd.hug = 0; ok(untilTrue(() => e.act && e.act.id === 'squeeze'), 'hug'); hp = p.hp; advance(1.1); ok(p.hp < hp && p.grabbed > 0, 'squeezes'); for (let k = 0; k < TB.medusa.hug.presses; k++) ok(game.struggle()); advance(.05); ok(!(p.grabbed > 0) && (!e.act || e.act.id !== 'squeeze'), 'free'); ok(e.cd.hug > 10);
+      full(); e.act = null; e.cd.hug = 0; e.cd.gaze = 0; advance(.05); equal(e.act.id, 'backoff', 'steps back first'); ok(untilTrue(() => p.petrified > 0), 'petrified'); ok(p.petrified > 4.9 && p.petrified <= 5); ok(e.cd.hug > 5, 'no hug for a while'); const x = p.x; game.keys.add('d'); advance(2); near(p.x, x, 'cannot move'); advance(3.2); ok(!(p.petrified > 0)); advance(.3); ok(p.x > x, 'moves again'); game.keys.clear();
+    });
+    test('v2.70: the Centaur guards the altar, talks once and gives his bow and his hoof', () => {
+      const p = temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left']), e = game.templeBoss('centaur'); game.enemies = [e]; place(TT.altar.x + 120, TT.altar.y + 60); advance(.1);
+      equal(game.cutscene && game.cutscene.id, 'centaurIntro'); const said = hear(); ok(said.includes('Fuera…') || said.includes('Fuera...')); ok(said.some(t => /Estoy cansado de que me echen/.test(t))); for (const t of ['triton', 'medusa']) ok(Z.ENEMY_TYPES.centaur.base.health > Z.ENEMY_TYPES[t].base.health * 1.3);
+      game.hitEnemy(e, 1e9, true); ok(p.weapons.includes('centaurbow') && game.templeFlag('hoof')); e.dead = false; e.hp = e.maxHp; advance(.1); equal(game.cutscene, null); game.hitEnemy(e, 1e9, true); equal(p.weapons.filter(w => w === 'centaurbow').length, 1); equal(Z.ENEMY_TYPES.centaur.respawn, 3600);
+    });
+    test('v2.70: Centaur attacks: jade arrow with 2 s of poison that restarts, charge that stuns, kick that pushes and frenzy', () => {
+      const p = temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); Math.random = () => .99; place(TT.altar.x, TT.altar.y + 190); const e = guard('centaur', TT.altar.x, TT.altar.y + 60); const full = () => { p.hp = game.stats().maxHealth; p.shove = null; p.stunned = 0; };
+      e.cd.arrow = 0; ok(untilTrue(() => p.poison), 'arrow'); equal(p.poison.source, 'centaur'); ok(p.poison.time <= 2 && p.poison.time > 1.9); game.projectiles = []; e.cd.arrow = 99; advance(1.5); const dmg = p.poison.damage; game.jadePoison(dmg); near(p.poison.time, 2, 'restarts'); near(p.poison.damage, dmg, 'does not stack'); advance(2.1); equal(p.poison, null);
+      full(); e.act = null; e.x = p.x; e.y = p.y - 110; e.cd.charge = 0; let hp = p.hp; ok(untilTrue(() => p.hp < hp), 'charge'); ok(p.stunned > 1, 'stunned'); const charge = hp - p.hp; e.act = null; e.cd.charge = 99;
+      full(); e.x = p.x; e.y = p.y - 35; e.cd.kick = 0; hp = p.hp; const y = p.y; ok(untilTrue(() => p.hp < hp), 'kick'); const kick = hp - p.hp; ok(charge > kick); advance(.3); ok(p.y > y + 15, 'pushed');
+      e.act = null; e.cd.kick = 99; e.cd.frenzy = 0; ok(untilTrue(() => e.frenzy > 0), 'frenzy'); full(); p.hp = game.stats().maxHealth; hp = p.hp; game.templeHit(e, TB.centaur.kick.damage); const mad = hp - p.hp; e.frenzy = 0; full(); hp = p.hp; game.templeHit(e, TB.centaur.kick.damage); ok(mad > hp - p.hp, 'frenzy hits harder'); equal(TB.centaur.frenzy.damage, 1.25);
+    });
+    test('v2.70: the altar opens a light blue portal to The land of the gods that cannot be crossed yet', () => {
+      temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); const e = game.templeBoss('centaur'); game.enemies = [e]; e.dead = true; e.respawn = 999; place(TT.altar.x, TT.altar.y + 34); advance(.05); equal(game.nearbyAction().item.type, 'taltar'); game.interact(); equal(game.cutscene, null, 'needs the hoof');
+      game.questFlags[TF.hoof] = true; game.interact(); equal(game.cutscene && game.cutscene.id, 'godsPortal'); hear(); advance(.1); ok(game.templeFlag('portal') && game.world.templeDoors.altar.open); for (const k of ['defeat_triton', 'defeat_medusa', 'defeat_centaur']) game.questFlags[k] = true; ok(game.templeFlag('hoof'), 'hoof stays');
+      const toasts = []; game.onEvent = (t, d) => { if (t === 'toast') toasts.push(d.message); }; place(TT.altar.x, TT.altar.y + 20); game.interact(); advance(1); equal(game.biome, 'templeleft', 'does not cross'); ok(toasts.some(t => /no te deja cruzar/.test(t)));
+    });
+    test('v2.70: Centaur Bow: more damage, poisons 2 s, twin arrows every 3 shots and a 10% spirit that stuns and kicks for 5 s', () => {
+      const p = fixture('gero'); p.weapons.push('centaurbow'); p.weapon = 'centaurbow'; p.stats.strength = 30; const roll = game.chance; let odds = []; game.chance = v => { odds.push(v); return false; };
+      try {
+        ok(Z.WEAPON_TYPES.centaurbow.damageMultiplier > Z.WEAPON_TYPES.bow.damageMultiplier * 1.5); const shots = []; for (let k = 0; k < 6; k++) { game.projectiles = []; p.attackCooldown = 0; ok(game.attack({x: 1, y: 0})); shots.push(game.projectiles.length); } equal(shots.join(), '1,1,2,1,1,2'); ok(odds.includes(.1), 'ten percent');
+        const e = enemy('capo', p.x + 60, p.y); e.hp = e.maxHp = 1e7; game.projectiles = []; p.attackCooldown = 0; game.attack({x: 1, y: 0}); ok(untilTrue(() => e.jadePoison, 2), 'poison'); near(e.jadePoison.time, 2); const hp = e.hp; e.stun = 9; advance(2.1); ok(e.hp < hp && !e.jadePoison, 'ticks');
+        game.projectiles = []; e.stun = 0; game.callCentaur(); ok(untilTrue(() => e.stun > 1, 2), 'stuns'); const before = e.hp; advance(2); ok(e.hp < before, 'kicks'); advance(3.2); equal(game.centaurSpirit, null, '5 seconds');
+      } finally { game.chance = roll; }
+    });
+    test('v2.70: Triton\'s Trident: hits harder than the Elemental Sword but slower, bleeds every 3 hits and a 10% wave with piranhas', () => {
+      const p = fixture('gero'); p.weapons.push('trident', 'elemental'); p.weapon = 'trident'; const roll = game.chance, odds = []; game.chance = v => { odds.push(v); return false; };
+      try {
+        ok(Z.WEAPON_TYPES.trident.damageMultiplier > Z.WEAPON_TYPES.elemental.damageMultiplier); p.attackCooldown = 0; game.attack({x: 1, y: 0}); const slow = p.attackCooldown; p.attackCooldown = 0; p.weapon = 'elemental'; game.attack({x: 1, y: 0}); ok(slow > p.attackCooldown * 1.4, 'slower'); p.weapon = 'trident'; ok(odds.includes(.1));
+        const e = enemy('capo', p.x + 50, p.y); e.hp = e.maxHp = 1e7; e.stun = 99; const bled = []; game.tridentHits = 0; for (let k = 0; k < 6; k++) { e.gash = null; p.attackCooldown = 0; game.attack({x: 1, y: 0}); bled.push(e.gash ? 1 : 0); } equal(bled.join(), '0,0,1,0,0,1'); near(e.gash.time, 2); advance(2.1); equal(e.gash, null);
+        const rat = enemy('thief', p.x + 60, p.y + 20); rat.hp = rat.maxHp = 1e7; rat.stun = 99; const x = rat.x; game.tridentWave(1, 0); advance(.6); ok(rat.piranhas && e.piranhas, 'piranhas'); ok(rat.x > x + 20, 'pushed'); const hp = rat.hp; advance(4.4); ok(rat.hp < hp); advance(.7); ok(!rat.piranhas, '5 seconds');
+      } finally { game.chance = roll; }
+    });
+    test('v2.70: Medusa\'s Head: continuous fan, slows by half after 5 s for 3 s and a 10% roll every 10 s to petrify', () => {
+      const p = fixture('gero'); p.weapons.push('medusahead'); p.weapon = 'medusahead'; p.stats.strength = 30; const roll = game.chance, odds = []; let lucky = false; game.chance = v => { if (v === .1) odds.push(game.beam.time); return lucky && v === .1; };
+      try {
+        const e = enemy('capo', p.x + 40, p.y), back = enemy('thief', p.x - 40, p.y); back.stun = 1e9; back.hp = back.maxHp = 1e9; e.hp = e.maxHp = 1e9; e.stun = 1e9; game.attackVector = () => [1, 0]; game.keys.add(' ');
+        let hits = 0; const hit = game.hitEnemy; game.hitEnemy = function (t, ...r) { if (t === e) hits++; return hit.call(this, t, ...r); }; const hold = s => { for (let k = 0; k < s * 60; k++) { p.hp = game.stats().maxHealth; game.update(1 / 60); } };
+        hold(1); ok(hits >= 6 && hits <= 9, 'hits per second: ' + hits); equal(back.hp, back.maxHp, 'only in front'); delete game.hitEnemy; hold(3.5); ok(!(e.stoneSlow > 0), 'not yet'); hold(1); ok(e.stoneSlow > 0, 'slowed'); hold(3.2); ok(!(e.stoneSlow > 0), 'three seconds'); equal(odds.length, 0); hold(2); equal(odds.length, 1); hold(9); equal(odds.length, 1); lucky = true; hold(1.2); equal(odds.length, 2); ok(e.petrified > 4, 'petrified'); const hp = e.hp; hold(.5); ok(e.hp < hp, 'still takes damage');
+        game.keys.clear(); hold(.5); equal(game.beam, null, 'releasing resets');
+      } finally { game.chance = roll; delete game.attackVector; game.keys.clear(); }
+    });
+    test('v2.70: the three temple weapons cannot be enchanted and are safe in saves', () => {
+      const p = fixture('gero', true); for (const id of ['centaurbow', 'trident', 'medusahead']) { ok(!Z.ENCHANT.weapons.includes(id), id); p.weapons.push(id); ok(Z.WEAPON_TYPES[id].trophy); }
+      const save = game.snapshot(); game.restore(save, 1); for (const id of ['centaurbow', 'trident', 'medusahead']) ok(game.player.weapons.includes(id)); equal(['centaurbow', 'trident', 'medusahead'].map(Z.weaponKey).join(), 'Z,X,V'); equal(Z.weaponKey('fists'), '1');
+    });
+    test('v2.70: an old save loads with the temple closed and nothing lost', () => {
+      fixture('gero', true); const old = JSON.parse(JSON.stringify(game.snapshot())); for (const k of Object.keys(old.questFlags)) if (/^story_(temple|key|door|met)/.test(k)) delete old.questFlags[k];
+      if (old.enemies) old.enemies = old.enemies.filter(e => !/^temple-/.test(e.id)); old.player.level = 30; old.player.weapons.push('sword'); old.questFlags.defeat_zak = true; game.restore(old, 1); equal(game.player.level, 30); ok(game.player.weapons.includes('sword')); const d = game.world.templeDoors; ok(!d.secret.open && !d.left.open && !d.right.open); for (const t of ['triton', 'medusa', 'centaur']) ok(game.templeBoss(t) && !game.templeBoss(t).dead, t); ok(Z.ramonCalls(game));
+    });
+    test('v2.70: the perfect dodge counter hits with the weapon in your hand, not with your fists', () => {
+      const p = fixture('gero'); p.weapons.push('sword'); p.weapon = 'fists'; const bare = game.weaponDamage(); p.weapon = 'sword'; near(game.weaponDamage(), game.weaponDamage('sword')); ok(game.weaponDamage() > bare);
     });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};

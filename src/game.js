@@ -173,9 +173,9 @@ class Game {
   if(p.buffs.gero>0){p.healClock=(p.healClock||0)+Math.min(dt,p.buffs.gero);if(p.healClock>=1-1e-8){p.healClock-=1;this.heal(5);}}
   this.updateItemBuffs(dt);
   for(const buff of Object.keys(Z.BUFF_LIMITS))if(buff!=='pacoAnimals')p.buffs[buff]=Math.max(0,(p.buffs[buff]||0)-dt);
-  if(p.poison){p.poison.time-=dt;p.poison.tick-=dt;if(p.poison.tick<=1e-8){p.poison.tick+=1;this.hurtPlayer(p.poison.damage,'snake',true);}if(p.poison&&p.poison.time<=.000001)p.poison=null;if(this.state!=='playing')return;}
+  if(p.poison){p.poison.time-=dt;p.poison.tick-=dt;if(p.poison.tick<=1e-8){p.poison.tick+=1;this.hurtPlayer(p.poison.damage,p.poison.source||'snake',true);}if(p.poison&&p.poison.time<=.000001)p.poison=null;if(this.state!=='playing')return;}
   // Desangrado (mordida de Cerbero): 5 de vida por segundo, ignora la armadura.
-  if(p.bleed){p.bleed.time-=dt;p.bleed.tick-=dt;if(p.bleed.tick<=1e-8){p.bleed.tick+=1;this.hurtPlayer(p.bleed.damage,'cerbero',true);}if(p.bleed&&p.bleed.time<=.000001)p.bleed=null;if(this.state!=='playing')return;}
+  if(p.bleed){p.bleed.time-=dt;p.bleed.tick-=dt;if(p.bleed.tick<=1e-8){p.bleed.tick+=1;this.hurtPlayer(p.bleed.damage,p.bleed.source||'cerbero',true);}if(p.bleed&&p.bleed.time<=.000001)p.bleed=null;if(this.state!=='playing')return;}
   if(p.burn){p.burn.time-=dt;p.burn.tick-=dt;if(p.burn.tick<=1e-8){p.burn.tick+=1;this.hurtPlayer(p.burn.damage,'fire',true);}if(p.burn&&p.burn.time<=.000001)p.burn=null;if(this.state!=='playing')return;}
   this.updateMovement(dt,stats);this.updateCampfires();this.updateRealm(dt);this.updateGather(dt);this.updateFishing(dt);if(this.state!=='playing')return;if((this.keys.has(' ')||this.mouseHeld)&&p.roll<=0)this.attack();
   if(this.attackQueue){this.attackQueue.time-=dt;if(this.attackQueue.time<=0||this.attack(this.attackQueue))this.attackQueue=null;}
@@ -276,7 +276,7 @@ class Game {
   return len>0?[(aim.x-p.x)/len,(aim.y-p.y)/len]:[...dirs[p.dir]];
  }
  // El enemigo que recibiría un tiro en este punto.
- projectileTarget(x,y){return this.enemies.find(e=>!e.dead&&!e.latched&&!e.air&&e.biome===this.biome&&Math.hypot(e.x-x,e.y-6-y)<(isBoss(e)?(e.type==='zak'||e.type==='golem'||e.type==='cerbero'?26:18):14));}
+ projectileTarget(x,y){return this.enemies.find(e=>!e.dead&&!e.latched&&!e.air&&e.biome===this.biome&&Math.hypot(e.x-x,e.y-6-y)<(isBoss(e)?(e.type==='zak'||e.type==='golem'||e.type==='cerbero'?26:Z.isTempleBoss&&Z.isTempleBoss(e)?23:18):14));}
  // Recorrido de un tiro disparado ahora: termina donde lo haría el proyectil (obstáculo, primer enemigo o alcance del arma).
  attackPath(){
   const p=this.player,[dx,dy]=this.attackVector(),range=Z.WEAPON_TYPES[p.weapon].range,x0=p.x+dx*12,y0=p.y-7+dy*12;
@@ -481,11 +481,12 @@ class Game {
  updateProjectiles(dt){
   const p=this.player;
   this.projectiles=this.projectiles.filter(s=>{if(this.state!=='playing')return false;if(s.type==='boomerang')return this.updateBoomerang(s,dt);
-   const speed=s.type==='bow'||s.type==='arrow'?330:s.type==='venom'?185:s.type==='boulder'?215:s.type==='fireball'?200:s.type==='knife'?250:235,travel=speed*dt;s.x+=s.dx*travel;s.y+=s.dy*travel;s.traveled+=travel;
+   const speed=s.speed?s.speed:s.type==='bow'||s.type==='arrow'?330:s.type==='venom'?185:s.type==='boulder'?215:s.type==='fireball'?200:s.type==='knife'?250:235,travel=speed*dt;s.x+=s.dx*travel;s.y+=s.dy*travel;s.traveled+=travel;
    if(s.zone?Z.biomeAt(s.x,s.y)!==s.zone:s.traveled>s.range||Z.collides(this.world,s.x,s.y,2))return false;
    if(s.hostile){if(Math.hypot(p.x-s.x,p.y-8-s.y)<(s.type==='boulder'?16:s.type==='fireball'?13:11)){const hit=this.hurtPlayer(s.damage,s.source,false,s.pierce?{pierce:true}:{});
      if(hit&&this.state==='playing'&&s.tally&&++s.tally.hits>=KNIFE_KO){this.emit('toast',{message:'¡Cinco cuchillazos! El Capo te noqueó.',error:true});this.knockout(s.source);return false;}
      if(hit&&this.state==='playing'&&s.burn)this.burnPlayer(s.burn);
+     if(hit&&this.state==='playing'&&s.jade)this.jadePoison(s.jade);
      if(hit&&this.state==='playing'&&s.type==='venom'&&this.chance(p.characterId==='fede'?.15:.5))this.poisonPlayer(s.poison);
      if(hit&&this.state==='playing'&&s.stun){p.stunned=s.stun;p.gather=null;this.shake(5,.3);this.emit('toast',{message:'¡Piedrazo! Quedaste aturdido '+s.stun+' segundos.',error:true});}
      return p.roll>0;}return true;}
@@ -769,7 +770,7 @@ class Game {
   if(source.poison&&Number.isFinite(source.poison.damage))p.poison={time:clamp(Number(source.poison.time)||0,0,5),tick:clamp(Number(source.poison.tick)||1,.01,1),damage:clamp(source.poison.damage,0,100)};
   this.player=p;this.world=Z.createWorld();this.biome=Z.biomeAt(p.x,p.y);if(Z.collides(this.world,p.x,p.y,8)){Object.assign(p,this.world.spawn);this.biome='village';}
   if(Z.isSafe(this.biome)){p.poison=null;p.slow=0;}this.zakFightStart=null;this.zakFury=false;this.time=Number.isFinite(data.time)?clamp(data.time,0,1e9):0;this.questFlags={};
-  if(data.questFlags&&typeof data.questFlags==='object')for(const k of Object.keys(data.questFlags))if(/^((quest|claimed)_(bow|cave|stone|weeds|sword|shop|bestiary|level5|capo|yarara|smith|deep|deepest|vampire|golem|elemental|cerbero|altar|archmage|zak)|defeat_(thief|dog|snake|rat|bat|spider|worm|skeleton|archer|mage|armor|book|imp|gargoyle|shadow|mimic|cannibal|capo|yarara|vampire|golem|cerbero|archmage|zak)|bought|crafted|gathered|elemental|altar|complete|story_[a-z0-9_]+)$/.test(k))this.questFlags[k]=data.questFlags[k]===true;
+  if(data.questFlags&&typeof data.questFlags==='object')for(const k of Object.keys(data.questFlags))if(/^((quest|claimed)_(bow|cave|stone|weeds|sword|shop|bestiary|level5|capo|yarara|smith|deep|deepest|vampire|golem|elemental|cerbero|altar|archmage|zak)|defeat_(thief|dog|snake|rat|bat|spider|worm|skeleton|archer|mage|armor|book|imp|gargoyle|shadow|mimic|cannibal|capo|yarara|vampire|golem|cerbero|archmage|zak|triton|medusa|centaur)|bought|crafted|gathered|elemental|altar|complete|story_[a-z0-9_]+)$/.test(k))this.questFlags[k]=data.questFlags[k]===true;
   if(!this.quests().every(q=>q.done))delete this.questFlags.complete;
   // Antes el portal se apagaba al cruzarlo: si ya lo abriste, queda prendido y te devuelve lo que dejaste de nuevo en el altar.
   if(this.questFlags.altar){p.portal=true;for(const k of Z.ALTAR_OFFERINGS)if(p.altar[k]){p.altar[k]=false;p.offerings[k]++;}}

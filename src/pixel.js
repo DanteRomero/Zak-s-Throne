@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const Z = window.Zak = window.Zak || {};
-  const Px = Z.Pixel = { scale: 1, mode: null, outlineColor: "#1b2321", flashColor: "#ffffff" };
+  const Px = Z.Pixel = { scale: 1, mode: null, outlineColor: "#1b2321", flashColor: "#ffffff", tint: null };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(row => row.map(v => (v + .5) / 16));
   Px.bayer = (x, y) => BAYER[y & 3][x & 3];
   const translucent = color => color.length === 9 || color.length === 5 || color[0] === "r";
@@ -16,7 +16,7 @@
       c.fillStyle = Px.outlineColor; c.fillRect(x - 1, y, w + 2, h); c.fillRect(x, y - 1, w, h + 2); return;
     }
     if (Px.mode === "flash") { if (color && translucent(color)) return; c.fillStyle = Px.flashColor; }
-    else if (color) c.fillStyle = color;
+    else if (color) c.fillStyle = Px.tint ? Px.tint(color) : color; // tint: cambia todos los colores (piedra, espíritus)
     c.fillRect(x, y, w, h);
   }
   Px.rect = (c, x, y, w, h, color) => {
