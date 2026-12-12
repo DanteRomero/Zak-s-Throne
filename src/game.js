@@ -310,6 +310,8 @@ class Game {
    const crit=targets.length>0&&this.landStrike();targets.forEach(e=>this.hitEnemy(e,damage*(crit?CRIT_MULTIPLIER:1),false,crit,p.weapon));this.sound.play('swing');
   }return true;
  }
+ // Qué parte del daño recibe de verdad: 1 es todo. Cada jefe puede bajarla (el frenesí del Centauro).
+ damageTaken(e){return 1;}
  hitEnemy(e,raw,exact=false,crit=false,source=null){
   if(e.dead||e.latched>0)return;const definition=Z.ENEMY_TYPES[e.type];
   // Las copias del duende se deshacen de un golpe y no dan nada.
@@ -317,7 +319,7 @@ class Game {
   // Escudos, refuerzos y momentos invulnerables de los jefes.
   const immune=this.bossShield(e,source);if(immune){e.provoked=true;e.alert=true;this.effect(e.x,e.y-28,'miss',.7,{text:immune});this.sound.play('block');return;}
   if(definition.block&&!exact&&source!=='counter'&&this.chance(definition.block)){e.provoked=true;e.alert=true;this.effect(e.x,e.y-28,'miss',.7,{text:'¡Bloqueó!'});this.sound.play('block');return;}
-  const damage=exact?raw:Z.damageAfterArmor(raw,e.stats.armor);e.hp-=damage;e.hitFlash=.16;e.provoked=true;e.alert=true;this.bossHitReact(e);
+  const damage=(exact?raw:Z.damageAfterArmor(raw,e.stats.armor))*this.damageTaken(e);e.hp-=damage;e.hitFlash=.16;e.provoked=true;e.alert=true;this.bossHitReact(e);
   this.effect(e.x,e.y-23,'hit',.8,{text:(crit?'¡':'')+this.number(damage)+(crit?'!':''),crit});this.effect(e.x,e.y-10,'spark',.35,{seed:Math.random()*99,crit});
   this.sound.play(crit?'crit':'hit');if(crit)this.shake(3,.2);
   if(definition.knockback&&!exact&&source!=='spirit'&&source!=='pet'){const dx=e.x-this.player.x,dy=e.y-this.player.y,len=Math.hypot(dx,dy)||1;this.move(e,dx/len*18,dy/len*18,7,e.biome);}
@@ -478,11 +480,16 @@ class Game {
   this.queuedWaves=[];this.spirits=[];this.bombs=[];this.projectiles=[];this.bolts=[];this.darkness=0;this.exitPortal=null;this.cutscene=null;this.cutsceneFade=0;this.zakFury=false;this.state='paused';this.clearInput();this.emit('knockout',{source,quote,lost,execute});
  }
  heal(amount){const before=this.player.hp;this.player.hp=Math.min(this.stats().maxHealth,before+amount);if(this.player.hp>before)this.effect(this.player.x,this.player.y-30,'heal',.9,{text:'+'+this.number(this.player.hp-before)});}
+ // ¿El tiro chocó? Los que salen de alto (`lift`) se miden en el piso, abajo de la bala, y pasan por encima de lo bajito (`low`) y de lo que
+ // el que tira tiene pegado: si no, al lado de una pared nacían adentro de ella y desaparecían.
+ shotBlocked(s){const l=s.lift;if(!l)return Z.collides(this.world,s.x,s.y,2);
+  if(s.traveled<=l.clear)return false;const x=s.x,y=s.y+l.from+(l.to-l.from)*Math.min(1,(l.start+s.traveled)/l.length);
+  return this.world.objects.some(o=>o.solid&&!o.low&&x>o.x-2&&x<o.x+o.w+2&&y>o.y-2&&y<o.y+o.h+2);}
  updateProjectiles(dt){
   const p=this.player;
   this.projectiles=this.projectiles.filter(s=>{if(this.state!=='playing')return false;if(s.type==='boomerang')return this.updateBoomerang(s,dt);
    const speed=s.speed?s.speed:s.type==='bow'||s.type==='arrow'?330:s.type==='venom'?185:s.type==='boulder'?215:s.type==='fireball'?200:s.type==='knife'?250:235,travel=speed*dt;s.x+=s.dx*travel;s.y+=s.dy*travel;s.traveled+=travel;
-   if(s.zone?Z.biomeAt(s.x,s.y)!==s.zone:s.traveled>s.range||Z.collides(this.world,s.x,s.y,2))return false;
+   if(s.zone?Z.biomeAt(s.x,s.y)!==s.zone:s.traveled>s.range||this.shotBlocked(s))return false;
    if(s.hostile){if(Math.hypot(p.x-s.x,p.y-8-s.y)<(s.type==='boulder'?16:s.type==='fireball'?13:11)){const hit=this.hurtPlayer(s.damage,s.source,false,s.pierce?{pierce:true}:{});
      if(hit&&this.state==='playing'&&s.tally&&++s.tally.hits>=KNIFE_KO){this.emit('toast',{message:'¡Cinco cuchillazos! El Capo te noqueó.',error:true});this.knockout(s.source);return false;}
      if(hit&&this.state==='playing'&&s.burn)this.burnPlayer(s.burn);

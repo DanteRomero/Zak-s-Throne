@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.70**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.71**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -516,7 +516,7 @@ Vuelven a los **60 minutos**. Los diálogos y lo que sueltan son solo de la prim
 
 - **El Tritón:** al entrar levanta paredes de agua y no se puede salir hasta terminar la pelea; si te noquea, recupera toda la vida. Cada **15 segundos** cambia entre pelear de lejos y de cerca. *Bala burbuja*: seguida y sin aviso. *Oleada*: una ola con pirañas que te muerden 5 s. *Colazo*: en abanico, empuja. *Estocada*: una línea hacia adelante, tarda en salir, pega fuerte y desangra 5 s. *Escudo de agua*: 3 s sin recibir daño. *Inundación*: 8 s en los que vos vas casi a la mitad de velocidad y él más rápido.
 - **Medusa:** aparece cuando llegás al medio de la sala. *Arañazo*: dos zarpazos hacia adelante. *Colazo*: daña bastante y empuja. *Abrazo*: te aprieta y te lastima hasta que te soltás tocando atacar **12 veces** (o a los 7 s). *Mirada firme*: primero se aleja y después tira un rayo en un abanico ancho que te **petrifica 5 s**; petrificado recibís la mitad del daño, y no te abraza hasta un rato después. Se esquiva rodando. Cuando cae, el personaje le corta la cabeza.
-- **El Centauro:** *Flechazo*: envenena 2 s; otra flecha vuelve a empezar la cuenta, sin acumularse. *Embestida*: se prepara 1 s, pega fuerte y aturde. *Patada*: de cerca, muy seguida, empuja. *Frenesí*: 9 s con un 25% más de daño y todo mucho más rápido.
+- **El Centauro:** *Flechazo*: envenena 2 s; otra flecha vuelve a empezar la cuenta, sin acumularse. *Embestida*: se prepara 1 s, pega fuerte y aturde. *Patada*: de cerca, muy seguida, empuja. *Frenesí*: 9 s con un 25% más de daño, recibiendo un **35% menos** y todo mucho más rápido.
 
 Con la Pezuña, el **altar circular** abre un portal celeste a **La tierra de los dioses**. Por ahora no se puede cruzar.
 
@@ -711,8 +711,8 @@ Los ataques empujan a perros, serpientes y ratas; las ratas prendidas deben term
 | Espada Elemental | El Taller | Fuerza ×4,5, el mayor alcance cuerpo a cuerpo; golpea en abanico; se forja con 5 Piedras Elementales y materiales |
 | ❄ Lanzanieves | Papá Noel (Navidad) | A distancia, fuerza ×1,1; frena a la mitad 2,5 s |
 | 🔨 Martillo de chocolate | El Conejo de Pascua | Fuerza ×4 en abanico, lento; aturde 0,8 s a los enemigos comunes |
-| 🏹 Arco de Centauro | El Centauro | A distancia, fuerza ×3,4; cada flecha envenena 2 s, cada 3 tiros salen dos flechas y 10% de las veces aparece el espíritu del Centauro 5 s: embiste, aturde y patea |
-| 🔱 Tridente del Tritón | El Tritón | Fuerza ×8,5 en un área recta larga, un 75% más lento; cada 3 golpes desangra 2 s y 10% de las veces suelta una ola en abanico que empuja y deja pirañas 5 s |
+| 🏹 Arco de Centauro | El Centauro | A distancia, fuerza ×3,4; cada flecha envenena 2 s, cada 3 tiros salen dos flechas y 5% de las veces aparece el espíritu del Centauro 5 s: embiste, aturde y patea |
+| 🔱 Tridente del Tritón | El Tritón | Fuerza ×8,5 en un área recta larga, un 75% más lento; cada 3 golpes desangra 2 s y 5% de las veces suelta una ola en abanico que empuja y deja pirañas 5 s |
 | 🐍 Cabeza de Medusa | Medusa | Mantené atacar: un rayo en abanico que pega 8 veces por segundo. Después de 5 s seguidos frena a la mitad durante 3 s, y cada 10 s seguidos tiene un 10% de petrificar 5 s (petrificados también reciben daño) |
 | ☠ Guadaña de la Parca | La Parca (Halloween) | Fuerza ×4 en un abanico largo; devuelve el 3% del daño como vida |
 | 💀 Báculo de necromancia | La Parca (Halloween) | A distancia, fuerza ×1,5; cada 5 minutos levanta 3 esqueletos que pelean 30 s |
@@ -800,7 +800,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 311 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 313 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 

@@ -114,7 +114,7 @@ Z.createWorld = function () {
  [[1946, 3890], [2298, 3890], [1946, 4252], [2298, 4252]].forEach(([x, y]) => column(x, y, {dim: true}));
  [[1516, 4470], [1644, 4470], [1516, 4640], [1644, 4640], [1516, 4800], [1644, 4800]].forEach(([x, y]) => column(x, y));
  // Cristales sueltos, para mirar.
- const crystal = (x, y, variant = 0) => object('tcrystal', x - 7, y - 6, 14, 8, true, {variant});
+ const crystal = (x, y, variant = 0) => object('tcrystal', x - 7, y - 6, 14, 8, true, {variant, low: true});
  [[1352, 4060, 0], [1372, 4300, 1], [1790, 4300, 0], [1350, 3966, 1], [1812, 3966, 0], [820, 4080, 0], [1260, 4020, 1], [822, 4216, 1], [1262, 4216, 0], [1072, 3826, 0], [2340, 4080, 1], [1900, 3966, 1], [1896, 4216, 0], [2346, 4216, 1], [1396, 4612, 0], [1764, 4612, 1], [1394, 4742, 1], [1766, 4742, 0]]
   .forEach(([x, y, v]) => crystal(x, y, v));
  // La sala de Medusa: todos los que entraron antes, convertidos en piedra.

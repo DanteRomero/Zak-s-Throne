@@ -8,8 +8,8 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), clamp = (v, a, b) =
 const isBoss = e => !!(Z.ENEMY_TYPES[e.type] && Z.ENEMY_TYPES[e.type].boss);
 // Todos los números de las tres armas.
 const W = Z.TEMPLE_WEAPONS = {
- centaurbow: {wait: .7, volley: 3, spread: .07, poison: {time: 2, share: .25}, spirit: {chance: .1, time: 5, speed: 330, stun: 1.5, charge: 1.2, kick: .45, kickDamage: .4, range: 330}},
- trident: {slow: 1.75, width: 46, every: 3, bleed: {time: 2, share: .15}, wave: {chance: .1, reach: 132, speed: 260, half: .9, push: 60, damage: .6}, piranhas: {time: 5, share: .12}},
+ centaurbow: {wait: .7, volley: 3, spread: .07, poison: {time: 2, share: .25}, spirit: {chance: .05, time: 5, speed: 330, stun: 1.5, charge: 1.2, kick: .45, kickDamage: .4, range: 330}},
+ trident: {slow: 1.75, width: 46, every: 3, bleed: {time: 2, share: .15}, wave: {chance: .05, reach: 132, speed: 260, half: .9, push: 60, damage: .6}, piranhas: {time: 5, share: .12}},
  medusahead: {tick: .125, pace: [.7, 1.6], cos: .3, slowFrom: 5, slowTime: 3, slow: .5, stoneEvery: 10, stoneChance: .1, stoneTime: 5}
 };
 Object.assign(Z.WEAPON_TYPES, {
@@ -110,7 +110,7 @@ Object.assign(P, {
  },
  // Muchos golpes por segundo: los números se juntan para que se puedan leer.
  quietHit(e, damage, n) {
-  e.beamSum = (e.beamSum || 0) + damage; const show = n % 4 === 0, effect = this.effect;
+  e.beamSum = (e.beamSum || 0) + damage * this.damageTaken(e); const show = n % 4 === 0, effect = this.effect;
   this.effect = function (x, y, type, life, extra) { if (type === 'hit' || type === 'spark') return; return effect.call(this, x, y, type, life, extra); };
   try { this.hitEnemy(e, damage, true, false, 'gaze'); } finally { delete this.effect; }
   if (show || e.dead) { this.effect(e.x, e.y - 23, 'hit', .7, {text: this.number(Math.round(e.beamSum * 10) / 10)}); e.beamSum = 0; } else e.hitFlash = 0;

@@ -21,7 +21,7 @@ Object.assign(Z.ENEMY_TYPES, {
  centaur: {
   name: 'El Centauro', boss: true, base: {health: 15000, strength: 36, speed: 64, endurance: 62}, growth: {health: 330, strength: 1.3, speed: .4, endurance: .6}, power: 1.12,
   pace: 1.1, xp: 6000, coins: [280, 380], color: '#4ad17c', visionRange: 900, knockback: false, respawn: RESPAWN,
-  description: 'Custodia el altar circular. De lejos, flechas de jade que envenenan 2 s; de cerca, patadas seguidas que empujan. Carga una embestida que aturde. En frenesí pega un 25% más y hace todo mucho más rápido.'
+  description: 'Custodia el altar circular. De lejos, flechas de jade que envenenan 2 s; de cerca, patadas seguidas que empujan. Carga una embestida que aturde. En frenesí pega un 25% más, recibe un 35% menos de daño y hace todo mucho más rápido.'
  }
 });
 if (Z.BESTIARY) {
@@ -49,7 +49,7 @@ const B = Z.TEMPLE_BOSSES = {
  centaur: {
   swap: 14, arrow: {wind: .3, end: .5, cd: 1.15, damage: .8, range: 460, poison: 2, share: .16, min: 4},
   charge: {wind: 1, dash: .85, cd: 5.5, speed: 430, hit: 30, damage: 1.45, stun: 1.6},
-  kick: {wind: .3, end: .5, cd: .95, range: 60, cos: .15, damage: .75, push: 44}, frenzy: {wind: .8, time: 9, cd: 30, first: 16, damage: 1.25, tempo: 1.4, speed: 1.4}
+  kick: {wind: .3, end: .5, cd: .95, range: 60, cos: .15, damage: .75, push: 44}, frenzy: {wind: .8, time: 9, cd: 30, first: 16, damage: 1.25, taken: .65, tempo: 1.4, speed: 1.4}
  }
 };
 const OPENING = {
@@ -59,6 +59,9 @@ const OPENING = {
 };
 Z.isTempleBoss = e => !!(e && Object.hasOwn(B, e.type));
 
+// En frenesí el Centauro recibe menos daño de todo: golpes, flechas, mascotas, veneno y encantamientos.
+const baseTaken = P.damageTaken;
+P.damageTaken = function (e) { return baseTaken.call(this, e) * (e.type === 'centaur' && e.frenzy > 0 ? B.centaur.frenzy.taken : 1); };
 const baseBig = P.updateBigBoss, baseShield = P.bossShield, baseInterrupt = P.interruptEnemy;
 P.updateBigBoss = function (e, dt, sameZone) {
  if (!Z.isTempleBoss(e)) return baseBig.apply(this, arguments);
@@ -113,6 +116,11 @@ Object.assign(P, {
   if (!this.questFlags[F.medusa]) { this.questFlags[F.medusa] = true; this.startCutscene('medusaIntro'); }
   return false;
  },
+ // Un tiro desde la altura del pecho hacia el jugador, a `start` px. El choque se mide en el piso (shotBlocked, game.js).
+ templeShot(e, height, start, shot) {
+  const p = this.player, dx = p.x - e.x, dy = p.y - 8 - (e.y - height), l = Math.hypot(dx, dy) || 1;
+  this.projectiles.push({x: e.x + dx / l * start, y: e.y - height + dy / l * start, dx: dx / l, dy: dy / l, hostile: true, source: e.type, traveled: 0, lift: {from: height, to: 8, start, length: Math.max(l, start), clear: 44}, ...shot});
+ },
  templeHit(e, mult, opts = {}) { return this.hurtPlayer(e.stats.strength * mult * (e.frenzy > 0 ? B.centaur.frenzy.damage : 1), e.type, false, opts); },
  // Un empujón corto: se frena contra las paredes.
  shovePlayer(from, px) {
@@ -162,8 +170,8 @@ Object.assign(P, {
   if (e.mode === 'far') {
    this.strafe(e, dt, len, 150, 250, speed);
    if (e.cd.bubble <= 0 && len > 30) {
-    this.aimAt(e); e.cd.bubble = C.bubble.every; e.castAnim = .25; const dx = p.x - e.x, dy = p.y - 8 - (e.y - 24), l = Math.hypot(dx, dy) || 1;
-    this.projectiles.push({x: e.x + dx / l * 16, y: e.y - 24 + dy / l * 16, dx: dx / l, dy: dy / l, type: 'tbubble', hostile: true, speed: C.bubble.speed, damage: e.stats.strength * C.bubble.damage, source: e.type, traveled: 0, range: C.bubble.range}); this.sound.play('spit');
+    this.aimAt(e); e.cd.bubble = C.bubble.every; e.castAnim = .25;
+    this.templeShot(e, 24, 16, {type: 'tbubble', speed: C.bubble.speed, damage: e.stats.strength * C.bubble.damage, range: C.bubble.range}); this.sound.play('spit');
    }
    // Si lo arrinconás, también pega de cerca.
    if (len < 44 && e.cd.tail <= 0) { this.aimAt(e); e.act = {id: 'tail', t: 0}; e.cd.tail = C.tail.cd * 1.5; this.sound.play('telegraph'); }
@@ -251,8 +259,8 @@ Object.assign(P, {
    if (a.id === 'shot') {
     if (a.t < C.arrow.wind) { this.aimAt(e); return; }
     if (!a.done) {
-     a.done = true; const dx = p.x - e.x, dy = p.y - 8 - (e.y - 34), l = Math.hypot(dx, dy) || 1;
-     this.projectiles.push({x: e.x + dx / l * 18, y: e.y - 34 + dy / l * 18, dx: dx / l, dy: dy / l, type: 'jade', hostile: true, speed: 340, damage: e.stats.strength * C.arrow.damage * (e.frenzy > 0 ? C.frenzy.damage : 1), jade: Math.max(C.arrow.min, e.stats.strength * C.arrow.share), source: e.type, traveled: 0, range: C.arrow.range}); this.sound.play('bow');
+     a.done = true;
+     this.templeShot(e, 34, 18, {type: 'jade', speed: 340, damage: e.stats.strength * C.arrow.damage * (e.frenzy > 0 ? C.frenzy.damage : 1), jade: Math.max(C.arrow.min, e.stats.strength * C.arrow.share), range: C.arrow.range}); this.sound.play('bow');
     }
     if (a.t >= C.arrow.end) e.act = null; return;
    }
@@ -273,7 +281,7 @@ Object.assign(P, {
    if (a.id === 'recover') { if (a.t >= .55) e.act = null; return; }
    if (a.id === 'frenzy') { if (a.t >= C.frenzy.wind) { e.frenzy = C.frenzy.time; this.shake(6, .6); this.sound.play('roar'); this.effect(e.x, e.y, 'wave', .7, {radius: 110}); e.act = null; } return; }
   }
-  if (e.cd.frenzy <= 0) { e.act = {id: 'frenzy', t: 0}; e.cd.frenzy = C.frenzy.cd; this.sound.play('telegraph'); this.emit('toast', {message: '¡Frenesí! El Centauro pega un 25% más y hace todo más rápido.', error: true}); return; }
+  if (e.cd.frenzy <= 0) { e.act = {id: 'frenzy', t: 0}; e.cd.frenzy = C.frenzy.cd; this.sound.play('telegraph'); this.emit('toast', {message: '¡Frenesí! El Centauro pega un 25% más, recibe un 35% menos y hace todo más rápido.', error: true}); return; }
   if (e.cd.charge <= 0 && len > 70 && len < 340) { this.aimAt(e); e.act = {id: 'charge', t: 0}; e.cd.charge = C.charge.cd; this.sound.play('telegraph'); return; }
   if (len < C.kick.range - 12 && e.cd.kick <= 0) { this.aimAt(e); e.act = {id: 'kick', t: 0}; e.cd.kick = C.kick.cd; return; }
   if (e.mode === 'far') {
@@ -393,6 +401,6 @@ Z.templeWarning = boss => {
  }
  if (boss.type === 'medusa') return id ? {scratch: '¡ARAÑAZOS! ALEJATE', tail: '¡COLAZO! ALEJATE O RODÁ (CTRL)', hug: '¡TE QUIERE ABRAZAR! RODÁ (CTRL)', squeeze: '¡APRETÁ ATACAR RÁPIDO PARA SOLTARTE!', backoff: 'SE ALEJA: VIENE LA MIRADA FIRME', gaze: '¡NO LA MIRES! SALÍ DEL ABANICO'}[id] || '' : '';
  if (id) return {shot: '¡FLECHA DE JADE! RODÁ (CTRL)', charge: '¡EMBESTIDA! CORRETE AL COSTADO', kick: '¡PATADA!', frenzy: '¡ENTRA EN FRENESÍ!', recover: 'QUEDÓ EXPUESTO: ¡PEGALE!'}[id] || '';
- return boss.frenzy > 0 ? 'FRENESÍ · ' + Math.ceil(boss.frenzy) + ' s' : '';
+ return boss.frenzy > 0 ? 'FRENESÍ: RECIBE 35% MENOS DE DAÑO · ' + Math.ceil(boss.frenzy) + ' s' : '';
 };
 })();

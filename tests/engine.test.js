@@ -2136,23 +2136,44 @@
       full(); e.x = p.x; e.y = p.y - 35; e.cd.kick = 0; hp = p.hp; const y = p.y; ok(untilTrue(() => p.hp < hp), 'kick'); const kick = hp - p.hp; ok(charge > kick); advance(.3); ok(p.y > y + 15, 'pushed');
       e.act = null; e.cd.kick = 99; e.cd.frenzy = 0; ok(untilTrue(() => e.frenzy > 0), 'frenzy'); full(); p.hp = game.stats().maxHealth; hp = p.hp; game.templeHit(e, TB.centaur.kick.damage); const mad = hp - p.hp; e.frenzy = 0; full(); hp = p.hp; game.templeHit(e, TB.centaur.kick.damage); ok(mad > hp - p.hp, 'frenzy hits harder'); equal(TB.centaur.frenzy.damage, 1.25);
     });
+    test('v2.71: the Triton and the Centaur can shoot and make waves next to any wall or column, and far columns still cover you', () => {
+      const p = temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); Math.random = () => .99; const missed = [], all = game.enemies, boss = (...a) => { game.enemies = all; return guard(...a); };
+      const heal = () => { p.hp = game.stats().maxHealth; p.shove = p.poison = p.piranhas = null; p.stunned = p.invuln = p.roll = 0; game.projectiles = []; game.templeWaves = []; };
+      const spots = (r, c) => [['top', r.x + 250, r.y + 14, 0, 130], ['top, sideways', r.x + 190, r.y + 14, 130, 0], ['top left', r.x + 100, r.y + 14, 90, 60], ['left', r.x + 14, r.y + 180, 130, 0], ['right', r.x + r.w - 14, r.y + 180, -130, 0], ['bottom', r.x + 180, r.y + r.h - 14, 0, -130],
+        ['below a column', c.x, c.y + 16, 0, 130], ['above a column', c.x, c.y - 20, 0, 130], ['left of a column', c.x - 22, c.y, 130, 0], ['right of a column', c.x + 22, c.y, -90, 0]];
+      for (const [type, room, column, attack] of [['triton', TT.mid, {x: 1400, y: 3900}, 'bubble'], ['triton', TT.mid, {x: 1400, y: 3900}, 'wave'], ['centaur', TT.left, {x: 862, y: 3890}, 'arrow']])
+        for (const [name, x, y, dx, dy] of spots(room, column)) {
+          if (type === 'centaur' && name === 'right of a column') continue;
+          const e = boss(type, x, y); place(x + dx, y + dy); if (type === 'triton') { game.startTritonFight(); game.cutscene = null; } heal(); const hp = p.hp, speed = e.stats.moveSpeed; e.stats = {...e.stats, moveSpeed: 0}; e.cd[attack] = 0;
+          if (!untilTrue(() => { if (e.act === null && e.cd[attack] > 0) e.cd[attack] = 99; return p.hp < hp; }, 3)) missed.push(type + ' ' + attack + ' · ' + name); e.stats.moveSpeed = speed;
+        }
+      equal(missed.join(', '), '');
+      // Una columna lejos del que tira sigue tapando.
+      const e = boss('centaur', 862, 3890 + 150); e.stats = {...e.stats, moveSpeed: 0}; place(862, 3890 - 24); heal(); const hp = p.hp; e.cd.arrow = 0; advance(1); near(p.hp, hp, 'cover'); game.refreshEnemyStats();
+    });
+    test('v2.71: the Centaur takes 35% less damage in frenzy, from any weapon', () => {
+      const p = temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); place(TT.altar.x, TT.altar.y + 190); const all = game.enemies, e = guard('centaur', TT.altar.x, TT.altar.y + 60);
+      const lost = fn => { const hp = e.hp; fn(); return hp - e.hp; }; equal(TB.centaur.frenzy.taken, .65);
+      for (const [name, fn] of [['sword', () => game.hitEnemy(e, 3000, false, false, 'sword')], ['exact', () => game.hitEnemy(e, 400, true)], ['beam', () => game.quietHit(e, 50, 1)]]) { e.frenzy = 0; const calm = lost(fn); e.frenzy = 5; near(lost(fn), calm * .65, name); }
+      e.frenzy = 5; e.beamSum = 0; game.quietHit(e, 100, 1); near(e.beamSum, 65, 'the number shown is the real one'); game.enemies = all; const other = guard('triton', TT.plaza.x, TT.plaza.y); other.frenzy = 5; near((() => { const hp = other.hp; game.hitEnemy(other, 100, true); return hp - other.hp; })(), 100, 'only him'); ok(p);
+    });
     test('v2.70: the altar opens a light blue portal to The land of the gods that cannot be crossed yet', () => {
       temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); const e = game.templeBoss('centaur'); game.enemies = [e]; e.dead = true; e.respawn = 999; place(TT.altar.x, TT.altar.y + 34); advance(.05); equal(game.nearbyAction().item.type, 'taltar'); game.interact(); equal(game.cutscene, null, 'needs the hoof');
       game.questFlags[TF.hoof] = true; game.interact(); equal(game.cutscene && game.cutscene.id, 'godsPortal'); hear(); advance(.1); ok(game.templeFlag('portal') && game.world.templeDoors.altar.open); for (const k of ['defeat_triton', 'defeat_medusa', 'defeat_centaur']) game.questFlags[k] = true; ok(game.templeFlag('hoof'), 'hoof stays');
       const toasts = []; game.onEvent = (t, d) => { if (t === 'toast') toasts.push(d.message); }; place(TT.altar.x, TT.altar.y + 20); game.interact(); advance(1); equal(game.biome, 'templeleft', 'does not cross'); ok(toasts.some(t => /no te deja cruzar/.test(t)));
     });
-    test('v2.70: Centaur Bow: more damage, poisons 2 s, twin arrows every 3 shots and a 10% spirit that stuns and kicks for 5 s', () => {
+    test('v2.70: Centaur Bow: more damage, poisons 2 s, twin arrows every 3 shots and a 5% spirit that stuns and kicks for 5 s', () => {
       const p = fixture('gero'); p.weapons.push('centaurbow'); p.weapon = 'centaurbow'; p.stats.strength = 30; const roll = game.chance; let odds = []; game.chance = v => { odds.push(v); return false; };
       try {
-        ok(Z.WEAPON_TYPES.centaurbow.damageMultiplier > Z.WEAPON_TYPES.bow.damageMultiplier * 1.5); const shots = []; for (let k = 0; k < 6; k++) { game.projectiles = []; p.attackCooldown = 0; ok(game.attack({x: 1, y: 0})); shots.push(game.projectiles.length); } equal(shots.join(), '1,1,2,1,1,2'); ok(odds.includes(.1), 'ten percent');
+        ok(Z.WEAPON_TYPES.centaurbow.damageMultiplier > Z.WEAPON_TYPES.bow.damageMultiplier * 1.5); const shots = []; for (let k = 0; k < 6; k++) { game.projectiles = []; p.attackCooldown = 0; ok(game.attack({x: 1, y: 0})); shots.push(game.projectiles.length); } equal(shots.join(), '1,1,2,1,1,2'); ok(odds.includes(.05), 'five percent');
         const e = enemy('capo', p.x + 60, p.y); e.hp = e.maxHp = 1e7; game.projectiles = []; p.attackCooldown = 0; game.attack({x: 1, y: 0}); ok(untilTrue(() => e.jadePoison, 2), 'poison'); near(e.jadePoison.time, 2); const hp = e.hp; e.stun = 9; advance(2.1); ok(e.hp < hp && !e.jadePoison, 'ticks');
         game.projectiles = []; e.stun = 0; game.callCentaur(); ok(untilTrue(() => e.stun > 1, 2), 'stuns'); const before = e.hp; advance(2); ok(e.hp < before, 'kicks'); advance(3.2); equal(game.centaurSpirit, null, '5 seconds');
       } finally { game.chance = roll; }
     });
-    test('v2.70: Triton\'s Trident: hits harder than the Elemental Sword but slower, bleeds every 3 hits and a 10% wave with piranhas', () => {
+    test('v2.70: Triton\'s Trident: hits harder than the Elemental Sword but slower, bleeds every 3 hits and a 5% wave with piranhas', () => {
       const p = fixture('gero'); p.weapons.push('trident', 'elemental'); p.weapon = 'trident'; const roll = game.chance, odds = []; game.chance = v => { odds.push(v); return false; };
       try {
-        ok(Z.WEAPON_TYPES.trident.damageMultiplier > Z.WEAPON_TYPES.elemental.damageMultiplier); p.attackCooldown = 0; game.attack({x: 1, y: 0}); const slow = p.attackCooldown; p.attackCooldown = 0; p.weapon = 'elemental'; game.attack({x: 1, y: 0}); ok(slow > p.attackCooldown * 1.4, 'slower'); p.weapon = 'trident'; ok(odds.includes(.1));
+        ok(Z.WEAPON_TYPES.trident.damageMultiplier > Z.WEAPON_TYPES.elemental.damageMultiplier); p.attackCooldown = 0; game.attack({x: 1, y: 0}); const slow = p.attackCooldown; p.attackCooldown = 0; p.weapon = 'elemental'; game.attack({x: 1, y: 0}); ok(slow > p.attackCooldown * 1.4, 'slower'); p.weapon = 'trident'; ok(odds.includes(.05));
         const e = enemy('capo', p.x + 50, p.y); e.hp = e.maxHp = 1e7; e.stun = 99; const bled = []; game.tridentHits = 0; for (let k = 0; k < 6; k++) { e.gash = null; p.attackCooldown = 0; game.attack({x: 1, y: 0}); bled.push(e.gash ? 1 : 0); } equal(bled.join(), '0,0,1,0,0,1'); near(e.gash.time, 2); advance(2.1); equal(e.gash, null);
         const rat = enemy('thief', p.x + 60, p.y + 20); rat.hp = rat.maxHp = 1e7; rat.stun = 99; const x = rat.x; game.tridentWave(1, 0); advance(.6); ok(rat.piranhas && e.piranhas, 'piranhas'); ok(rat.x > x + 20, 'pushed'); const hp = rat.hp; advance(4.4); ok(rat.hp < hp); advance(.7); ok(!rat.piranhas, '5 seconds');
       } finally { game.chance = roll; }
