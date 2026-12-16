@@ -8,6 +8,16 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.75 — 2026-12-16
+* Change
+    - **La tierra de los dioses, mucho más linda y frondosa:** pasto con manchas y matas, arbustos con flores en todo el borde de las islas, casi el doble de árboles (verdes, rosados, glicinas violetas con racimos colgando y verdes azulados) y matas de flores por todos lados.
+    - **Las islas por abajo:** los acantilados tienen musgo, enredaderas largas con flores y algún cristal; hay más cascadas, rayos de luz que bajan desde el castillo y las islitas que flotan alrededor tienen sus árboles y sus cascadas.
+    - **El chansín es una bestia grandota y peluda,** encorvada, con alas de plumas violetas y turquesas levantadas sobre el lomo. Cuando baila o ataca, las abre.
+    - **El Licon parece un dragón-pterodáctilo:** pico largo, cresta para atrás, alas de membrana con las puntas de color, patas con garras y cola larga con punta de rombo.
+    - **Los caballos alados tienen alas de plumas de verdad.**
+* Fix
+    - En la bolsa y en La guardería, el chansín y el Licon ya no salen desarmados ni mirando para el otro lado.
+
 ## v2.74 — 2026-12-16
 * Change
     - **Monin pega un poco menos:** cada golpe saca el 11% del tuyo (antes, 12,5%). Sigue pegando más que el perro y menos que la serpiente.
@@ -112,20 +122,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 
 * Fix
   - **En el celular, el recuadro de la mochila quedaba afuera del panel de vida y energía.** En pantalla táctil los botones de hierbas y mochila ya no muestran las letras R y F, que son del teclado, y la línea es un poco más compacta en horizontal. Si igual no entra (muchas monedas o un objeto con número largo), el panel se estira para que todo quede adentro, también en compu.
-
-## v2.60 — 2026-12-03
-
-* Change
-  - **Energía con un rayito:** la barra muestra ϟ en vez de la palabra «Energía», también en el celular horizontal. Cuando te quedás sin aliento dice ϟ y los segundos que faltan.
-  - **Nombres de los vecinos en blanco con contorno negro**, dibujados arriba de todo: ya no los tapa el personaje y se leen sobre la nieve o el empedrado.
-  - El estado de tormenta dice solo «Tormenta» (o «Tormenta de nieve»), sin «cuidado con los rayos».
-  - **Botones táctiles más grandes:** correr, arma, hierba y objeto pasan a 44 px en pantalla y E a 46 px. Los vacíos se ven un poco más.
-  - **Avisos en el celular más angostos y pegados arriba**, debajo del panel del jugador.
-  - **Aviso del ranking sin conexión más claro:** «No hay conexión con el ranking. Tu puntaje quedó guardado en este dispositivo y se sube después.» Además, apenas vuelve internet se publica de nuevo.
-  - La voz de la intro habla en rioplatense: «¿Querés divertirte un rato? Jugá a mi juego. Creeme: no vas a poder dejar de jugarlo.»
-  - «01 — El comienzo», en la pantalla de inicio, tiene fondo propio y se lee aunque quede sobre un techo.
-* Fix
-  - **En el celular, el clima y el nombre de la mascota tapaban la línea de las monedas.** Ahora van siempre justo debajo del panel del jugador, mida lo que mida.
-  - Las hierbas y el objeto vacíos ya no dejan ver el mapa a través de la línea de las monedas.
-  - **Inicio en el celular vertical:** el menú se encimaba con el pie de página y en pantallas chicas «Salir del juego» quedaba fuera. Ahora el título es más chico y todo entra.
-  - **Elección de personaje:** en el celular vertical, Apariencia y Empezar van en una sola fila, así la barra de abajo tapa menos. En compu con poca altura, la barra ya no tapa el final del detalle del personaje.

@@ -213,7 +213,7 @@ const ANIMALS = {
   '*te mira con ojos de cristal y los cuernos se le ponen de colores*', '*se deja tocar los cuernos: suenan como campanitas*', '*da un saltito y desparrama brillitos por el pasto*']},
  phoenixling: {verb: 'Mimar a', radius: 5, tag: 22, speed: 34, roam: [60, 40], rest: [1, 4], voice: 'blip', lines: [
   '*pía y le salen chispitas del pico*', '*se te para en el hombro, tibiecito, y se vuelve a ir*', '*sacude las plumitas de fuego: no quema, hace cosquillas*']},
- chansin: {verb: 'Acariciar a', radius: 8, tag: 30, speed: 24, roam: [80, 60], rest: [1, 5], voice: 'pickup', lines: [
+ chansin: {verb: 'Acariciar a', radius: 8, tag: 38, speed: 24, roam: [80, 60], rest: [1, 5], voice: 'pickup', lines: [
   '*te olfatea la mano y estornuda una pluma*', '*se tira panza arriba para que le rasques*', '*te sigue la mirada, curioso, y ladea la cabeza*']},
  licon: {verb: 'Acariciar a', radius: 13, tag: 52, speed: 18, roam: [70, 50], rest: [3, 9], voice: 'roar', lines: [
   '*te mira desde arriba, imponente, y resopla unas chispitas*', '*abre las alas enormes, se estira y las vuelve a cerrar*', '*baja la cabeza y se deja tocar la cresta: está tibia y hace cosquillas*']}
@@ -228,6 +228,30 @@ const HERD = [
 ];
 const LICONS = [['Trueno', 1460, 5640], ['Centella', 1700, 5680], ['Destello', 1600, 5810], ['Nimbus', 1760, 5560]];
 const WILD = Z.SKY_WILD = {chansin: {x: -120, y: 5490}, licon: {x: 1560, y: 5520}};
+
+let GREENERY = null;
+function plantGreenery(placedObjects, random) {
+ const out = [], all = placedObjects.slice();
+ const homes = [...ANGELS, ...WORKERS, ...GUARDIANS, SHOP_ANGEL, ...HERD.map(([, , x, y]) => ({x, y})), ...LICONS.map(([, x, y]) => ({x, y})), WILD.chansin, WILD.licon,
+  SKY.gate, SKY.plaza, SKY.fountain, SKY.arrive, SKY.portal, SKY.orrery, SKY.gazebo];
+ const firm = (x, y, m) => ground(x, y) && ground(x - m, y) && ground(x + m, y) && ground(x, y - m * .6) && ground(x, y + m * .6);
+ const clearOf = (x, y, path, home, gap) => !PATHS.some(r => x > r.x - path && x < r.x + r.w + path && y > r.y - path && y < r.y + r.h + path)
+  && !DISCS.some(d => Math.hypot(x - d.x, (y - d.y) / .8) < d.r + path) && !STEPS.some(r => x > r.x - 40 && x < r.x + r.w + 40 && y > r.y - 40 && y < r.y + r.h + 40)
+  && !PONDS.some(e => inEllipse(e, x, y, 14)) && !homes.some(h => Math.hypot(h.x - x, h.y - y) < home)
+  && !all.some(o => Math.abs(o.x + o.w / 2 - x) < (o.w / 2 + gap) && Math.abs(o.y + o.h - y) < 22 + gap * .4);
+ const add = (type, x, y, w, h, solid, extra) => { out.push([type, x, y, w, h, solid, extra]); all.push({x, y, w, h}); };
+ for (let i = 0, placed = 0; i < 4000 && placed < 80; i++) {
+  const x = VIEW.x + 40 + random() * (VIEW.w - 80), y = VIEW.y + 120 + random() * (VIEW.h - 160);
+  if (!firm(x, y, 30) || !clearOf(x, y, 34, 46, 30)) continue;
+  add('skytree', x - 11, y - 8, 22, 14, true, {variant: (r => r < .55 ? 0 : r < .7 ? 3 : r < .85 ? 1 : 2)(random()), size: .9 + random() * .3}); placed++;
+ }
+ for (let i = 0, placed = 0; i < 4000 && placed < 150; i++) {
+  const x = VIEW.x + 40 + random() * (VIEW.w - 80), y = VIEW.y + 120 + random() * (VIEW.h - 160);
+  if (!firm(x, y, 18) || !clearOf(x, y, 14, 26, 14)) continue;
+  add('skybush', x - 12, y - 6, 24, 8, false, {variant: Math.floor(random() * 6), size: .8 + random() * .4}); placed++;
+ }
+ return out;
+}
 
 const baseWorld = Z.createWorld;
 Z.createWorld = function () {
@@ -258,6 +282,10 @@ Z.createWorld = function () {
  const crystals = [[340, 5610, 0], [1060, 5600, 1], [520, 5250, 1], [880, 5250, 0], [650, 6140, 1], [760, 6000, 0], [-440, 5640, 1], [60, 5700, 0], [-260, 5450, 0], [1320, 5700, 1], [1860, 5700, 0], [1450, 5460, 1], [1700, 5900, 1]];
  for (const [x, y, v] of crystals) object('skycrystal', x - 7, y - 6, 14, 8, true, {variant: v});
  let seed = 7741; const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+ // Mucha más vegetación: árboles y arbustos con flores, lejos de los caminos, los puentes y de donde está cada vecino.
+ // Las posiciones se calculan una sola vez (siempre salen iguales) y se reusan en cada mundo nuevo.
+ if (!GREENERY) { let g = 9127; GREENERY = plantGreenery(world.objects.filter(o => /^sky-/.test(o.id)), () => { g = (Math.imul(g, 1664525) + 1013904223) >>> 0; return g / 4294967296; }); }
+ for (const [type, x, y, w, h, solid, extra] of GREENERY) object(type, x, y, w, h, solid, {...extra});
  for (let i = 0, placed = 0; i < 900 && placed < 70; i++) {
   const x = VIEW.x + 40 + random() * (VIEW.w - 80), y = VIEW.y + 120 + random() * (VIEW.h - 160);
   if (!ground(x, y) || !ground(x + 10, y + 6) || Z.skyOnPath(x, y) || world.objects.some(o => Math.abs(o.x + o.w / 2 - x) < 34 && Math.abs(o.y + o.h / 2 - y) < 26)) continue;
@@ -336,7 +364,7 @@ Object.assign(P, {
   const key = [away, this.ownsPet('chansin'), this.ownsPet('licon'), npcs.length, !!this.liconsLanding].join();
   if (this.skySynced && this.skySynced.npcs === npcs && this.skySynced.key === key) return;
   if (!away) LICONS.forEach(([name, x, y], i) => want.set('sky-licon-' + i, liconNpc(name, x, y, i)));
-  if (!this.ownsPet('chansin')) want.set('pet-wild-chansin', {id: 'pet-wild-chansin', kind: 'pet', pet: 'chansin', wild: true, name: 'Chansín marrón', x: WILD.chansin.x, y: WILD.chansin.y, roam: [90, 60], rest: [1, 5], speed: 24, radius: 8, tag: 30, zone: 'skyleft'});
+  if (!this.ownsPet('chansin')) want.set('pet-wild-chansin', {id: 'pet-wild-chansin', kind: 'pet', pet: 'chansin', wild: true, name: 'Chansín marrón', x: WILD.chansin.x, y: WILD.chansin.y, roam: [90, 60], rest: [1, 5], speed: 24, radius: 8, tag: 38, zone: 'skyleft'});
   if (!this.ownsPet('licon') && !away) want.set('pet-wild-licon', {id: 'pet-wild-licon', kind: 'pet', pet: 'licon', wild: true, name: 'Licon naranja', x: WILD.licon.x, y: WILD.licon.y, roam: [50, 40], rest: [3, 9], speed: 18, radius: 13, tag: 52, zone: 'skyright'});
   for (let i = npcs.length - 1; i >= 0; i--) { const n = npcs[i]; if (/^sky-licon-|^pet-wild-(chansin|licon)$/.test(n.id) && !want.has(n.id)) npcs.splice(i, 1); }
   for (const [id, n] of want) if (!npcs.some(m => m.id === id)) npcs.push({sky: true, homeX: n.x, homeY: n.y, targetX: n.x, targetY: n.y, dir: 'down', walk: 0, moving: false, wait: 1, ...n, land: this.liconsLanding && /licon/.test(id) ? 1.2 : 0});
