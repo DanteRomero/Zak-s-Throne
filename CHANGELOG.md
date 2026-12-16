@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.74 — 2026-12-16
+* Change
+    - **Monin pega un poco menos:** cada golpe saca el 11% del tuyo (antes, 12,5%). Sigue pegando más que el perro y menos que la serpiente.
+    - **El Yeti pega un poco más:** cada golpe saca el 13% del tuyo (antes, 12%).
+
 ## v2.73 — 2026-12-16
 * Feature
     - **La tierra de los dioses:** el portal celeste del altar ya se cruza. Del otro lado hay islas que flotan entre las nubes, con cascadas, jardines y una aldea de casitas de techo azul alrededor de una fuente de cristal. Al llegar la primera vez hay una escena corta. Un portal abajo de todo te devuelve al templo.
@@ -124,12 +129,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
   - Las hierbas y el objeto vacíos ya no dejan ver el mapa a través de la línea de las monedas.
   - **Inicio en el celular vertical:** el menú se encimaba con el pie de página y en pantallas chicas «Salir del juego» quedaba fuera. Ahora el título es más chico y todo entra.
   - **Elección de personaje:** en el celular vertical, Apariencia y Empezar van en una sola fila, así la barra de abajo tapa menos. En compu con poca altura, la barra ya no tapa el final del detalle del personaje.
-
-## v2.59 — 2026-12-03
-
-* Feature
-  - **Faroles nuevos:** doce más en la aldea y doce en el cementerio, al costado de los caminos. De noche alumbran un poco alrededor.
-* Change
-  - El cuadro de diálogo de las charlas ya no cambia con el tamaño de los menús. La opción se llama «Tamaño de menús y tiendas».
-* Fix
-  - **De noche, el cementerio y la Cueva del Eco quedan tan oscuros como la aldea.** Antes se veía mucho más y, al cruzar, toda la pantalla cambiaba de luz de golpe. Ahora la luz de cada zona entra y sale de a poco.

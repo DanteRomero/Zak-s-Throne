@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.73**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.74**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -357,8 +357,8 @@ Así pegan, de menor a mayor daño por golpe (el porcentaje es del daño de tu g
 | 🦇 Murciélago | 8% | 0,8 s | 10% |
 | 🐇 Conejito | 10% | 0,75 s | 13,3% |
 | 🐕 Perro | 10,5% | 1 s | 10,5% |
-| ❄ Yeti | 12% | 1,1 s | 10,9% |
-| 🐒 Monin | 12,5% | 0,9 s | 13,9% |
+| 🐒 Monin | 11% | 0,9 s | 12,2% |
+| ❄ Yeti | 13% | 1,1 s | 11,8% |
 | 🐍 Serpiente | 14% | 1,2 s | 11,7% |
 | 🎃 Calabacín | 14% | 1,2 s | 11,7% |
 | 🐑 Chansín · Cabezazo (cuerpo a cuerpo) | 15% | 1,2 s | 12,5% |

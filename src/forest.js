@@ -78,7 +78,7 @@ Z.getStats = function (player) {
 };
 
 // Monin: pega más que el perro y menos que la serpiente. Te da de comer frutas de tu bolsa mientras peleás.
-Z.PETS.monin = {species: 'Mono', icon: '🐒', hit: .125, every: .9, special: 20, reach: 20, speed: 175, name: 'Monin', detail: 'Pega rápido. Cada 20 s, si peleás herido, se acerca y te da de comer una fruta de tu bolsa: te cura y te hace su efecto.'};
+Z.PETS.monin = {species: 'Mono', icon: '🐒', hit: .11, every: .9, special: 20, reach: 20, speed: 175, name: 'Monin', detail: 'Pega rápido. Cada 20 s, si peleás herido, se acerca y te da de comer una fruta de tu bolsa: te cura y te hace su efecto.'};
 Z.PET_ORDER.push('monin');
 Z.PET_SKILLS.monin = {name: 'Distracción', detail: 'Llama a los enemigos comunes de alrededor: durante 4 s todos van a pegarle a él, y él los esquiva saltando. A los jefes no les hace nada.'};
 const MONIN = Z.PET_MONIN = {bananas: 10, bandages: 2, feedEvery: 20, feedBelow: .85, taunt: 4, radius: 200};

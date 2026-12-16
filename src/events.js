@@ -78,7 +78,7 @@ Z.WEAPON_ORDER.push('snowball', 'chochammer', 'scythe', 'necro');
 // Mascotas: se cambian en las tiendas. Esperan en la planta alta de La guardería.
 Z.PET_BASE = Z.PET_ORDER.slice();
 Object.assign(Z.PETS, {
- yeti: {species: 'Yeti', icon: '❄', event: 'christmas', hit: .12, every: 1.1, special: 18, reach: 22, speed: 150, name: 'Copito', detail: 'Pega con sus manotas. Cada 18 s le sopla aliento helado a un enemigo: lo frena a la mitad 3 s.'},
+ yeti: {species: 'Yeti', icon: '❄', event: 'christmas', hit: .13, every: 1.1, special: 18, reach: 22, speed: 150, name: 'Copito', detail: 'Pega con sus manotas. Cada 18 s le sopla aliento helado a un enemigo: lo frena a la mitad 3 s.'},
  bunny: {species: 'Conejito', icon: '🐇', event: 'easter', hit: .1, every: .75, special: 20, reach: 18, speed: 190, name: 'Pompón', detail: 'Pega rapidísimo. Cada 20 s te contagia el salto: +15% de movimiento 4 s.'},
  pumpkin: {species: 'Calabacín', icon: '🎃', event: 'halloween', hit: .14, every: 1.2, special: 18, reach: 22, speed: 140, fly: true, name: 'Calabacín', detail: 'Una calabaza que flota y muerde. Cada 18 s prende fuego a un enemigo.'}
 });
