@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.77 — 2026-12-16
+* Change
+    - **El castillo de los dioses es enorme:** un torreón con un rosetón de vitral y un gran arco dorado sobre la puerta, torres gigantes que siguen para arriba hasta perderse, estandartes violetas, enredaderas y una muralla larga. Nunca entra entero en la pantalla.
+    - **Las alas del castillo se pierden entre las nubes** a los dos lados de La tierra de los dioses, con decenas de torres de techos azules. Abajo, una terraza de piedra que termina en roca con musgo y enredaderas.
+
 ## v2.76 — 2026-12-16
 * Change
     - **Yeti:** pega cada 0,8 s (antes, 1,1 s), un 11% de tu golpe. Su aliento helado sale cada 15 s (antes, 18 s) y ahora **congela a todos los enemigos de alrededor tuyo** 3 s; a los jefes, 1,5 s. Antes solo frenaba a uno.
@@ -117,8 +122,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - **Onda eléctrica (encantamiento de Rayo):** empuja el doble de lejos (120 en vez de 55), y al final de la onda los enemigos quedan quietos 0,8 s.
     - Ahora también empuja y deja quietos a los jefes. Zak sentado en el trono queda aturdido sin moverse del trono, y un jefe con escudo o en un momento invulnerable no se mueve.
-
-## v2.62 — 2026-12-03
-
-* Change
-  - **Tobi, la habilidad de Dante, crece con él:** cada una de las tres ondas pega el doble de su golpe normal, con la fuerza, el arma y el nivel del arma, y sigue ignorando la armadura. Antes eran 10 fijos aunque subieras de nivel. En el nivel 1 cada onda pega 16; en el nivel 20, con los puntos en fuerza, unos 80 con puños y 120 con espada.

@@ -157,6 +157,116 @@ function rimBushes(c) {
  list.sort((a, b) => a[1] - b[1]);
  for (const [x, y, r, seed] of list) bushBlob(c, x, y, r, seed, hash(seed, 9) > .72 ? BLOOM[1 + Math.floor(hash(seed, 8) * 4)] : null);
 }
+/* ---------- El castillo de los dioses: enorme, no entra entero en la pantalla ---------- */
+// Se pinta en el fondo (una sola vez). El cuerpo principal está arriba de la isla de la puerta; las alas se pierden entre
+// las nubes a los costados, más pálidas por la distancia. Las torres grandes siguen para arriba, fuera de la vista.
+const CW = {wall: '#eeeaf6', light: '#ffffff', shade: '#cfc6e2', deep: '#b4aacb', line: '#dcd4ea', roof: '#4f56b8', roofLight: '#7f86e6', roofDark: '#353a8a', glass: '#5a64c8', glassLight: '#a8c0ff', dark: '#2c2a40'};
+const CG = {base: '#e9c45a', light: '#fff0a8', dark: '#b08a2e'};
+function cWindow(c, x, y, w, h, lit) {
+ R(c, x - 1, y + w / 2, w + 2, h - w / 2 + 1, CG.dark); OVAL(c, x + w / 2, y + w / 2, w / 2 + 1, w / 2 + 1, CG.dark);
+ R(c, x, y + w / 2, w, h - w / 2, CW.glass); OVAL(c, x + w / 2, y + w / 2, w / 2, w / 2, CW.glass);
+ R(c, x + 1, y + w / 2, Math.max(1, w * .3), h - w / 2 - 1, lit ? '#fff0b0' : CW.glassLight); if (w > 7) R(c, x + w / 2, y + 2, 1, h - 2, CG.base);
+ R(c, x - 2, y + h, w + 4, 2, CW.deep);
+}
+function cIvy(c, x, bottom, len, seed) {
+ for (let y = 0; y < len; y += 2) { const sway = Math.round(Math.sin(y * .2 + seed) * 2); R(c, x + sway, bottom - y, 1, 2, '#3a7036'); if (y % 4 === 0) R(c, x + sway + (y % 8 ? 1 : -2), bottom - y, 2, 2, y % 8 ? '#5aa048' : '#78bc5c'); if (y % 18 === 9 && hash(seed, y) > .5) R(c, x + sway - 1, bottom - y, 2, 2, hash(y, seed) > .5 ? '#f2a6c8' : '#c9b6f2'); }
+}
+function cBanner(c, x, y, w, len) {
+ R(c, x - 2, y - 2, w + 4, 3, CG.base); R(c, x, y, w, len, '#6a4ab0'); R(c, x, y, 2, len, '#8a6ad0'); R(c, x + w - 2, y, 2, len, '#4a3090');
+ POLY(c, [[x, y + len], [x + w / 2, y + len + w * .6], [x + w, y + len]], '#6a4ab0');
+ R(c, x + 1, y + 3, w - 2, 1, CG.base); R(c, x + 1, y + len - 3, w - 2, 1, CG.base);
+ const cx = x + w / 2, cy = y + len * .4; OVAL(c, cx, cy, w * .22, w * .22, CG.light); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (k - 1) * .6; LINE(c, cx + Math.cos(a) * w * .25, cy + Math.sin(a) * w * .25, cx + Math.cos(a) * w * .42, cy + Math.sin(a) * w * .42, CG.base); }
+}
+function cTower(c, x, base, w, h, seed, opts = {}) {
+ const top = base - h;
+ R(c, x, top, w, h, CW.wall); R(c, x, top, Math.max(2, Math.round(w * .14)), h, CW.light); R(c, x + w - Math.round(w * .2), top, Math.round(w * .2), h, CW.shade); R(c, x + w - 2, top, 2, h, CW.deep);
+ for (let y = base - 8; y > top; y -= 10) { R(c, x + 2, y, w - 4, 1, CW.line); for (let j = ((y / 10) & 1) * 9 + 4; j < w - 4; j += 18) R(c, x + j, y - 9, 1, 9, CW.line); }
+ // Anillos dorados con almenitas.
+ for (let y = base - 80; y > top + 24; y -= 110) { R(c, x - 4, y, w + 8, 6, CG.base); R(c, x - 4, y, w + 8, 1, CG.light); R(c, x - 4, y + 5, w + 8, 1, CG.dark); for (let k = x - 4; k < x + w + 4; k += 8) { R(c, k, y - 5, 5, 5, CW.wall); R(c, k, y - 5, 5, 1, CW.light); } }
+ // Ventanas en filas: una sola en las finitas, dos o tres en las anchas.
+ const ww = Math.max(6, Math.min(12, Math.round(w * .16))), cols = w > 90 ? 3 : w > 50 ? 2 : 1;
+ for (let y = base - 44, row = 0; y > top + 30; y -= 55, row++) for (let k = 0; k < cols; k++) { const wx = x + (k + 1) * w / (cols + 1) - ww / 2; cWindow(c, wx, y - ww * 2, ww, ww * 2.4, hash(seed + k, row) > .7); }
+ if (opts.roof !== false) {
+  R(c, x - 5, top - 4, w + 10, 5, CG.base); R(c, x - 5, top - 4, w + 10, 1, CG.light);
+  const rh = w * 1.8;
+  POLY(c, [[x - 6, top - 3], [x + w / 2, top - rh], [x + w + 6, top - 3]], CW.roof); POLY(c, [[x - 3, top - 4], [x + w / 2, top - rh], [x + w / 2 - 3, top - 4]], CW.roofLight); POLY(c, [[x + w * .75, top - 4], [x + w / 2, top - rh], [x + w + 6, top - 3]], CW.roofDark);
+  for (let k = 1; k < 5; k++) { const yy = top - 3 - rh * k / 5, half = (w / 2 + 6) * (1 - k / 5); R(c, x + w / 2 - half, yy, half * 2, 1, CW.roofDark); }
+  R(c, x + w / 2 - 1, top - rh - 14, 2, 14, CG.base); OVAL(c, x + w / 2, top - rh - 15, 3, 3, CG.light);
+ }
+ if (opts.banner) cBanner(c, x + w / 2 - opts.banner / 2, base - h * .55, opts.banner, opts.banner * 3.4);
+ for (let k = 0; k < Math.max(1, w / 30); k++) cIvy(c, x + 3 + hash(seed, k + 40) * (w - 6), base, 20 + hash(k, seed) * Math.min(110, h * .5), seed + k);
+}
+function cWall(c, x0, x1, top, base, seed) {
+ R(c, x0, top, x1 - x0, base - top, CW.wall); R(c, x0, top, x1 - x0, 3, CW.light); R(c, x0, base - 8, x1 - x0, 8, CW.shade);
+ for (let y = base - 10; y > top + 4; y -= 10) { R(c, x0, y, x1 - x0, 1, CW.line); for (let j = x0 + ((y / 10) & 1) * 10 + 4; j < x1; j += 20) R(c, j, y - 9, 1, 9, CW.line); }
+ for (let k = x0; k < x1 - 4; k += 12) { R(c, k, top - 9, 8, 9, CW.wall); R(c, k, top - 9, 8, 1, CW.light); R(c, k + 7, top - 9, 1, 9, CW.shade); }
+ R(c, x0, top + 10, x1 - x0, 4, CG.base); R(c, x0, top + 10, x1 - x0, 1, CG.light);
+ for (let k = x0 + 24; k < x1 - 20; k += 34) cWindow(c, k, top + 26, 8, 22, hash(seed, k) > .75);
+ // Pilastras con capitel dorado.
+ for (let k = x0 + 6; k < x1; k += 68) { R(c, k, top + 14, 8, base - top - 14, CW.shade); R(c, k, top + 14, 3, base - top - 14, CW.light); R(c, k - 2, top + 14, 12, 4, CG.base); }
+ for (let k = 0; k < (x1 - x0) / 26; k++) cIvy(c, x0 + hash(seed, k) * (x1 - x0), base, 14 + hash(k, seed) * (base - top) * .8, seed + k);
+}
+// Las alas de lejos: se pintan en un lienzo aparte y se aclaran con el color del cielo.
+function castleWings(c) {
+ const top = VIEW.y, H = 620, cv = document.createElement('canvas'); cv.width = VIEW.w; cv.height = H;
+ const t = cv.getContext('2d'); t.imageSmoothingEnabled = false; t.translate(-VIEW.x, -top);
+ const B = 5400;
+ cWall(t, -560, 320, B - 190, B, 11); cWall(t, 1080, 2000, B - 190, B, 12);
+ const towers = [[-540, 70, 520, 1], [-420, 44, 330, 1], [-330, 90, 640, 0], [-190, 48, 380, 1], [-80, 64, 470, 1], [40, 40, 300, 1], [150, 76, 560, 0], [250, 46, 360, 1],
+  [1100, 46, 360, 1], [1180, 76, 560, 0], [1300, 40, 300, 1], [1380, 64, 470, 1], [1490, 48, 380, 1], [1590, 90, 640, 0], [1730, 44, 330, 1], [1820, 70, 520, 1], [1930, 50, 400, 1]];
+ for (const [x, w, h, roof] of towers) cTower(t, x, B, w, h, x, {roof: !!roof});
+ // Puentes que unen las alas con el cuerpo principal.
+ for (const [x0, x1] of [[260, 330], [1070, 1140]]) { R(t, x0, B - 250, x1 - x0, 26, CW.wall); R(t, x0, B - 250, x1 - x0, 3, CW.light); for (let k = x0; k < x1; k += 14) { OVAL(t, k + 7, B - 222, 6, 5, CW.shade); } }
+ t.globalCompositeOperation = 'source-atop'; t.fillStyle = 'rgba(196,214,244,.45)'; t.fillRect(VIEW.x, top, VIEW.w, H);
+ c.drawImage(cv, VIEW.x, top);
+ // Un banco de nubes tapa donde terminan.
+ for (let k = 0; k < 34; k++) cloud(c, VIEW.x + k * (VIEW.w / 33) + hash(k, 61) * 40, B - 10 + hash(k, 62) * 30, 40 + hash(k, 63) * 30, 300 + k, '#f6f8ff', '#dfe6f6');
+}
+// La base de piedra del castillo: baja por detrás de la isla de la puerta.
+function castlePlinth(c) {
+ const x0 = 290, x1 = 1110, top = 5112, stone = 5172, cx = SKY.gate.x;
+ // Una terraza de piedra corta y, debajo, roca que se afina como la de las islas, con musgo y enredaderas.
+ for (let x = x0; x < x1; x += 2) {
+  const dx = (x - cx) / ((x1 - x0) / 2), depth = 30 + 230 * Math.max(0, 1 - Math.abs(dx)) ** .75 * (.82 + hash(x >> 3, 5) * .3), light = dx < -.2 ? 0 : dx > .3 ? 2 : 1;
+  for (let y = 0; y < depth; y += 2) R(c, x, stone + y, 2, 2, ROCK[Math.min(5, Math.floor(y / depth * 4.5 + light * .5 + (hash(x, Math.floor((stone + y) / 7)) > .82 ? 1 : 0)))]);
+  const moss = 3 + vnoise(x, 7, 18) * 10; for (let y = 0; y < moss; y += 2) R(c, x, stone + y, 2, 2, y > moss - 3 ? '#6aa84e' : '#3f7f3a');
+  if (hash(x, 71) > .86) { const len = 12 + hash(x, 4) * Math.min(80, depth * .7); for (let y = 0; y < len; y += 2) { R(c, x, stone + y, 1, 2, '#3a7036'); if (y % 6 === 0) R(c, x + (y % 12 ? 1 : -2), stone + y, 2, 2, '#5aa048'); } }
+ }
+ R(c, x0, top, x1 - x0, stone - top, CW.shade); R(c, x0, top, x1 - x0, 3, CW.light); R(c, x0, stone - 4, x1 - x0, 4, CW.deep);
+ for (let y = top + 12; y < stone - 4; y += 12) { R(c, x0, y, x1 - x0, 1, CW.deep); for (let j = x0 + ((y / 12) & 1) * 12 + 6; j < x1; j += 24) R(c, j, y - 11, 1, 11, CW.deep); }
+ for (let k = x0 + 10; k < x1; k += 40) { R(c, k, top - 8, 6, 8, CW.wall); R(c, k - 1, top - 10, 8, 2, CG.base); }
+}
+function castleFront(c) {
+ const B = 5132, cx = SKY.gate.x;
+ // Torres gigantes de las puntas y agujas que sí se ven enteras.
+ cTower(c, 296, B + 10, 96, 520, 21, {roof: false, banner: 26}); cTower(c, 1008, B + 10, 96, 520, 22, {roof: false, banner: 26});
+ cTower(c, 400, B, 40, 190, 23); cTower(c, 960, B, 40, 190, 24);
+ cWall(c, 330, 1070, B - 120, B, 25);
+ cTower(c, 452, B, 64, 330, 26, {roof: false, banner: 18}); cTower(c, 884, B, 64, 330, 27, {roof: false, banner: 18});
+ // El torreón del medio: sigue para arriba hasta perderse.
+ const kx = cx - 130, kw = 260, ktop = VIEW.y - 200;
+ R(c, kx, ktop, kw, B - ktop, CW.wall); R(c, kx, ktop, 5, B - ktop, CW.light); R(c, kx + kw - 14, ktop, 14, B - ktop, CW.shade); R(c, kx + kw - 3, ktop, 3, B - ktop, CW.deep);
+ for (let y = B - 8; y > ktop; y -= 10) { R(c, kx + 5, y, kw - 19, 1, CW.line); for (let j = kx + ((y / 10) & 1) * 11 + 6; j < kx + kw - 14; j += 22) R(c, j, y - 9, 1, 9, CW.line); }
+ for (const y of [B - 128, B - 214]) { R(c, kx - 6, y, kw + 12, 7, CG.base); R(c, kx - 6, y, kw + 12, 1, CG.light); R(c, kx - 6, y + 6, kw + 12, 1, CG.dark); }
+ // Columnas adosadas y ventanales altos a los costados del rosetón.
+ for (const px of [kx + 18, kx + 62, kx + kw - 76, kx + kw - 32]) { R(c, px, ktop, 12, B - ktop, CW.shade); R(c, px, ktop, 4, B - ktop, CW.light); R(c, px - 2, B - 128, 16, 7, CG.light); }
+ for (const wx of [kx + 36, kx + kw - 54]) { cWindow(c, wx, B - 120, 18, 74, false); cWindow(c, wx, B - 206, 18, 66, true); }
+ // El rosetón.
+ const ry = B - 152; OVAL(c, cx, ry, 34, 34, CG.dark); OVAL(c, cx, ry, 31, 31, CG.base); OVAL(c, cx, ry, 28, 28, CW.dark);
+ const COLS = ['#8a6ae0', '#6ab0f0', '#f0c060', '#e07ab0'];
+ for (let k = 0; k < 12; k++) { const a0 = k * TAU / 12, a1 = (k + 1) * TAU / 12; POLY(c, [[cx, ry], [cx + Math.cos(a0) * 27, ry + Math.sin(a0) * 27], [cx + Math.cos((a0 + a1) / 2) * 28, ry + Math.sin((a0 + a1) / 2) * 28], [cx + Math.cos(a1) * 27, ry + Math.sin(a1) * 27]], COLS[k % 4]); LINE(c, cx, ry, cx + Math.cos(a0) * 28, ry + Math.sin(a0) * 28, CG.base); }
+ for (let k = 0; k < 12; k++) { const a = (k + .5) * TAU / 12; OVAL(c, cx + Math.cos(a) * 18, ry + Math.sin(a) * 18, 3, 3, CG.base); OVAL(c, cx + Math.cos(a) * 18, ry + Math.sin(a) * 18, 1.5, 1.5, '#fff6d0'); }
+ OVAL(c, cx, ry, 9, 9, CG.base); OVAL(c, cx, ry, 6, 6, '#fff6d0');
+ // El gran arco de la entrada: dorado, con la luz de adentro (la puerta se dibuja encima).
+ const ax0 = cx - 54, ax1 = cx + 54, atop = B - 100;
+ for (const px of [ax0, ax1 - 14]) { R(c, px, atop + 36, 14, B - atop - 36, CW.shade); R(c, px, atop + 36, 4, B - atop - 36, CW.light); R(c, px - 2, atop + 36, 18, 5, CG.base); }
+ POLY(c, [[ax0, atop + 40], [cx, atop - 10], [ax1, atop + 40], [ax1 - 14, atop + 40], [cx, atop + 6], [ax0 + 14, atop + 40]], CG.base); LINE(c, ax0 + 2, atop + 38, cx, atop - 7, CG.light);
+ POLY(c, [[ax0 + 14, B], [ax0 + 14, atop + 40], [cx, atop + 6], [ax1 - 14, atop + 40], [ax1 - 14, B]], CW.dark);
+ c.globalAlpha = .35; POLY(c, [[ax0 + 20, B], [ax0 + 20, atop + 42], [cx, atop + 14], [ax1 - 20, atop + 42], [ax1 - 20, B]], '#fff3c0'); c.globalAlpha = 1;
+ for (let k = 0; k < 7; k++) { const t = k / 6, x = ax0 + 7 + (cx - ax0 - 7) * t * 2 * (t < .5 ? 1 : 0) + (t >= .5 ? (cx + (ax1 - 7 - cx) * (t - .5) * 2) : 0), y = t < .5 ? atop + 38 - 46 * t * 2 : atop - 8 + 46 * (t - .5) * 2; R(c, x - 2, y - 2, 4, 4, CG.light); }
+ cBanner(c, kx + 2, B - 300, 22, 80); cBanner(c, kx + kw - 24, B - 300, 22, 80);
+ for (let k = 0; k < 8; k++) cIvy(c, kx + 8 + hash(k, 91) * (kw - 16), B, 30 + hash(91, k) * 120, 90 + k);
+}
 function paintSky() {
  const cv = document.createElement('canvas'); cv.width = VIEW.w; cv.height = VIEW.h;
  const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; const before = Px.scale; Px.scale = 1;
@@ -171,14 +281,17 @@ function paintSky() {
  // Nubes de lejos, después las islitas que flotan.
  let seed = 1;
  for (let k = 0; k < 70; k++, seed++) cloud(c, VIEW.x + hash(seed, 3) * VIEW.w, VIEW.y + hash(seed, 4) * VIEW.h, 22 + hash(seed, 5) * 40, seed, '#f3f8ff', '#d6e3f6');
+ castleWings(c);
  // Rayos de luz que bajan desde atrás del castillo.
  c.globalAlpha = .09;
  for (let k = 0; k < 9; k++) { const a = -1.05 + k * .26, w = .07 + hash(k, 3) * .06, top = {x: SKY.gate.x, y: VIEW.y - 60}, L = 1300; POLY(c, [[top.x, top.y], [top.x + Math.sin(a - w) * L, top.y + Math.cos(a - w) * L], [top.x + Math.sin(a + w) * L, top.y + Math.cos(a + w) * L]], '#fffbe6'); }
  c.globalAlpha = 1;
  ISLETS.forEach(([x, y, r], i) => islet(c, x, y, r, i + 40));
+ castlePlinth(c);
  // Las islas: de atrás para adelante.
  const islands = SKY.islands.slice().sort((a, b) => a.y - b.y);
  for (const e of islands) { cliff(c, e, e.x + e.y); islandTop(c, e, e.x * 3 + e.y); }
+ castleFront(c);
  // Cascadas: del borde de las islas al vacío.
  const fall = (x, e, len, w) => { const dx = (x - e.x) / e.rx, edge = e.y + e.ry * Math.sqrt(1 - dx * dx); waterfall(c, x, edge - 4, len, w, x); };
  const by = id => SKY.islands.find(e => e.id === id);
@@ -240,31 +353,10 @@ function tower(c, x, base, w, h, roof) {
  POLY(c, [[x - 4, base - h - 3], [x + w / 2, base - h - w * 1.3], [x + w + 4, base - h - 3]], roof[0]); POLY(c, [[x - 2, base - h - 4], [x + w / 2, base - h - w * 1.3], [x + w / 2 - 2, base - h - 4]], roof[1]);
  R(c, x + w / 2 - 1, base - h - w * 1.3 - 8, 2, 8, GOLD.base); R(c, x + w / 2 - 2, base - h - w * 1.3 - 10, 4, 3, GOLD.light);
 }
+// El castillo está pintado en el fondo (castleFront). Este objeto es la pared que no se cruza: solo suma los destellos del rosetón.
 function castle(c, o, time) {
- const x = o.x, base = o.y + o.h, w = o.w, cx = x + w / 2;
- // Muralla con almenas.
- R(c, x + 20, base - 70, w - 40, 70, WALL.base); R(c, x + 20, base - 70, w - 40, 3, WALL.light); R(c, x + 20, base - 6, w - 40, 6, WALL.shade);
- for (let k = x + 20; k < x + w - 20; k += 12) { R(c, k, base - 78, 7, 8, WALL.base); R(c, k, base - 78, 7, 1, WALL.light); R(c, k + 6, base - 78, 1, 8, WALL.shade); }
- for (let k = x + 30; k < x + w - 30; k += 22) { const by = base - 52 + (k % 44 ? 0 : 10); if (Math.abs(k - cx) < 50) continue; R(c, k, by, 6, 10, '#3a4a7a'); R(c, k, by, 6, 1, GOLD.base); R(c, k + 1, by + 2, 2, 3, '#8fb0f0'); }
- for (let k = x + 24; k < x + w - 24; k += 6) if (hash(k, 9) > .6) R(c, k, base - 30 + hash(k, 3) * 20, 4, 1, WALL.shade);
- // Torres de los costados y del medio.
- tower(c, x, base, 40, 110, ROOF[0]); tower(c, x + w - 40, base, 40, 110, ROOF[0]);
- tower(c, x + 120, base - 10, 34, 120, ROOF[1]); tower(c, x + w - 154, base - 10, 34, 120, ROOF[1]);
- // El torreón del medio: grande, con la cúpula dorada.
- R(c, cx - 70, base - 132, 140, 132, WALL.base); R(c, cx - 70, base - 132, 3, 132, WALL.light); R(c, cx + 66, base - 132, 4, 132, WALL.shade);
- R(c, cx - 74, base - 136, 148, 5, GOLD.base); R(c, cx - 74, base - 136, 148, 1, GOLD.light);
- POLY(c, [[cx - 74, base - 136], [cx - 50, base - 168], [cx + 50, base - 168], [cx + 74, base - 136]], ROOF[2][0]);
- POLY(c, [[cx - 70, base - 137], [cx - 48, base - 166], [cx - 20, base - 166], [cx - 30, base - 137]], ROOF[2][1]);
- OVAL(c, cx, base - 172, 26, 15, GOLD.base); OVAL(c, cx - 7, base - 177, 12, 7, GOLD.light); R(c, cx - 1, base - 200, 2, 14, GOLD.base); R(c, cx - 4, base - 204, 8, 5, GOLD.light);
- // Ventanal redondo y vitral.
- OVAL(c, cx, base - 100, 16, 16, GOLD.dark); OVAL(c, cx, base - 100, 13, 13, '#4a5aa8');
- for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + time * .1; LINE(c, cx, base - 100, cx + Math.cos(a) * 12, base - 100 + Math.sin(a) * 12, k % 2 ? '#c69bff' : '#8fd8ff'); }
- R(c, cx - 2, base - 102, 4, 4, '#fff0a8');
- // Estandartes.
- for (const bx of [cx - 56, cx + 46]) { R(c, bx, base - 124, 10, 40, '#5a74c8'); R(c, bx, base - 124, 10, 2, GOLD.base); POLY(c, [[bx, base - 84], [bx + 5, base - 78], [bx + 10, base - 84]], '#5a74c8'); R(c, bx + 3, base - 112, 4, 4, GOLD.light); }
- // Arco de la puerta (la puerta se dibuja aparte).
- R(c, cx - 36, base - 66, 72, 66, '#cfc6b4'); OVAL(c, cx, base - 66, 36, 20, '#cfc6b4'); R(c, cx - 32, base - 62, 64, 62, '#2c2a40'); OVAL(c, cx, base - 62, 32, 18, '#2c2a40');
- for (let k = -34; k <= 34; k += 8) R(c, cx + k, base - 68 - Math.round(Math.sqrt(Math.max(0, 1 - (k / 36) ** 2)) * 18), 3, 3, GOLD.base);
+ const cx = SKY.gate.x, ry = o.y + o.h - 152;
+ for (let k = 0; k < 4; k++) { const a = time * .4 + k * TAU / 4, tw = Math.sin(time * 3 + k * 1.7); if (tw > .4) R(c, cx + Math.cos(a) * 20 - 1, ry + Math.sin(a) * 20 - 1, 2, 2, '#ffffff'); }
 }
 function door(c, o, time) {
  const cx = o.x + o.w / 2, base = o.y + o.h, pulse = .5 + Math.sin(time * 1.5) * .5;
@@ -428,7 +520,7 @@ function portal(c, o, time) {
 function puff(c, o, time) { cloud(c, o.x + o.w / 2, o.y + o.h - 6, o.w * .42, o.x | 0); }
 const OBJECTS = {skycastle: castle, skydoor: door, skystatue: statue, skybrazier: brazier, skycrystalfount: crystalFount, skylamp: lamp, skyhouse: house, skystall: stall,
  skyfountain: fountain, skyarch: arch, skytree: tree, skybush: bush, skycrystal: crystal, skyflowers: flowers, skygazebo: gazebo, skytrough: trough, skyorrery: orrery, skyperch: perch, skyportal: portal, skypuff: puff};
-const SEE_THROUGH = ['skytree', 'skyhouse', 'skycastle', 'skygazebo', 'skystatue'];
+const SEE_THROUGH = ['skytree', 'skyhouse', 'skygazebo', 'skystatue'];
 const baseObject = Z.drawExtraObject;
 Z.drawExtraObject = function (c, o, time) {
  const art = OBJECTS[o.type]; if (!art) return baseObject ? baseObject(c, o, time) : false;
