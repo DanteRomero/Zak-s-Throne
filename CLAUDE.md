@@ -9,7 +9,10 @@ Juego de navegador en JavaScript puro, sin dependencias ni paso de compilación:
    - `CHANGELOG.md`: entrada arriba de todo con `## vX.Y — AAAA-MM-DD`, seguida de `* Feature`, `* Change` o `* Fix`, cada uno con líneas `- cambio concreto`. Quedan solo las últimas 15 versiones: al sumar una, borrá la más vieja (las anteriores siguen en el historial de git).
    - `index.html`: la versión del pie de página.
    - `README.md`: la línea «Versión actual».
-3. **Hacé commit y push directo a `main`**, salvo que se pida una rama o un pull request. El mensaje del commit es la versión, por ejemplo `v2.17`.
+
+   Al registro van solo las cosas importantes: funciones nuevas, cambios que el jugador va a notar y errores reales corregidos. Los retoques visuales chicos (unos píxeles de tamaño, un ícono que se salía, espaciados, contraste de un texto) quedan afuera. Si un pedido no tiene nada importante, no sumes entrada ni cambies la versión: el commit mantiene el número actual (`tests/ui.test.js` exige que la versión del pie esté en `CHANGELOG.md`).
+3. **Antes de pushear, hacé `git pull`.** Otras sesiones o máquinas suben versiones en paralelo. Si en el remoto hay versiones nuevas, integralas y numerá la tuya después de la última del `CHANGELOG.md`.
+4. **Hacé commit y push directo a `main`**, salvo que se pida una rama o un pull request. El mensaje del commit es la versión, por ejemplo `v2.17`. La rama `dev` es la de prueba: usala solo cuando se pida probar algo antes de que llegue a `main`, que es de donde juegan los amigos.
 
 ## Tests
 
