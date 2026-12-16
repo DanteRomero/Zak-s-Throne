@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.75**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.76**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -296,7 +296,7 @@ En algunas épocas del año Palihue City festeja. La fecha sale del reloj de tu 
 | 🔔 Cascabel de Rodolfo | 50 | Amuleto: +10% de movimiento; su nariz roja alumbra un poco las cuevas oscuras |
 | 🎅 Traje de Papá Noel | 90 | Armadura: 11 de armadura y +10% de movimiento |
 | ❄ Lanzanieves | 100 | Arma a distancia (tecla 6): bolas de nieve que frenan a la mitad 2,5 s |
-| ❄ Yeti (mascota) | 120 | Copito: cada 18 s sopla aliento helado y frena a un enemigo 3 s. Al nivel 5, **Ventisca**: frena a todos los de alrededor |
+| ❄ Yeti (mascota) | 120 | Copito: pega cada 0,8 s y cada 15 s sopla aliento helado: congela a los enemigos de alrededor 3 s (a los jefes, 1,5 s). Al nivel 5, **Ventisca**: frena a todos los de alrededor |
 
 - **En la dimensión de Zak no se festeja.** Sus vecinos solo se acuerdan, con nostalgia, de cómo era la Navidad. El único que se anima es un **fantasmita rebelde** con gorro navideño, escondido en un rincón de la Feria de las Almas: te pide que nadie lo vea, porque si lo reportan al jefe lo cuelgan. El 25 de diciembre te desea feliz Navidad, y el 1 de enero, feliz Año Nuevo.
 
@@ -314,7 +314,7 @@ En algunas épocas del año Palihue City festeja. La fecha sale del reloj de tu 
 | 🥯 Rosca de Pascua | 20 | +4 de armadura durante 45 s (se suma al vino de la abuela) |
 | 🐾 Pata de conejo | 80 | Amuleto: +5% de suerte solo para lo bueno (el dorado, la viborita y el Golemsín, los moáis especiales) y un 5% de que un regalo, huevo o dulce valga doble |
 | 🐇 Botas de conejo | 120 | Armadura: 10 de armadura; rodás más lejos y la rodada gasta un 30% menos de energía |
-| 🐇 Conejito (mascota) | 150 | Pompón: pega rapidísimo y cada 20 s te contagia el salto (+15% de movimiento 4 s). Al nivel 5, **Patada de conejo**: empuja y aturde 1 s a los de alrededor |
+| 🐇 Conejito (mascota) | 150 | Pompón: pega rapidísimo y cada 20 s te contagia el salto (+15% de movimiento 4 s). Al nivel 5, **Patada de conejo**: empuja a los de alrededor y aturde 2 s a los comunes (a los jefes solo los empuja) |
 | 🔨 Martillo de chocolate | 180 | Arma (tecla 7): fuerza ×4 en abanico, lento, aturde 0,8 s a los enemigos comunes |
 
 - **En la dimensión de Zak tampoco se festeja:** sus vecinos extrañan las Pascuas, y el fantasmita rebelde se escondió con unas orejas de conejo de papel.
@@ -358,7 +358,7 @@ Así pegan, de menor a mayor daño por golpe (el porcentaje es del daño de tu g
 | 🐇 Conejito | 10% | 0,75 s | 13,3% |
 | 🐕 Perro | 10,5% | 1 s | 10,5% |
 | 🐒 Monin | 11% | 0,9 s | 12,2% |
-| ❄ Yeti | 13% | 1,1 s | 11,8% |
+| ❄ Yeti | 11% | 0,8 s | 13,75% |
 | 🐍 Serpiente | 14% | 1,2 s | 11,7% |
 | 🎃 Calabacín | 14% | 1,2 s | 11,7% |
 | 🐑 Chansín · Cabezazo (cuerpo a cuerpo) | 15% | 1,2 s | 12,5% |
@@ -838,7 +838,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 327 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 329 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 197 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 

@@ -78,14 +78,14 @@ Z.WEAPON_ORDER.push('snowball', 'chochammer', 'scythe', 'necro');
 // Mascotas: se cambian en las tiendas. Esperan en la planta alta de La guardería.
 Z.PET_BASE = Z.PET_ORDER.slice();
 Object.assign(Z.PETS, {
- yeti: {species: 'Yeti', icon: '❄', event: 'christmas', hit: .13, every: 1.1, special: 18, reach: 22, speed: 150, name: 'Copito', detail: 'Pega con sus manotas. Cada 18 s le sopla aliento helado a un enemigo: lo frena a la mitad 3 s.'},
+ yeti: {species: 'Yeti', icon: '❄', event: 'christmas', hit: .11, every: .8, special: 15, reach: 22, speed: 150, name: 'Copito', detail: 'Pega rápido con sus manotas. Cada 15 s sopla aliento helado: congela a los enemigos de alrededor 3 s (a los jefes, 1,5 s).'},
  bunny: {species: 'Conejito', icon: '🐇', event: 'easter', hit: .1, every: .75, special: 20, reach: 18, speed: 190, name: 'Pompón', detail: 'Pega rapidísimo. Cada 20 s te contagia el salto: +15% de movimiento 4 s.'},
  pumpkin: {species: 'Calabacín', icon: '🎃', event: 'halloween', hit: .14, every: 1.2, special: 18, reach: 22, speed: 140, fly: true, name: 'Calabacín', detail: 'Una calabaza que flota y muerde. Cada 18 s prende fuego a un enemigo.'}
 });
 Z.PET_ORDER.push('yeti', 'bunny', 'pumpkin');
 Object.assign(Z.PET_SKILLS, {
  yeti: {name: 'Ventisca', detail: 'Sopla una ventisca: todos los enemigos de alrededor quedan frenados a la mitad 3 s.'},
- bunny: {name: 'Patada de conejo', detail: 'Patea a los enemigos comunes de alrededor: los empuja y los deja aturdidos 1 s.'},
+ bunny: {name: 'Patada de conejo', detail: 'Patea a los enemigos de alrededor y los empuja: a los comunes, además, los deja aturdidos 2 s. A los jefes solo los empuja.'},
  pumpkin: {name: 'Calabazas de fuego', detail: 'Prende fuego a todos los enemigos que pelean cerca tuyo.'}
 });
 Z.PET_HOW = Object.assign(Z.PET_HOW || {}, {
@@ -322,6 +322,8 @@ Z.weaponBadge = (game, id) => {
 };
 
 /* ---------- Mascotas de las fechas ---------- */
+// Aliento helado del Yeti: congela en un radio medio alrededor tuyo.
+const YETI_BREATH = Z.YETI_BREATH = {radius: 110, time: 3, boss: 1.5};
 const basePetStrike = P.petStrike;
 P.petStrike = function (pet, e) {
  if (!UPSTAIRS_PETS.includes(pet.id)) return basePetStrike.call(this, pet, e);
@@ -330,7 +332,14 @@ P.petStrike = function (pet, e) {
  if (pet.special <= 0 && !this.effectImmune(e)) {
   pet.special = Z.PETS[id].special * this.petFactor(id, 'cooldown');
   const eff = this.petFactor(id, 'effect');
-  if (id === 'yeti') { e.chill = Math.max(e.chill || 0, 3 * eff); this.effect(e.x, e.y - 30, 'miss', 1, {text: '¡Aliento helado!'}); this.effect(e.x, e.y - 12, 'snowpuff', .6, {seed: 2}); }
+  // Aliento helado (v2.76): congela a todos los de alrededor tuyo, no solo al que muerde.
+  if (id === 'yeti') {
+   for (const m of this.enemies) if (this.petCanHit(m) && !this.effectImmune(m) && distance(m, p) <= YETI_BREATH.radius) {
+    const t = (isBoss(m) ? YETI_BREATH.boss : YETI_BREATH.time) * eff; m.stun = Math.max(m.stun || 0, t); m.eFrozen = Math.max(m.eFrozen || 0, t); m.latched = 0; m.dash = 0; m.telegraph = 0;
+    if (isBoss(m)) this.interruptEnemy(m); else m.act = null; this.effect(m.x, m.y - 12, 'snowpuff', .6, {seed: m.x});
+   }
+   this.effect(p.x, p.y, 'wave', .6, {radius: YETI_BREATH.radius}); this.effect(pet.x, pet.y - 30, 'miss', 1, {text: '¡Aliento helado!'}); this.sound.play('wave');
+  }
   if (id === 'bunny') { p.buffs.hop = Math.min(Z.BUFF_LIMITS.hop, 4 * eff); this.effect(pet.x, pet.y - 26, 'miss', 1, {text: '¡A saltar!'}); }
   if (id === 'pumpkin' && this.igniteEnemy) { this.igniteEnemy(e, dmg * 3); this.effect(e.x, e.y - 30, 'miss', 1, {text: '¡Fuego fatuo!'}); }
  }
@@ -345,8 +354,9 @@ P.petSkill = function (pet) {
  const eff = this.petFactor(id, 'effect');
  if (id === 'yeti') { near.forEach(e => { e.chill = Math.max(e.chill || 0, 3 * eff); }); this.effect(p.x, p.y, 'wave', .6, {radius: 130}); this.effect(pet.x, pet.y - 26, 'miss', 1.1, {text: '¡Ventisca!'}); this.sound.play('wave'); return true; }
  if (id === 'bunny') {
-  const list = near.filter(e => !isBoss(e) && distance(e, pet) < 80); if (!list.length) return false;
-  list.forEach(e => { const d = distance(e, pet) || 1; this.move(e, (e.x - pet.x) / d * 40, (e.y - pet.y) / d * 40, 7, e.biome); e.stun = Math.max(e.stun || 0, eff); this.interruptEnemy(e); });
+  // A los comunes los aturde 2 s; a los jefes solo los empuja (v2.76).
+  const list = near.filter(e => distance(e, pet) < 80); if (!list.length) return false;
+  list.forEach(e => { const d = distance(e, pet) || 1; this.move(e, (e.x - pet.x) / d * 40, (e.y - pet.y) / d * 40, 7, e.biome); if (!isBoss(e)) { e.stun = Math.max(e.stun || 0, 2 * eff); this.interruptEnemy(e); } });
   this.effect(pet.x, pet.y - 26, 'miss', 1.1, {text: '¡Patada de conejo!'}); this.sound.play('block'); return true;
  }
  if (id === 'pumpkin' && this.igniteEnemy) { near.forEach(e => this.igniteEnemy(e, this.petDamage(id) * 3 * eff)); this.effect(pet.x, pet.y - 26, 'miss', 1.1, {text: '¡Calabazas de fuego!'}); this.sound.play('fire'); return true; }

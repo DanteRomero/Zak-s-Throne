@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.76 — 2026-12-16
+* Change
+    - **Yeti:** pega cada 0,8 s (antes, 1,1 s), un 11% de tu golpe. Su aliento helado sale cada 15 s (antes, 18 s) y ahora **congela a todos los enemigos de alrededor tuyo** 3 s; a los jefes, 1,5 s. Antes solo frenaba a uno.
+    - **Patada de conejo (nivel 5 del Conejito):** aturde 2 s a los enemigos comunes (antes, 1 s) y ahora también empuja a los jefes, sin aturdirlos.
+
 ## v2.75 — 2026-12-16
 * Change
     - **La tierra de los dioses, mucho más linda y frondosa:** pasto con manchas y matas, arbustos con flores en todo el borde de las islas, casi el doble de árboles (verdes, rosados, glicinas violetas con racimos colgando y verdes azulados) y matas de flores por todos lados.
@@ -117,8 +122,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 
 * Change
   - **Tobi, la habilidad de Dante, crece con él:** cada una de las tres ondas pega el doble de su golpe normal, con la fuerza, el arma y el nivel del arma, y sigue ignorando la armadura. Antes eran 10 fijos aunque subieras de nivel. En el nivel 1 cada onda pega 16; en el nivel 20, con los puntos en fuerza, unos 80 con puños y 120 con espada.
-
-## v2.61 — 2026-12-03
-
-* Fix
-  - **En el celular, el recuadro de la mochila quedaba afuera del panel de vida y energía.** En pantalla táctil los botones de hierbas y mochila ya no muestran las letras R y F, que son del teclado, y la línea es un poco más compacta en horizontal. Si igual no entra (muchas monedas o un objeto con número largo), el panel se estira para que todo quede adentro, también en compu.

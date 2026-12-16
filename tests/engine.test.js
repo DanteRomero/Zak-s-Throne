@@ -2309,6 +2309,18 @@
       const odd = JSON.parse(JSON.stringify(game.snapshot())); Object.assign(odd.player, {riding: true, mountCd: 9999}); odd.player.petProgress.chansin = {clouds: 99}; odd.player.petProgress.licon = {stone: 'yes', feather: true, back: 1e12};
       game.restore(odd, 1); equal(game.player.riding, false); equal(game.mountWait(), 90); equal(game.skyData().chansin.clouds, 10); equal(game.skyData().licon.stone, false); ok(game.liconsAway() <= 300);
     });
+    test('v2.76: the Yeti hits every 0.8 s and every 15 s its breath freezes everyone around you (bosses, half as long)', () => {
+      const p = fixture('gero'); game.tamePet('yeti'); equal(Z.PETS.yeti.every, .8); equal(Z.PETS.yeti.special, 15);
+      const a = enemy('thief', p.x + 20, p.y), b = enemy('thief', p.x - 90, p.y), far = enemy('thief', p.x + 200, p.y), boss = enemy('capo', p.x, p.y + 60);
+      for (const e of [a, b, far, boss]) { e.hp = e.maxHp = 1e9; e.alert = true; }
+      advance(.05); const pet = game.pet; pet.special = 0; game.petStrike(pet, a);
+      close(a.eFrozen, 3, .01, 'frozen 3 s'); close(b.eFrozen, 3, .01, 'everyone around'); ok(!(far.eFrozen > 0), 'not the far ones'); close(boss.eFrozen, 1.5, .01, 'bosses 1.5 s'); close(pet.special, 15, .01);
+    });
+    test('v2.76: the bunny kick stuns common enemies 2 s and only pushes bosses', () => {
+      const p = fixture('gero'); game.tamePet('bunny'); game.player.pets.bunny.level = 5; advance(.05); const pet = game.pet;
+      const a = enemy('thief', pet.x + 30, pet.y), boss = enemy('capo', pet.x - 30, pet.y); for (const e of [a, boss]) { e.hp = e.maxHp = 1e9; e.alert = true; e.stun = 0; }
+      const bx = boss.x; ok(game.petSkill(pet)); close(a.stun, 2 * game.petFactor('bunny', 'effect'), .01, 'stunned 2 s'); ok(!(boss.stun > 0), 'bosses are not stunned'); ok(boss.x < bx, 'but they are pushed');
+    });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };
