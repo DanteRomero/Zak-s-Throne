@@ -409,5 +409,15 @@
    assert('Y la Cueva del Eco tampoco ('+Math.round(cave)+' / '+Math.round(village)+')',cave<=village*1.1);
    Object.assign(g.player,{x:120,y:1180});g.biome='village';g.renderer.draw(g,.05);const step=g.renderer.altarLight;Object.assign(g.player,{x:-40,y:1030});g.biome='altar';g.renderer.draw(g,.05);
    assert('Al cruzar al cementerio la luz cambia de a poco, no de golpe ('+step+' - '+g.renderer.altarLight+', '+g.state+')',g.renderer.altarLight>step&&g.renderer.altarLight-step<.1&&step<.1);}
+  // v2.73: el botón para montar al Licon aparece solo con el Licon, y la tierra de los dioses se dibuja en su propio fondo.
+  {Zak.UI.hideModal(false);g.newGame('gero');g.cutscene=null;g.state='playing';Zak.UI.updateHud(true);const btn=document.getElementById('mount-button');
+   assert('Sin el Licon no hay botón para montar',btn.classList.contains('hidden'));
+   g.tamePet('licon');Zak.UI.hideModal(false);g.state='playing';Zak.UI.updateHud(true);assert('Con el Licon aparece el botón Montar',!btn.classList.contains('hidden')&&/Montar/.test(btn.textContent));
+   btn.click();assert('Tocarlo te sube al Licon',g.player.riding===true&&/Bajar/.test(btn.textContent));
+   btn.click();Zak.UI.updateHud(true);assert('Bajarte deja 90 s de espera',!g.player.riding&&btn.disabled&&/90 s/.test(btn.textContent));
+   g.equipPet(null);Zak.UI.updateHud(true);assert('Sin el Licon el botón se esconde',btn.classList.contains('hidden'));
+   Object.assign(g.player,{x:Zak.SKY.plaza.x,y:Zak.SKY.plaza.y+60});g.biome=Zak.biomeAt(g.player.x,g.player.y);for(let k=0;k<3;k++)g.renderer.draw(g,.05);
+   const c=g.canvas.getContext('2d'),px=c.getImageData(4,4,1,1).data;assert('La tierra de los dioses tiene su propio fondo: cielo, no negro ('+px.join()+')',px[0]+px[1]+px[2]>200);
+   const shop=g.world.npcs.find(n=>n.id==='sky-shop');Zak.UI.showNpc(shop);assert('Aurelio es de la tierra de los dioses',/TIERRA DE LOS DIOSES/.test(document.getElementById('modal').textContent));Zak.UI.hideModal(false);}
   return {passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};
 })()

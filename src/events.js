@@ -116,10 +116,11 @@ function buildUpstairs(world) {
  object('kwall', left, floorTop, side, floorBottom - floorTop, true, {face: 'side'});
  object('kwall', right - side, floorTop, side, floorBottom - floorTop, true, {face: 'side'});
  object('kwall', left, floorBottom, UP.w, side, true, {face: 'bottom'});
- const pens = [['yeti', 0, 0], ['bunny', 1, 0], ['pumpkin', 2, 0], [null, 0, 1], [null, 1, 1], [null, 2, 1]];
+ // Abajo a la izquierda, desde la v2.73: los compañeros de La tierra de los dioses.
+ const pens = [['yeti', 0, 0], ['bunny', 1, 0], ['pumpkin', 2, 0], ['chansin', 0, 1], ['licon', 1, 1], [null, 2, 1]];
  for (const [pet, col, row] of pens) {
   const [x0, x1] = COLS[col], box = row ? {x: x0 + (col ? 6 : 0), y: FRONT[1] + 6, w: x1 - x0 - (col ? 6 : 0), h: floorBottom - FRONT[1] - 6} : {x: x0 + (col ? 6 : 0), y: floorTop, w: x1 - x0 - (col ? 6 : 0), h: FRONT[0] - floorTop};
-  object(pet === 'yeti' ? 'evsnowfloor' : pet === 'bunny' ? 'kgrass' : pet === 'pumpkin' ? 'evleaves' : 'kstraw', box.x, box.y, box.w, box.h, false, {variant: col + row * 3 + 6});
+  object(pet === 'yeti' ? 'evsnowfloor' : pet === 'bunny' || pet === 'chansin' ? 'kgrass' : pet === 'pumpkin' ? 'evleaves' : pet === 'licon' ? 'kgravel' : 'kstraw', box.x, box.y, box.w, box.h, false, {variant: col + row * 3 + 6});
   const gx = Math.round((x0 + x1) / 2), y = row ? FRONT[1] : FRONT[0];
   object('kfence', x0, y, gx - GATE - x0, 6, true, {plate: pet || 'free', left: true});
   object('kfence', gx + GATE, y, x1 - gx - GATE, 6, true, {});
@@ -130,6 +131,10 @@ function buildUpstairs(world) {
  object('evigloo', -716, floorTop + 6, 40, 26, true); object('evsnowman', -610, floorTop + 40, 14, 10, true);
  object('evcarrots', -540, floorTop + 60, 20, 10, false); object('evburrow', -470, floorTop + 18, 30, 16, false);
  object('evpumpkins', -400, floorTop + 20, 26, 14, true); object('evcandles', -316, floorTop + 66, 16, 8, false);
+ // Chansín: nubecitas y flores del cielo. Licon: una percha de piedra y cristales.
+ const lowTop = FRONT[1] + 6;
+ object('skypuff', -706, lowTop + 8, 30, 16, true); object('skyflowers', -600, lowTop + 70, 8, 6, false, {variant: 1}); object('skyflowers', -690, lowTop + 80, 8, 6, false, {variant: 3});
+ object('skyperch', -560, lowTop + 8, 30, 18, true); object('skycrystal', -450, lowTop + 70, 10, 8, true, {variant: 2});
  // La sala de arriba: la escalera para bajar, un sillón y plantas.
  object('stairs', STAIRS.up.x, STAIRS.up.y, STAIRS.up.w, STAIRS.up.h, false, {dir: 'climb', floor: 'down', to: 'kennel', arrive: STAIRS.downArrive, label: 'Bajar a La guardería'});
  object('kbench', -250, floorBottom - 24, 64, 14, true); object('kplant', -98, floorBottom - 26, 12, 10, true, {variant: 0}); object('kplant', -262, floorTop + 8, 12, 10, true, {variant: 1});

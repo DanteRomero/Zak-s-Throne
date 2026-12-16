@@ -8,6 +8,22 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.73 — 2026-12-16
+* Feature
+    - **La tierra de los dioses:** el portal celeste del altar ya se cruza. Del otro lado hay islas que flotan entre las nubes, con cascadas, jardines y una aldea de casitas de techo azul alrededor de una fuente de cristal. Al llegar la primera vez hay una escena corta. Un portal abajo de todo te devuelve al templo.
+    - **Ángeles para charlar:** los de la aldea te preguntan de buena fe qué hacés ahí, qué buscás o si necesitás ayuda. Otros trabajan (dan de comer a los caballos alados, riegan, cepillan chansines, tocan el arpa…), y los guardianes, más grandes y con lanza, te reconocen: «Ah… vos sos el que Mera estaba esperando».
+    - **Animales fantásticos:** caballos alados, ciervos de cristal, fenicitos, chansines (curiosos: a veces te siguen) y Licons. Se los puede acariciar.
+    - **La puerta de los dioses:** arriba de todo, detrás de la gran puerta dorada. Todavía no se abre.
+    - **El puesto de Aurelio:** nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000).
+    - **Los Licons pican:** si les tirás un golpe cerca, te tiran un rayo (te saca un poquito de vida y no activa ninguna piedra mágica) y se van volando 5 minutos.
+    - **Compañero nuevo, el Chansín:** el marrón del prado se domestica con 10 nubes deliciosas. Da cabezazos con armas de cuerpo a cuerpo y tira cortes de ala con armas de distancia. Cada 30 s, si estás herido, baila 3 s y te cura el 15% de la vida. Al nivel 5 aprende «Ventarrón».
+    - **Compañero nuevo, el Licon:** el naranja del risco se domestica con una piedra mágica relámpago y una pluma de fénix. Tira relámpagos con armas de distancia y pega con las garras con armas de cuerpo a cuerpo. Al nivel 5 aprende «Tormenta».
+    - **Montar al Licon:** con la tecla M o el botón 🐉 (aparece si salís con él) vas un 45% más rápido y seguís usando tus armas; él no ataca mientras lo montás. Si te bajás o te noquean, esperás 90 s para volver a subir.
+    - **Dos corrales nuevos en la planta alta de La guardería:** un prado con nubecitas para el Chansín y un risco con percha para el Licon.
+* Change
+    - **La historia:** el último paso ahora es cruzar el portal celeste; después queda en «Continuará…» frente a la puerta de los dioses.
+    - **README:** tabla con el daño de cada compañero, de menor a mayor.
+
 ## v2.72 — 2026-12-12
 * Change
     - **Los efectos por suerte de los encantamientos salen menos:** la ola de Fuego y las raíces de Naturaleza pasan del 35% al 10%; el congelamiento de Hielo y la onda eléctrica de Rayo, del 25% al 5%. Los efectos fijos, cada 3 o 5 golpes, siguen igual.
@@ -117,16 +133,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
   - El cuadro de diálogo de las charlas ya no cambia con el tamaño de los menús. La opción se llama «Tamaño de menús y tiendas».
 * Fix
   - **De noche, el cementerio y la Cueva del Eco quedan tan oscuros como la aldea.** Antes se veía mucho más y, al cruzar, toda la pantalla cambiaba de luz de golpe. Ahora la luz de cada zona entra y sale de a poco.
-
-## v2.58 — 2026-12-03
-
-* Feature
-  - **Tamaño de menús, tiendas y diálogos:** nueva opción en Opciones (normal, chico o muy chico). Achica las ventanas con sus letras y dibujos, los avisos y el cuadro de diálogo.
-  - **Avisos a elección:** «Avisos durante el juego» ahora es todos, solo los importantes o ninguno. Antes los importantes salían aunque los desactivaras.
-  - **En Navidad y Año Nuevo nieva en vez de llover:** nevada sin charcos ni gotas, y en el reloj dice «Nevada». La tormenta sigue trayendo rayos, pero con nieve.
-* Change
-  - Los avisos de arriba son más chicos y tapan menos la pantalla.
-  - Las bolas de nieve de los vecinos ya no muestran un cartel.
-  - La piedra mágica musgosa la suelta un caníbal el 3% de las veces (antes, el 10%).
-* Fix
-  - Al comprar o vender en una tienda, la lista se queda donde estabas en vez de volver al principio.

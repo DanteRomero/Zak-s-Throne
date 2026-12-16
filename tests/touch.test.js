@@ -116,6 +116,13 @@
    const menus = [...document.querySelectorAll('.bottom-hud .hud-button')].filter(shown).map(box);
    const others = [document.querySelector('#hud .player-panel'), document.querySelector('#hud .location-panel'), ...document.querySelectorAll('#touch-controls button')].filter(shown).map(box);
    assert('Los botones de los menús no se enciman con los paneles ni con los controles', menus.length >= 4 && menus.every(m => others.every(o => !hit(m, o))));
+   // v2.73: con el Licon aparecen los botones para montarlo, y tampoco se enciman con nada.
+   {const before = g.state; g.state = 'playing'; g.tamePet('licon'); Zak.UI.hideModal(false); g.state = 'playing'; Zak.UI.updateHud(true);
+    const mount = document.getElementById('touch-mount'), touchBtns = [...document.querySelectorAll('#touch-controls button')].filter(shown), menus2 = [...document.querySelectorAll('.bottom-hud .hud-button')].filter(shown).map(box), others2 = [document.querySelector('#hud .player-panel'), document.querySelector('#hud .location-panel'), ...touchBtns].filter(shown).map(box);
+    assert('Con el Licon aparece el botón táctil para montar', shown(mount));
+    assert('El botón para montar no se encima con los otros controles', touchBtns.filter(b => b !== mount).every(b => !hit(box(b), box(mount))));
+    assert('Ni los botones de los menús con los controles', menus2.every(m => others2.every(o => !hit(m, o))));
+    g.equipPet(null); Zak.UI.updateHud(true); g.state = before;}
    // v2.61: con el panel lleno, las monedas, las hierbas y la mochila siguen adentro.
    const panel = box(document.querySelector('#hud .player-panel'));
    assert('Monedas, hierbas y mochila quedan adentro del panel del jugador', ['hud-coins', 'herb-button', 'item-button'].map(id => box(document.getElementById(id))).every(b => b.left >= panel.left && b.right <= panel.right && b.bottom <= panel.bottom));

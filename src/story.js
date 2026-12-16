@@ -131,7 +131,7 @@ UI.journalSections = [...(UI.journalSections || []), (parent, back, blocks) => {
  const {el, button} = Z.UI, card = button('', () => showStory(game, back), 'journal-story');
  const label = st.finished ? 'CONTINUARÁ…' : 'CAPÍTULO ' + st.current.number + ' DE ' + st.total;
  card.append(el('span', 'journal-story-label', '📜 HISTORIA · ' + label), el('strong', '', st.finished ? Z.STORY_END.title : st.current.title),
-  el('small', '', st.finished ? 'Todavía no se puede cruzar. Seguí explorando.' : 'Ahora: ' + st.next.title + ' — ' + st.next.detail));
+  el('small', '', st.finished ? (Z.STORY_END.note || 'Todavía no se puede cruzar. Seguí explorando.') : 'Ahora: ' + st.next.title + ' — ' + st.next.detail));
  card.setAttribute('aria-label', 'Historia · ' + label); parent.insertBefore(card, blocks);
 }];
 })();

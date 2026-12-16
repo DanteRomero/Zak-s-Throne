@@ -754,7 +754,7 @@
   function showNpc(n, message) {
     if (!game.player || !n) return;
     const reqId = game.npcRequest(n), shop = game.npcShop(n);
-    openModal(n.name, shop === 'wanderer' ? 'VENDEDOR AMBULANTE · ' + (Zak.BIOME_NAMES[Zak.biomeAt(n.x,n.y)] || '').toUpperCase() : Zak.isZakDimension(Zak.biomeAt(n.x,n.y)) ? 'DIMENSIÓN DE ZAK' : 'VECINOS DE PALIHUE CITY', parent => {
+    openModal(n.name, shop === 'wanderer' ? 'VENDEDOR AMBULANTE · ' + (Zak.BIOME_NAMES[Zak.biomeAt(n.x,n.y)] || '').toUpperCase() : Zak.isZakDimension(Zak.biomeAt(n.x,n.y)) ? 'DIMENSIÓN DE ZAK' : Zak.isSky && Zak.isSky(Zak.biomeAt(n.x,n.y)) ? 'LA TIERRA DE LOS DIOSES' : 'VECINOS DE PALIHUE CITY', parent => {
       const purse = el('p','shop-purse'); purse.append(el('span','','Tu guita'),el('strong','','◉ ' + game.player.coins)); parent.append(purse);
       if (message) paragraph(parent,message,'hint shop-message');
       if (reqId) {

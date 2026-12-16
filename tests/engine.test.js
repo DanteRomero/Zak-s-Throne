@@ -1900,7 +1900,7 @@
       ok(up && down, 'two stairs'); equal(Z.biomeAt(up.x, up.y), 'kennel'); equal(Z.biomeAt(down.x, down.y), 'kennel2');
       ok(game.takeStairs(up)); advance(.05); equal(game.biome, 'kennel2'); ok(Z.isSafe('kennel2') && Z.isIndoors('kennel2') && !Z.isOutdoors('kennel2'));
       ok(!Z.collides(game.world, p.x, p.y, 8), 'you arrive on free ground'); ok(game.takeStairs(down)); advance(.05); equal(game.biome, 'kennel'); ok(!Z.collides(game.world, p.x, p.y, 8), 'and downstairs too');
-      equal(game.world.objects.filter(o => o.type === 'kfence' && o.plate === 'free' && /^up-/.test(o.id)).length, 3, 'three free pens upstairs');
+      equal(game.world.objects.filter(o => o.type === 'kfence' && o.plate === 'free' && /^up-/.test(o.id)).length, 1, 'v2.73: one free pen upstairs (Chansín and Licon took two)');
       for (const id of Z.UPSTAIRS_PETS) { const pen = Z.KENNEL.pens[id]; equal(Z.biomeAt(pen.x, pen.y), 'kennel2'); equal(Z.collides({...game.world, npcs: []}, pen.x, pen.y, 7), false, id); }
     });
     test('v2.56: Easter: moais say "¿Quieres chiclón?", the rare special one gives 1000 or an egg, and eggs hide all over', holiday('easter', () => {
@@ -2020,7 +2020,7 @@
       z2.x = Z.THRONE_SPOTS.seat.x; z2.y = Z.THRONE_SPOTS.seat.y; advance(3.5); Object.assign(p, {x: game.exitPortal.x, y: game.exitPortal.y}); advance(.05);
       equal(game.biome, 'village'); equal(game.cutscene, null, 'only once');
       const save = game.snapshot(); game.restore(save, 1); equal(game.story().current.id, 'dioses', 'saved');
-      for (const k of ['story_temple_map', 'story_temple_secret', 'defeat_triton', 'defeat_medusa', 'defeat_centaur', 'story_temple_portal']) game.questFlags[k] = true; ok(game.story().finished && game.story().current === null, 'to be continued');
+      for (const k of ['story_temple_map', 'story_temple_secret', 'defeat_triton', 'defeat_medusa', 'defeat_centaur', 'story_temple_portal']) game.questFlags[k] = true; equal(game.story().current.id, 'portal', 'v2.73: now cross it'); game.questFlags.story_sky_arrived = true; ok(game.story().finished && game.story().current === null, 'to be continued');
     });
     test('v2.64: someone who beat Zak before the story existed gets the ending the next time they cross his portal', () => {
       const p = fresh('gero', true); game.questFlags.defeat_zak = true; ok(!game.story().finished);
@@ -2161,10 +2161,10 @@
       const p = fixture('gero'); p.weapon = 'sword'; const e = enemy('capo', p.x + 40, p.y), roll = game.chance, odds = []; game.chance = v => { odds.push(v); return false; };
       try { for (const [id, want] of [['fire', .1], ['nature', .1], ['ice', .05], ['lightning', .05]]) { odds.length = 0; p.enchant.on.sword = [id]; game.enchantStrike('sword', [e]); equal(odds.join(), String(want), id); ok(Z.ENCHANTS[id].detail.includes(' ' + want * 100 + '% de '), id + ' text'); } } finally { game.chance = roll; }
     });
-    test('v2.70: the altar opens a light blue portal to The land of the gods that cannot be crossed yet', () => {
+    test('v2.70: the altar opens a light blue portal to The land of the gods (since v2.73 it can be crossed)', () => {
       temple('gero', ['map', 'secret', 'triton', 'scale', 'right', 'medusa', 'rattle', 'left', 'centaur']); const e = game.templeBoss('centaur'); game.enemies = [e]; e.dead = true; e.respawn = 999; place(TT.altar.x, TT.altar.y + 34); advance(.05); equal(game.nearbyAction().item.type, 'taltar'); game.interact(); equal(game.cutscene, null, 'needs the hoof');
       game.questFlags[TF.hoof] = true; game.interact(); equal(game.cutscene && game.cutscene.id, 'godsPortal'); hear(); advance(.1); ok(game.templeFlag('portal') && game.world.templeDoors.altar.open); for (const k of ['defeat_triton', 'defeat_medusa', 'defeat_centaur']) game.questFlags[k] = true; ok(game.templeFlag('hoof'), 'hoof stays');
-      const toasts = []; game.onEvent = (t, d) => { if (t === 'toast') toasts.push(d.message); }; place(TT.altar.x, TT.altar.y + 20); game.interact(); advance(1); equal(game.biome, 'templeleft', 'does not cross'); ok(toasts.some(t => /no te deja cruzar/.test(t)));
+      const toasts = []; game.onEvent = (t, d) => { if (t === 'toast') toasts.push(d.message); }; place(TT.altar.x, TT.altar.y + 20); game.interact(); equal(game.cutscene && game.cutscene.id, 'skyPortal', 'v2.73: now it crosses'); ok(!toasts.some(t => /no te deja cruzar/.test(t)));
     });
     test('v2.70: Centaur Bow: more damage, poisons 2 s, twin arrows every 3 shots and a 5% spirit that stuns and kicks for 5 s', () => {
       const p = fixture('gero'); p.weapons.push('centaurbow'); p.weapon = 'centaurbow'; p.stats.strength = 30; const roll = game.chance; let odds = []; game.chance = v => { odds.push(v); return false; };
@@ -2201,6 +2201,113 @@
     });
     test('v2.70: the perfect dodge counter hits with the weapon in your hand, not with your fists', () => {
       const p = fixture('gero'); p.weapons.push('sword'); p.weapon = 'fists'; const bare = game.weaponDamage(); p.weapon = 'sword'; near(game.weaponDamage(), game.weaponDamage('sword')); ok(game.weaponDamage() > bare);
+    });
+    /* ---------- v2.73: La tierra de los dioses ---------- */
+    const SK = Z.SKY, skyPlace = (x, y) => { Object.assign(game.player, {x, y}); game.biome = Z.biomeAt(x, y); };
+    const close = (a, b, tol, msg = '') => ok(Number.isFinite(a) && Math.abs(a - b) <= tol, msg + ' ' + a + ' vs ' + b);
+    const skyFixture = () => { const p = fixture('gero', true); game.syncSkyNpcs(); return p; };
+    const skyNpc = id => game.world.npcs.find(n => n.id === id);
+    test('v2.73: the land of the gods is a set of islands you can walk from the portal to every corner', () => {
+      skyFixture(); const V0 = SK.view, w = {...game.world, npcs: [], objects: game.world.objects.filter(o => o.x + o.w > V0.x && o.y + o.h > V0.y)}, cell = 8, V = SK.view, cols = Math.ceil(V.w / cell), rows = Math.ceil(V.h / cell), seen = new Uint8Array(cols * rows);
+      equal(Z.biomeAt(SK.plaza.x, SK.plaza.y), 'skyvillage'); equal(Z.biomeAt(-200, 5600), 'skyleft'); equal(Z.biomeAt(1600, 5600), 'skyright'); equal(Z.biomeAt(700, 5300), 'skygate');
+      ok(Z.isSafe('skyvillage') && Z.isSafe('skygate') && Z.isSafe('skyleft') && !Z.isSafe('skyright'), 'only the Licon cliff is not safe'); ok(Z.isIndoors('skyvillage'), 'always daylight');
+      ok(Z.collides(w, 200, 5200, 8), 'the sky is not floor'); ok(Z.collides(w, SK.ponds[0].x, SK.ponds[0].y, 8), 'ponds are not floor');
+      const key = (x, y) => Math.floor((y - V.y) / cell) * cols + Math.floor((x - V.x) / cell), queue = [[SK.arrive.x, SK.arrive.y]]; ok(!Z.collides(w, SK.arrive.x, SK.arrive.y, 8), 'arrival is free'); seen[key(SK.arrive.x, SK.arrive.y)] = 1;
+      while (queue.length) { const [x, y] = queue.pop(); for (const [dx, dy] of [[cell, 0], [-cell, 0], [0, cell], [0, -cell]]) { const nx = x + dx, ny = y + dy; if (nx < V.x || ny < V.y || nx >= V.x + V.w || ny >= V.y + V.h) continue; const k = key(nx, ny); if (seen[k] || Z.collides(w, nx, ny, 8)) continue; seen[k] = 1; queue.push([nx, ny]); } }
+      const reach = (x, y) => { for (let dy = -16; dy <= 16; dy += cell) for (let dx = -16; dx <= 16; dx += cell) if (seen[key(x + dx, y + dy)]) return true; return false; };
+      for (const [name, x, y] of [['gate', SK.gate.x, SK.gate.y + 40], ['plaza', SK.plaza.x, SK.plaza.y - 40], ['fountain', SK.fountain.x, SK.fountain.y + 34], ['portal', SK.portal.x, SK.portal.y], ['brown chansín', Z.SKY_WILD.chansin.x, Z.SKY_WILD.chansin.y + 20], ['orange Licon', Z.SKY_WILD.licon.x, Z.SKY_WILD.licon.y + 24], ['gazebo', SK.gazebo.x, SK.gazebo.y + 40], ['armillary sphere', SK.orrery.x, SK.orrery.y + 40]]) ok(reach(x, y), name + ' can be reached');
+      const sky = game.world.npcs.filter(n => Z.isSky(Z.biomeAt(n.x, n.y))); ok(sky.length >= 36, 'full of life: ' + sky.length);
+      for (const kind of ['angel', 'pegasus', 'crystaldeer', 'phoenixling', 'chansin', 'licon']) ok(sky.some(n => n.kind === kind), kind);
+      ok(sky.filter(n => n.kind === 'pegasus').length >= 4, 'winged horses'); ok(sky.filter(n => n.guardian).length >= 4, 'guardians');
+      for (const n of sky) { ok(Z.skyGround(n.x, n.y), n.name + ' stands on an island'); ok(!Z.collides(w, n.x, n.y, n.radius || 9), n.name + ' is not stuck'); }
+    });
+    test('v2.73: crossing the altar portal leads to the land of the gods, and its own portal takes you back', () => {
+      fixture('gero', true); game.settings.intro = false; game.cutscene = null; game.questFlags.story_temple_portal = true; skyPlace(Z.TEMPLE.altar.x, Z.TEMPLE.altar.y + 40);
+      game.crossSkyPortal('sky'); equal(game.cutscene.id, 'skyPortal'); advance(2.8); equal(game.biome, 'skyvillage'); equal(game.cutscene && game.cutscene.id, 'skyArrive', 'first time: a short scene');
+      const said = hear(); ok(said.length >= 3, 'lines'); equal(game.cutscene, null); ok(game.questFlags[Z.SKY_FLAGS.arrived]); ok(game.story().finished, 'the story waits at the gate');
+      skyPlace(SK.portal.x, SK.portal.y); advance(.05); equal(game.cutscene && game.cutscene.id, 'skyPortal'); advance(2.8); equal(game.biome, 'templeleft', 'back to the temple'); ok(!game.cutscene || game.cutscene.id !== 'skyPortal', 'arrived'); game.cutscene = null;
+      game.crossSkyPortal('sky'); advance(2.8); equal(game.biome, 'skyvillage'); equal(game.cutscene, null);
+    });
+    test('v2.73: angels ask in good faith, guardians remember the human and the gods\' gate does not open', () => {
+      fixture('gero', true); const angels = game.world.npcs.filter(n => n.kind === 'angel' && !n.guardian && !n.task);
+      ok(angels.length >= 6); for (const n of angels) ok(n.lines.some(l => /\?/.test(l)), n.name + ' asks');
+      ok(angels.some(n => n.lines.some(l => /perdid/i.test(l))) && angels.some(n => n.lines.some(l => /ayud/i.test(l))) && angels.some(n => n.lines.some(l => /buscando/i.test(l))));
+      const workers = game.world.npcs.filter(n => n.kind === 'angel' && n.task && n.task !== 'shop'); ok(workers.some(n => n.task === 'feed'), 'someone feeds the animals'); ok(workers.length >= 4);
+      const guards = game.world.npcs.filter(n => n.guardian), all = guards.flatMap(n => n.lines);
+      ok(all.includes('Ah… vos sos el que Mera estaba esperando.') && all.some(l => l.startsWith('Recuerdo que hace años se habló de un humano que vendría')));
+      ok(guards.every(n => n.linesFor && n.linesFor.mer), 'Mer hears the feminine version');
+      const g = game.world.skyGate, toasts = []; game.onEvent = (t, d) => { if (t === 'toast') toasts.push(d.message); }; skyPlace(g.x + g.w / 2, g.y + g.h + 14);
+      equal(game.nearbyAction().item, g); game.interact(); ok(toasts.some(t => /Todavía no/.test(t))); equal(game.biome, 'skygate');
+    });
+    test('v2.73: Aurelio sells delicious clouds at 1500 and phoenix feathers at 8000', () => {
+      const p = fixture('gero', true); const n = skyNpc('sky-shop'); p.coins = 20000; const offers = game.npcOffers(n);
+      equal(offers.map(o => o.id + ':' + o.cost.coins).join(), 'buy:cloudtreat:1500,buy:phoenixfeather:8000');
+      game.npcTrade(n, 'buy:cloudtreat'); game.npcTrade(n, 'buy:phoenixfeather'); equal(game.itemCount('cloudtreat'), 1); equal(game.itemCount('phoenixfeather'), 1); equal(p.coins, 20000 - 9500);
+      ok(!game.useItem('cloudtreat').ok, 'clouds are not eaten by you');
+    });
+    test('v2.73: the brown chansín is tamed with 10 delicious clouds, given little by little', () => {
+      const p = skyFixture(); const n = skyNpc('pet-wild-chansin'); ok(n && n.zone === 'skyleft');
+      equal(game.giveChansin(n), 'empty'); game.addItem('cloudtreat', 4); equal(game.giveChansin(n), 'fed'); equal(game.skyData().chansin.clouds, 4); equal(game.itemCount('cloudtreat'), 0);
+      const save = game.snapshot(); game.restore(save, 1); equal(game.skyData().chansin.clouds, 4, 'saved');
+      game.syncSkyNpcs(); game.addItem('cloudtreat', 10); equal(game.giveChansin(skyNpc('pet-wild-chansin')), 'tamed'); ok(game.ownsPet('chansin')); equal(game.player.pet, 'chansin'); equal(game.itemCount('cloudtreat'), 4, 'only what it needed');
+      ok(!skyNpc('pet-wild-chansin'), 'it leaves the meadow');
+    });
+    test('v2.73: chansines are curious and sometimes follow you around the meadow', () => {
+      skyFixture(); skyPlace(-200, 5600); const roll = Math.random; Math.random = () => 0;
+      try { advance(.1); const n = game.world.npcs.find(m => m.kind === 'chansin' && m.follow > 0); ok(n, 'one comes over'); advance(1); ok(Math.hypot(n.targetX - game.player.x, n.targetY - game.player.y) < 40, 'walks to you'); } finally { Math.random = roll; }
+    });
+    test('v2.73: hitting near a Licon: a small bolt that does not give a lightning stone, and they fly away for 5 minutes', () => {
+      const p = skyFixture(); const L = skyNpc('sky-licon-0'); skyPlace(L.x - 30, L.y + 14); ok(Z.biomeAt(p.x, p.y) === 'skyright'); p.weapon = 'fists';
+      const stones = game.stoneCount('lightning'), max = game.stats().maxHealth; p.hp = max; let events = 0; const ev = game.eventStone; game.eventStone = function () { events++; return ev.apply(this, arguments); };
+      try { p.attackCooldown = 0; ok(game.attack({x: 1, y: 0})); } finally { game.eventStone = ev; }
+      ok(p.hp < max && max - p.hp <= Math.max(Z.LICON_HERD.min, max * Z.LICON_HERD.share) * Z.LICON_HERD.bolts + 1e-6, 'a little damage'); equal(events, 0, 'no stone event'); equal(game.stoneCount('lightning'), stones);
+      advance(.05); ok(!game.world.npcs.some(n => /^sky-licon-/.test(n.id) || n.id === 'pet-wild-licon'), 'they flew away'); ok(game.liconsAway() > 290 && game.liconsAway() <= 300);
+      const save = game.snapshot(); game.restore(save, 1); ok(game.liconsAway() > 290, 'saving does not bring them back'); game.player.playTime += 301; advance(.05); ok(skyNpc('sky-licon-0') && skyNpc('pet-wild-licon'), 'back after 5 minutes');
+      p.hp = 1; game.player.hp = 1; game.scareLicons(skyNpc('sky-licon-0')); ok(game.state !== 'playing' || game.player.hp > 0);
+    });
+    test('v2.73: the orange Licon is tamed with a lightning stone and a phoenix feather', () => {
+      const p = skyFixture(); const n = skyNpc('pet-wild-licon'); equal(game.giveLicon(n), 'missing');
+      game.enchantData().stones.lightning = 1; equal(game.giveLicon(n), 'given'); equal(game.stoneCount('lightning'), 0); ok(game.skyData().licon.stone);
+      game.addItem('phoenixfeather', 1); equal(game.giveLicon(n), 'tamed'); ok(game.ownsPet('licon')); equal(p.pet, 'licon'); equal(game.itemCount('phoenixfeather'), 0);
+    });
+    test('v2.73: Chansín and Licon fight up close with melee weapons and from afar with ranged ones', () => {
+      const p = fixture('gero'); game.tamePet('chansin'); game.tamePet('licon'); const G = Z.PETS.golem, mode = (id, w) => { p.weapon = w; game.equipPet(id); game.updatePets(1 / 60); return {...Z.PETS[id]}; };
+      p.weapons.push('bow', 'stone', 'sword');
+      let m = mode('chansin', 'fists'); ok(m.reach && !m.range, 'headbutt'); m = mode('chansin', 'sword'); ok(m.reach && !m.range);
+      m = mode('chansin', 'bow'); ok(m.range && m.range < G.range, 'wing cut reaches far, less than the golemsín'); m = mode('chansin', 'stone'); ok(m.range);
+      const head = mode('chansin', 'fists'), wing = mode('chansin', 'bow'), ranged = mode('licon', 'bow'), claws = mode('licon', 'sword');
+      ok(head.hit > Z.PETS.snake.hit && head.hit < wing.hit && wing.hit < G.hit, 'chansín damage between the others and the golemsín');
+      ok(ranged.range && ranged.hit > G.hit, 'lightning hits harder than the golemsín'); ok(ranged.every > G.every, 'and waits longer'); ok(claws.reach && claws.hit === G.hit && claws.every < ranged.every, 'deep cut like the golemsín, a bit faster than the lightning');
+      for (const d of [head, wing, ranged, claws]) ok(d.hit / d.every <= .14, 'never too strong');
+      game.equipPet('licon'); p.weapon = 'bow'; const e = enemy('thief', p.x + 120, p.y); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.alert = true; game.biome = 'weeds'; const before = e.hp; advance(3); ok(e.hp < before, 'the lightning hits');
+      game.equipPet('chansin'); game.wingCuts = []; e.hp = before; advance(2.5); ok(e.hp < before, 'the wing cut hits');
+    });
+    test('v2.73: every 30 s the Chansín dances for 3 s and heals 15% of your life', () => {
+      const p = fixture('gero'); game.tamePet('chansin'); advance(.05); const pet = game.pet, max = game.stats().maxHealth; pet.danceCd = 0; p.hp = max * .5; const regen = p.regen; advance(.05);
+      ok(pet.dance > 0, 'dancing'); advance(3.1); ok(!(pet.dance > 0)); ok(p.hp >= max * .65 - 1e-6 && p.hp <= max * .66 + 1, 'healed 15%: ' + p.hp / max); close(pet.danceCd, Z.CHANSIN_DANCE.every - 3.05, .2);
+      p.hp = max; pet.danceCd = 0; advance(.5); ok(!(pet.dance > 0), 'not when your life is full');
+    });
+    test('v2.73: you can ride the Licon: faster, it does not attack, and 90 s to get back on', () => {
+      const p = fixture('gero'); game.tamePet('licon'); advance(.05); const walk = game.stats().moveSpeed;
+      ok(game.canMount()); const r = game.toggleMount(); ok(r.ok && p.riding); close(game.stats().moveSpeed, walk * Z.LICON_MOUNT.speed, .01);
+      const e = enemy('thief', p.x + 30, p.y); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.alert = true; advance(3); equal(e.hp, e.maxHp, 'the Licon does not attack while ridden'); close(game.pet.x, p.x, .01);
+      p.attackCooldown = 0; ok(game.attack({x: 1, y: 0}), 'you can still use your weapon'); ok(e.hp < e.maxHp);
+      game.toggleMount(); ok(!p.riding); equal(game.mountWait(), 90); ok(!game.toggleMount().ok, 'cooldown'); advance(1); close(game.mountWait(), 89, .05);
+      p.mountCd = 0; game.toggleMount(); ok(p.riding); game.knockout('test'); ok(!p.riding, 'knocked out: you fall'); equal(game.mountWait(), 90);
+      p.mountCd = 0; game.state = 'playing'; game.toggleMount(); game.tamePet('chansin'); advance(.05); ok(!p.riding, 'another pet: you get off');
+      game.equipPet('chansin'); ok(!game.canMount() && !game.toggleMount().ok, 'only with the Licon');
+    });
+    test('v2.73: the kennel upstairs has a meadow for the Chansín and a cliff for the Licon', () => {
+      fixture('gero', true); game.tamePet('chansin'); game.tamePet('licon'); game.syncPetNpcs(); const n = game.world.npcs.find(m => m.id === 'kennel-chansin');
+      ok(n && n.zone === 'kennel2' && Z.biomeAt(n.x, n.y) === 'kennel2'); ok(!Z.collides({...game.world, npcs: []}, n.x, n.y, 7));
+      ok(game.world.objects.some(o => o.type === 'kfence' && o.plate === 'chansin') && game.world.objects.some(o => o.type === 'kfence' && o.plate === 'licon'));
+      equal(Z.KENNEL.pens.licon.y, Z.KENNEL.pens.chansin.y);
+    });
+    test('v2.73: an old save loads with the meadow and the cliff as new, on foot and without a cooldown', () => {
+      fixture('gero', true); const old = JSON.parse(JSON.stringify(game.snapshot())); delete old.player.petProgress.chansin; delete old.player.petProgress.licon; delete old.player.mountCd; delete old.player.riding;
+      game.restore(old, 1); equal(game.skyData().chansin.clouds, 0); equal(game.skyData().licon.stone, false); equal(game.liconsAway(), 0); equal(game.player.riding, false); equal(game.mountWait(), 0);
+      const odd = JSON.parse(JSON.stringify(game.snapshot())); Object.assign(odd.player, {riding: true, mountCd: 9999}); odd.player.petProgress.chansin = {clouds: 99}; odd.player.petProgress.licon = {stone: 'yes', feather: true, back: 1e12};
+      game.restore(odd, 1); equal(game.player.riding, false); equal(game.mountWait(), 90); equal(game.skyData().chansin.clouds, 10); equal(game.skyData().licon.stone, false); ok(game.liconsAway() <= 300);
     });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};

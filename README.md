@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.72**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.73**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -32,6 +32,7 @@ En **Solo**, **Juego nuevo** empieza una partida independiente sin borrar las tr
 | Cambiar arma | 1 a 9 (de la 6 a la 9, las de las fechas especiales); Z, X y V, las de los jefes del templo; también sus botones |
 | Ficha y mejoras | C |
 | Diario de viaje | J |
+| Montar o bajarte del Licon (si salís con él) | M; también el botón 🐉 |
 | Medallas | L |
 | Bestiario | K |
 | Pausa y guardado | Esc |
@@ -43,7 +44,7 @@ La dirección de movimiento orienta al personaje; el ratón permite dirigir ataq
 
 - **Joystick analógico:** apoyá el pulgar en cualquier parte de la mitad izquierda y arrastrá. Inclinarlo poco camina más despacio.
 - **Analógico de ataque:** mantené ⚔ y arrastralo para apuntar; al soltarlo se hace el ataque. Mientras apuntás se ve el indicador: con arco y piedra, una línea con el recorrido del tiro hasta donde va a pegar; con puños, el área recta del golpe; con espadas, su abanico. Podés caminar para un lado y atacar para el otro. Sin arrastrar, apunta solo al enemigo más cercano. Volver al centro antes de soltar cancela el golpe.
-- **Botones para el pulgar derecho:** ⟲ rueda, ✦ usa la habilidad, E se ilumina cuando hay algo para usar cerca, ❦ usa una hierba, 🎒 usa el objeto elegido de la bolsa, » activa o desactiva la carrera y el botón de arma rota entre las conseguidas.
+- **Botones para el pulgar derecho:** ⟲ rueda, ✦ usa la habilidad, E se ilumina cuando hay algo para usar cerca, ❦ usa una hierba, 🎒 usa el objeto elegido de la bolsa, » activa o desactiva la carrera y el botón de arma rota entre las conseguidas. Si salís con el Licon aparece 🐉 para montarlo o bajarte.
 - **Arriba:** ficha, bolsa y amuletos (🎒), diario, pausa y ⛶ para pantalla completa, que también intenta fijar la orientación horizontal.
 - El teléfono vibra al recibir daño (se desactiva junto con la sacudida de pantalla). Se juega en horizontal o en vertical, aunque en horizontal se ve más mundo. Los botones de la interfaz también permiten acceder a habilidades, armas, ficha, bolsa, diario y pausa.
 - **Interfaz y cámara a tu gusto:** en Opciones, «Tamaño de la interfaz» achica o agranda los recuadros de la vida, la ubicación, los botones de arriba, el diario y la barra del jefe (muy chica, chica, normal o grande), y «Zoom de la cámara» aleja la vista para ver más mundo alrededor (cerca, lejos o muy lejos). «Tamaño de menús y tiendas» achica las ventanas, sus letras y dibujos, y los avisos (normal, chico o muy chico). El cuadro de diálogo de las charlas queda siempre igual. Sirven también en la computadora.
@@ -345,9 +346,26 @@ Las armaduras especiales se ponen y se sacan en la bolsa (B): mientras tenés un
 
 ## Compañeros
 
-Hay cinco bichos para domesticar, y tres mascotas más que se consiguen en las fechas especiales (ver **Fechas especiales**). Te acompaña uno por vez: te sigue a todos lados (también a las cuevas y a la dimensión de Zak), ataca a los enemigos cercanos y los enemigos no lo ven ni le pueden pegar. Al domesticarlo le ponés un nombre, que después podés cambiar desde la ficha (C, página «Tu compañero») o la guardería. El que llega último sale con vos y el que llevabas se queda en **La guardería**.
+Hay siete bichos para domesticar (dos de ellos en La tierra de los dioses), y tres mascotas más que se consiguen en las fechas especiales (ver **Fechas especiales**). Te acompaña uno por vez: te sigue a todos lados (también a las cuevas y a la dimensión de Zak), ataca a los enemigos cercanos y los enemigos no lo ven ni le pueden pegar. Al domesticarlo le ponés un nombre, que después podés cambiar desde la ficha (C, página «Tu compañero») o la guardería. El que llega último sale con vos y el que llevabas se queda en **La guardería**.
 
-Su daño es una parte chica del de tu golpe con el arma que tenés en la mano: ayudan un poco, entre un 5 y un 25% de lo que pegás vos. Lo que más ayuda son sus efectos. De menor a mayor: murciélago, perro, serpiente y Golemsín.
+Su daño es una parte chica del de tu golpe con el arma que tenés en la mano: ayudan un poco, entre un 8 y un 36% de lo que pegás vos. Lo que más ayuda son sus efectos. El Chansín y el Licon pelean distinto según tu arma: **de cerca** con las de cuerpo a cuerpo (puños, espadas, tridente, martillo, guadaña, Cabeza de Medusa) y **de lejos** con las de distancia (arco, piedra, Lanzanieves, báculo, Arco de Centauro).
+
+Así pegan, de menor a mayor daño por golpe (el porcentaje es del daño de tu golpe; sube un 1,5% por nivel del compañero):
+
+| Compañero | Daño por golpe | Cada | Daño por segundo |
+| --- | ---: | ---: | ---: |
+| 🦇 Murciélago | 8% | 0,8 s | 10% |
+| 🐇 Conejito | 10% | 0,75 s | 13,3% |
+| 🐕 Perro | 10,5% | 1 s | 10,5% |
+| ❄ Yeti | 12% | 1,1 s | 10,9% |
+| 🐒 Monin | 12,5% | 0,9 s | 13,9% |
+| 🐍 Serpiente | 14% | 1,2 s | 11,7% |
+| 🎃 Calabacín | 14% | 1,2 s | 11,7% |
+| 🐑 Chansín · Cabezazo (cuerpo a cuerpo) | 15% | 1,2 s | 12,5% |
+| 🐑 Chansín · Corte ala (distancia, hasta 170) | 20% | 1,6 s | 12,5% |
+| 🪨 Golemsín (distancia, hasta 210) | 26% | 2 s | 13% |
+| 🐉 Licon · Corte profundo (cuerpo a cuerpo) | 26% | 2,1 s | 12,4% |
+| 🐉 Licon · Relámpago (distancia, hasta 230) | 36% | 2,6 s | 13,8% |
 
 | Compañero | Cómo se consigue | Qué hace |
 | --- | --- | --- |
@@ -356,10 +374,12 @@ Su daño es una parte chica del de tu golpe con el arma que tenés en la mano: a
 | 🐍 **Serpiente** | Al caer la Yarará Madre, hay un **5%** de que uno de sus huevos se rompa (con escena del cascarón). Agarrá la viborita con E y **llevala en brazos** a la aldea: mientras tanto no podés atacar, y si te noquean vuelve sola al nido. **Doña Herminia**, la señora de vestido verde de La guardería, te la cría en **10 minutos** por **◉ 2000**; si no te alcanza, se los pagás cuando la vas a buscar, y hasta entonces no te la devuelve. Vuelve grande, de tu tamaño. | Pega cuerpo a cuerpo. Cada **15 s** envenena al enemigo **5 s**, y en cada golpe hay un **4%** de que se coma de un bocado a un enemigo que no sea jefe: tarda **3 s** en tragarlo. |
 | 🪨 **Golemsín** | Al caer el Gólem Minero en Las Entrañas (no el que invoca Zak), hay un **5%** de que entre los escombros aparezca uno chiquito. Te tira una piedra cada **2 s** que saca **5 de vida** sin importar la armadura. Acercate y dale, de a poco o todo junto: **2 de piedra, 2 de hierro, 2 de oro, 2 de diamante y 2 Piedras Elementales**. | Tira piedras de lejos. Cada **20 s**, en plena pelea, te protege **3 s de todo daño** (también de los jefes). Mientras te acompaña, juntás **+1 de cada material** al talar o picar, y **+1 Piedra Elemental** cada vez que levantás una. |
 | 🐒 **Monin** | Al fondo del Bosque profundo (arriba a la izquierda, lo más lejos de la entrada) hay un mono sentado, con una banana en la mano. Dale **10 bananas** con E (podés dárselas de a varias, en distintas visitas) y después **2 vendas** para el brazo raspado. | Pega más que el perro y menos que la serpiente. Cada **20 s**, si estás peleando y te falta más del 15% de la vida, se acerca y **te da de comer una fruta de tu bolsa** (la que más cura): te cura lo que cura esa fruta y te hace su efecto. Si no tenés frutas, no hace nada. |
+| 🐑 **Chansín** | En el prado de los chansines, en **La tierra de los dioses**, hay uno marrón entre los blancos y rosados. Dale **10 nubes deliciosas** con E (las vende Aurelio en la aldea del cielo a **◉ 1500** cada una; podés dárselas de a varias). | Juguetón y curioso. **Cabezazo** con armas de cuerpo a cuerpo y **Corte ala** con armas de distancia (llega lejos, menos que las piedras del Golemsín). **Danza curación:** cada **30 s**, si estás herido, baila **3 s** y te cura el **15% de la vida**. |
+| 🐉 **Licon** | En el risco de los Licons, en **La tierra de los dioses**, el único naranja (los demás son azules). Dale una **piedra mágica relámpago** y una **pluma de fénix** (Aurelio la vende a **◉ 8000**). | Grandote y magnífico. **Relámpago** por la boca con armas de distancia (pega más que el Golemsín y tarda más) y **Corte profundo** con las garras con armas de cuerpo a cuerpo (como el Golemsín, un poco más seguido que el relámpago). **Te podés subir a él** con M o el botón 🐉: vas un **45% más rápido** y seguís usando tus armas, pero él no ataca. Si te bajás o te noquean, esperás **90 s** para volver a subir. |
 
 Mientras un enemigo no recibe golpes (el **Refuerzo** del Gólem, el salto de Cerbero, cuando se levanta con otra vida, la Tormenta de Zak…), tampoco le hace nada ningún efecto: ni inmovilizar, ni desangrar, ni envenenar, ni asustar. El compañero se guarda el especial para cuando se pueda. Lo mismo pasa con la danza de Tena.
 
-**La guardería** queda al noreste de la plaza, sobre la calle que sube al norte. Se entra por la puerta con E. Tiene **dos pisos**: en el corral libre de abajo hay una escalera a la **planta alta**, con seis corrales más (el del Yeti, con nieve e iglú; el del Conejito, con pasto y zanahorias; el de Calabacín, con hojas secas y velas; y tres libres). Abajo hay **seis corrales** separados por vallas, cada uno con su cartel y la tranquera abierta, y un pasillo con alfombra:
+**La guardería** queda al noreste de la plaza, sobre la calle que sube al norte. Se entra por la puerta con E. Tiene **dos pisos**: en el corral libre de abajo hay una escalera a la **planta alta**, con seis corrales más (el del Yeti, con nieve e iglú; el del Conejito, con pasto y zanahorias; el de Calabacín, con hojas secas y velas; el del **Chansín**, un prado con nubecitas y flores del cielo; el del **Licon**, un risco de piedra con su percha y un cristal; y uno libre). Abajo hay **seis corrales** separados por vallas, cada uno con su cartel y la tranquera abierta, y un pasillo con alfombra:
 
 - 🦇 **Murciélago:** un rincón oscuro con toldo y estalactitas de tela, la percha, frutas y agua.
 - 🐕 **Perro:** cucha, camita, plato de comida, agua, hueso y pelota.
@@ -384,6 +404,8 @@ Al **nivel 5** aprenden una habilidad, que no hace daño (o casi):
 | 🦇 Murciélago | **Sangre compartida** | Lo que desangra te cura: cada segundo del desangrado te devuelve un 30% del daño que hizo, hasta un **2% de tu vida máxima**. |
 | 🐍 Serpiente | **Abrazo** | Se enrosca a un enemigo y lo deja quieto 2,5 s (a los jefes, 1 s; a Zak, nada). |
 | 🪨 Golemsín | **Avalancha** | Caen piedras alrededor de un enemigo: los de ahí quedan aturdidos 1,5 s (los jefes, 0,6 s; Zak, nada). Pegan poquito. |
+| 🐑 Chansín | **Ventarrón** | Bate las alas con todo: empuja a los enemigos comunes de alrededor y los deja aturdidos 1 s. |
+| 🐉 Licon | **Tormenta** | Caen relámpagos sobre hasta 3 enemigos: los aturde 1,2 s (los jefes, 0,5 s; Zak, nada) y pegan poquito. No la usa mientras lo montás. |
 | 🐒 Monin | **Distracción** | Llama a los enemigos comunes de alrededor: durante 4 s todos van a pegarle a él, y él los esquiva saltando. Mientras tanto no te atacan. A los jefes no les hace nada. |
 
 Al **nivel 10** brillan con unos destellos dorados y dan una medalla. En la guardería, **Doña Herminia entrena** a los que esperan ahí: cada entrenamiento les da medio nivel y cuesta ◉ 150 por su nivel. Al que llevás con vos lo entrenás peleando. El nivel se ve en la ficha (C, página «Tu compañero») y en la guardería.
@@ -518,7 +540,19 @@ Vuelven a los **60 minutos**. Los diálogos y lo que sueltan son solo de la prim
 - **Medusa:** aparece cuando llegás al medio de la sala. *Arañazo*: dos zarpazos hacia adelante. *Colazo*: daña bastante y empuja. *Abrazo*: te aprieta y te lastima hasta que te soltás tocando atacar **12 veces** (o a los 7 s). *Mirada firme*: primero se aleja y después tira un rayo en un abanico ancho que te **petrifica 5 s**; petrificado recibís la mitad del daño, y no te abraza hasta un rato después. Se esquiva rodando. Cuando cae, el personaje le corta la cabeza.
 - **El Centauro:** *Flechazo*: envenena 2 s; otra flecha vuelve a empezar la cuenta, sin acumularse. *Embestida*: se prepara 1 s, pega fuerte y aturde. *Patada*: de cerca, muy seguida, empuja. *Frenesí*: 9 s con un 25% más de daño, recibiendo un **35% menos** y todo mucho más rápido.
 
-Con la Pezuña, el **altar circular** abre un portal celeste a **La tierra de los dioses**. Por ahora no se puede cruzar.
+Con la Pezuña, el **altar circular** abre un portal celeste a **La tierra de los dioses**. Se cruza con E o pisándolo.
+
+### La tierra de los dioses
+
+Islas que flotan entre las nubes, con cascadas que caen al vacío. Es siempre de día y casi todo es zona segura.
+
+- **La aldea del cielo** (el medio): la plaza con la fuente de cristal violeta y casitas de techo azul. Los **ángeles** te reciben de buena fe: te preguntan qué hacés ahí, qué buscás, si estás perdido o si necesitás ayuda. **Aurelio** atiende el puesto: nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000). Más abajo, los jardines con otra fuente y el portal de vuelta al templo.
+- **Ángeles que trabajan:** Miguelina les da de comer a los caballos alados, Tobías riega, Dalia cepilla chansines, Elías estudia a los Licons, Nerea toca el arpa y Sebastián barre.
+- **Animales fantásticos:** caballos alados, ciervos de cristal, fenicitos de fuego, chansines y Licons. Se los acaricia y nada más.
+- **Guardianes:** ángeles más grandes, con armadura dorada y lanza, en la puerta, en el muelle y en los puentes. También son buenos, y te reconocen: «Ah… vos sos el que Mera estaba esperando».
+- **La puerta de los dioses** (arriba de todo): detrás están los dioses. Todavía no se abre.
+- **El prado de los chansines** (a la izquierda, cruzando el puente): son mansos y curiosos, y a veces te siguen un rato. El marrón se domestica (ver **Compañeros**).
+- **El risco de los Licons** (a la derecha): son pacíficos, pero si les tirás un golpe cerca te tiran un **rayo** (te saca un poquito de vida y no cuenta para las piedras mágicas) y se van volando. Vuelven a los **5 minutos**. Es la única parte que no es zona segura. El naranja se domestica (ver **Compañeros**).
 
 ## La historia
 
@@ -534,9 +568,9 @@ La aventura sigue una historia en nueve capítulos, desde que caés en Palihue C
 | 6 · El trono | Vencer a Zak y cruzar su portal |
 | 7 · Los tres dioses | Hablar con Don Ramón y encontrar la puerta escondida con la gema |
 | 8 · El templo sagrado | Vencer al Tritón, a Medusa y al Centauro |
-| 9 · La tierra de los dioses | Abrir el portal celeste en el altar circular |
+| 9 · La tierra de los dioses | Abrir el portal celeste en el altar circular y cruzarlo |
 
-Al cruzar el portal de Zak por primera vez caés en la aldea y no en tu casa: Zak se ríe y te dice que esta es tu nueva dimensión. Ahí la historia sigue con Don Ramón, que tiene un **!** sobre la cabeza. Con el portal celeste abierto queda en «Continuará…»; todo lo demás se sigue jugando. Terminar un capítulo también cuenta los anteriores, aunque te hayas salteado algún paso. Los objetivos del diario que no son de la historia (la primera compra, el herrero, el bestiario, la Espada Elemental) siguen en el diario con su guita.
+Al cruzar el portal de Zak por primera vez caés en la aldea y no en tu casa: Zak se ríe y te dice que esta es tu nueva dimensión. Ahí la historia sigue con Don Ramón, que tiene un **!** sobre la cabeza. Al llegar a La tierra de los dioses queda en «Continuará…»; todo lo demás se sigue jugando. Terminar un capítulo también cuenta los anteriores, aunque te hayas salteado algún paso. Los objetivos del diario que no son de la historia (la primera compra, el herrero, el bestiario, la Espada Elemental) siguen en el diario con su guita.
 
 Las partidas guardadas arrancan en el capítulo que les toca. Quien ya había vencido a Zak ve el final la próxima vez que cruce su portal.
 
@@ -777,6 +811,10 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/temple-bosses.js`: el Tritón, Medusa y el Centauro: sus ataques y lo que sueltan.
 - `src/temple-weapons.js`: el Arco de Centauro, el Tridente del Tritón y la Cabeza de Medusa.
 - `src/temple-art.js` y `src/temple-sprites.js`: los dibujos del templo y de las escenas, y los de los jefes y las armas.
+- `src/sky.js`: La tierra de los dioses: las islas, los ángeles y los animales, el puesto de Aurelio, el portal celeste y la manada de Licons.
+- `src/sky-pets.js`: el Chansín y el Licon: cómo pelean según el arma, la danza curación y la montura.
+- `src/sky-art.js`: los dibujos de La tierra de los dioses (el fondo en su propio lienzo, el castillo, los ángeles, los animales, el Chansín y el Licon).
+- `src/ui-sky.js`: el botón para montar al Licon.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
 - `src/ui-codex.js`: el bestiario, el desafío semanal del diario y el vendedor ambulante.
@@ -800,9 +838,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 314 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 327 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 190 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 41 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 197 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
