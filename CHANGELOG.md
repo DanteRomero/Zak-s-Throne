@@ -8,6 +8,11 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.82 — 2026-12-17
+* Change
+    - **Montar al Licon, redibujado:** el jinete va sentado en una montura sobre el lomo, quieto (sin la animación de caminar), y el Licon y el jinete se dibujan juntos, como un solo personaje.
+    - **Corriendo, el Licon vuela:** si corrés mientras lo montás, levanta vuelo con las alas abiertas y las patas recogidas, y en el piso queda solo su sombra. Al frenar, vuelve a caminar.
+
 ## v2.81 — 2026-12-17
 * Change
     - **Volver de La tierra de los dioses:** si ya revivió alguno de los jefes del templo (el Tritón, la Medusa o el Centauro), el portal celeste te deja en la plaza de Palihue City, delante de la fuente, en vez de en la sala del altar al lado de ellos.
@@ -110,11 +115,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 ## v2.68 — 2026-12-08
 * Fix
     - **Los regalos de Navidad y los huevos de Pascua ya no aparecen fuera del mapa:** algunos caían arriba del muro del cementerio, donde no se llega. Ahora solo aparecen adentro de las zonas donde se camina, lejos de los bordes.
-
-## v2.67 — 2026-12-07
-* Feature
-    - **Borrar un mundo compartido:** el creador tiene «Borrar el mundo» en la pantalla del mundo. Pide confirmar y lo borra para todos: los personajes y el progreso de sus jugadores, los regalos sin abrir y su ranking. El código deja de andar. Las partidas de Solo no se tocan.
-    - Los que estén jugando en ese mundo vuelven al inicio con un aviso.
-* Change
-    - Si te sacan de un mundo mientras jugás en él, también volvés al inicio con un aviso.
-    - **Supabase:** para borrar mundos hay que correr una vez el SQL de [docs/WORLDS.md](docs/WORLDS.md#4-borrar-mundos-v267). Mientras tanto, el botón avisa que falta prepararlo.

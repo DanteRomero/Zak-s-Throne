@@ -2326,6 +2326,13 @@
       const e = enemy('thief', p.x + 30, p.y); e.hp = e.maxHp = 1e9; e.stun = 1e9; e.alert = true; advance(3); equal(e.hp, e.maxHp, 'the Licon does not attack while ridden'); close(game.pet.x, p.x, .01);
       p.attackCooldown = 0; ok(game.attack({x: 1, y: 0}), 'you can still use your weapon'); ok(e.hp < e.maxHp);
       game.toggleMount(); ok(!p.riding); equal(game.mountWait(), 90); ok(!game.toggleMount().ok, 'cooldown'); advance(1); close(game.mountWait(), 89, .05);
+      { // v2.82: montado, el Licon y el jinete son un solo dibujo; el jinete va sentado y quieto, y corriendo el Licon vuela.
+        const cv = document.createElement('canvas'), c = cv.getContext('2d'), seats = [], seat = (ctx, q) => seats.push(q);
+        Object.assign(p, {moving: true, running: false, walk: 3, dir: 'right'}); ok(Z.drawRider(c, p, 1, seat), 'the rider is drawn by the Licon');
+        Object.assign(p, {running: true}); Z.drawRider(c, p, 2, seat);
+        equal(seats.length, 2); for (const s of seats) { equal(s.moving, false, 'no walking legs'); equal(s.walk, 0); ok(s.noShadow, 'no shadow of its own'); ok(s.y < p.y - 20, 'sitting on its back'); }
+        ok(seats[1].y < seats[0].y - 10, 'running: it flies higher'); equal(seats[1].dir, 'right'); Object.assign(p, {moving: false, running: false});
+      }
       p.mountCd = 0; game.toggleMount(); ok(p.riding); game.knockout('test'); ok(!p.riding, 'knocked out: you fall'); equal(game.mountWait(), 90);
       p.mountCd = 0; game.state = 'playing'; game.toggleMount(); game.tamePet('chansin'); advance(.05); ok(!p.riding, 'another pet: you get off');
       game.equipPet('chansin'); ok(!game.canMount() && !game.toggleMount().ok, 'only with the Licon');

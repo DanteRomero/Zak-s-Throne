@@ -647,7 +647,7 @@
     const toolBehind = gathering && toolPose(player.gather).lift > .6;
     if (toolBehind) drawTool(c, player, time);
     c.save(); c.translate(Math.round(player.x || 0), Math.round(player.y || 0));
-    if (!portrait) shadow(c, 0, 0, id === "dante" ? 19 : 16, 5);
+    if (!portrait && !player.noShadow) shadow(c, 0, 0, id === "dante" ? 19 : 16, 5);
     if (attacking) { const lunge = Math.sin(player.attackAnim / .24 * Math.PI) * 2; c.translate(Math.round(ax * lunge), Math.round(ay * lunge)); }
     // Apariencia elegida (src/outfits.js): con ropa de conjunto no se dibuja la armadura encima.
     const dress = Z.Outfits ? Z.Outfits.dress(player.look, id, L) : null;
@@ -2889,7 +2889,7 @@
           // Contragolpe (counter.js): el personaje brilla dorado un momento.
           const glow=!menu&&game.counterGlow>0?game.counterGlow/((Z.COUNTER&&Z.COUNTER.glow)||.6):0;
           if(glow>0)Px.glow(c,p.x,p.y-12,42,"#ffc93a",.9*glow);
-          drawCharacter(c,p,time);
+          if(!(p.riding&&Z.drawRider&&Z.drawRider(c,p,time,drawCharacter)))drawCharacter(c,p,time);
           if(glow>0){c.save();c.globalCompositeOperation="lighter";Px.glow(c,p.x,p.y-12,26,"#ffe08a",.8*glow);c.restore();
             for(let k=0;k<6;k++){const a=k*Math.PI/3+time*5,r=14+(1-glow)*12;c.globalAlpha=glow;rect(c,Math.round(p.x+Math.cos(a)*r),Math.round(p.y-12+Math.sin(a)*r*.8),2,2,"#fff1b8");}c.globalAlpha=1;}
         }

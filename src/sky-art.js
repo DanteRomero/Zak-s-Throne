@@ -584,7 +584,6 @@ Z.drawExtraEffect = function (c, e, time, progress) {
  }
  return baseEffect ? baseEffect(c, e, time, progress) : false;
 };
-const RIDE = Z.LICON_RIDE = {lift: 18};
 const baseRenderables = Z.extraRenderables;
 Z.extraRenderables = function (g, visible, time) {
  const list = baseRenderables ? baseRenderables(g, visible, time) : [], p = g.player;
@@ -598,12 +597,15 @@ Z.extraRenderables = function (g, visible, time) {
   const k = f.t / 2.6, x = f.x + f.dx * k * 260, y = f.y - k * 220 - Math.sin(k * Math.PI) * 30;
   list.push({y: f.y + 200, kind: 'custom', draw: (c, t) => { c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, k - .6) * 2.5); Z.drawLicon(c, {x, y, homeX: f.x, faceLeft: f.dx < 0}, t, f.orange, {fly: true}); c.restore(); }});
  }
- // Montado: el Licon va abajo y el jugador, sentado arriba.
- if (p && p.riding && g.pet && g.pet.id === 'licon' && visible(p.x, p.y, 80)) {
-  const face = p.dir === 'left' ? true : p.dir === 'right' ? false : !!g.rideFaceLeft; g.rideFaceLeft = face;
-  list.push({y: p.y - .02, kind: 'custom', draw: (c, t) => { Z.drawLicon(c, {x: p.x, y: p.y, homeX: 0, moving: p.moving, faceLeft: face}, t, true, {}); c.save(); c.translate(face ? 3 : -3, -RIDE.lift); }});
-  list.push({y: p.y + .02, kind: 'custom', draw: c => { c.restore(); }});
- }
  return list;
+};
+// Montado: el Licon y el jugador se dibujan juntos, en el lugar del jugador. Corriendo, el Licon vuela.
+Z.drawRider = function (c, p, time, drawChar) {
+ const g = game(); if (!g || !g.pet || g.pet.id !== 'licon') return false;
+ const face = p.dir === 'left' ? true : p.dir === 'right' ? false : !!g.rideFaceLeft; g.rideFaceLeft = face;
+ // Sigue volando un ratito después de frenar, así no parpadea entre volar y caminar.
+ if (p.running && p.moving) g.rideFlyAt = time; const fly = g.rideFlyAt !== undefined && time - g.rideFlyAt >= 0 && time - g.rideFlyAt < .25;
+ Z.drawLiconRider(c, p, time, face, fly, drawChar);
+ return true;
 };
 })();

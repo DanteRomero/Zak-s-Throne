@@ -441,8 +441,11 @@ function liconBody(c, n, time, A, opts = {}) {
  const breath = Math.sin(time * 1.8 + seed), ph = time * 1.7 + hash(seed, 3);
  const open = fly || opts.spread ? 1 : pose === 'wings' ? envelope(n, .5, .5) : 0;
  const flap = fly ? Math.sin(time * 9 + seed) : pose === 'wings' ? Math.sin(time * 3 + seed) * .5 : Math.sin(time * 1.2 + seed) * .15;
- const jaw = opts.beam ? 1 : pose === 'pet' ? .35 : 0, lift = fly ? -10 : 0, low = sleep ? 13 : 5;
- const bob = walk ? Math.abs(Math.sin(ph * TAU)) : 0, Y = v => v + lift + low + bob;
+ const jaw = opts.beam ? 1 : pose === 'pet' ? .35 : 0, lift = fly ? (opts.ride ? -22 : -10) : 0, low = sleep ? 13 : 5;
+ const bob = walk ? Math.abs(Math.sin(ph * TAU)) : fly && opts.ride ? Math.round(Math.sin(time * 9 + seed) * 1.5) : 0, Y = v => v + lift + low + bob;
+ // Montado se dibuja en dos capas (atrás: alas, cola, patas, cuerpo; adelante: cuello y cabeza) con el jinete en el medio.
+ const back = opts.part !== 'front', front = opts.part !== 'back';
+ if (opts.out) opts.out.y = Y(0);
  // La cabeza: parado la lleva alta; volando, estirada adelante; echado, apoyada en el piso.
  const rest = asleep ? 1 : sleep ? .55 : 0, nod = pose === 'pet' ? 2 : 0;
  let H = fly ? [29, Y(-44)] : [20, Y(-56 + breath * .6 + nod)];
@@ -501,6 +504,7 @@ function liconBody(c, n, time, A, opts = {}) {
  // Cola larga y fina que se mece, con una aleta azul en la punta.
  const sway = Math.sin(time * 1.5 + seed) * 2;
  const T = (sleep ? [[-12, -27], [-21, -22], [-30, -18], [-40, -17], [-50, -18]] : fly ? [[-12, -31], [-23, -31], [-34, -30 + sway * .5], [-45, -28 + sway], [-56, -28 + sway * 1.5]] : [[-12, -30], [-22, -27], [-31, -20 + breath * .5], [-41, -15 + breath + sway * .5], [-52, -14 + breath + sway]]).map(([x, y]) => [x, Y(y)]);
+ if (back) {
  wingAt(-5, false);
  strand(T, 7, 2, A.shade); strand(T.map(([x, y]) => [x + .5, y - 1]), 5, 1.2, A.body); strand(T.slice(0, 3).map(([x, y]) => [x, y - 2]), 2, 1, A.light);
  const e = T[T.length - 1], e2 = T[T.length - 2], ang = Math.atan2(e[1] - e2[1], e[0] - e2[0]);
@@ -512,12 +516,15 @@ function liconBody(c, n, time, A, opts = {}) {
  for (let k = 0; k < 4; k++) ln(-2 + k * 3, Y(-27), -1 + k * 3, Y(-23), A.bellyShade);
  ell(-3, Y(-36), 8, 2.4, A.light);
  wingAt(0, true);
+ if (opts.part === 'back') legs(false);
+ }
+ if (!front) return H;
  // Cuello largo y curvo, con la garganta clara y púas azules en la nuca.
  const N0 = [11, Y(-35)], N1 = fly ? [20, Y(-40)] : rest ? mix([15, Y(-45)], [22, Y(-24)], rest) : [14, Y(-45 + breath * .3)], N2 = [H[0] - 3, H[1] + 2];
  const neck = [N0, mix(N0, N1, .6), N1, mix(N1, N2, .5), N2];
  strand(neck, 9, 5.5, A.shade); strand(neck.map(([x, y]) => [x - .5, y - .5]), 7.4, 4.4, A.body); strand(neck.slice(1).map(([x, y]) => [x + 2.5, y + 1]), 2.6, 1.6, A.belly);
  for (let k = 1; k < 4; k++) { const p = neck[k]; poly([[p[0] - 4, p[1] - 1], [p[0] - 6, p[1] - 4], [p[0] - 2, p[1] - 2.5]], A.crest); }
- legs(false);
+ if (!opts.part) legs(false);
  // Cabeza: la cresta de plumas para atrás y para arriba, el cráneo, el pico largo con dientes y el ojo bravo.
  const [hx, hy] = H, cw = Math.sin(time * 2 + seed) * .8;
  // Penacho: tres plumas grandes para atrás y para arriba, unidas en la nuca.
@@ -596,6 +603,29 @@ function framed(kind, c, n, time, extra, draw) {
 const art = (kind, fn) => (c, n, time) => framed(kind, c, n, time, '', fn);
 Z.NPC_ART = Object.assign(Z.NPC_ART || {}, {pegasus: art('pegasus', pegasus), crystaldeer: art('crystaldeer', deer), phoenixling: art('phoenixling', phoenix),
  chansin: art('chansin', (c, n, time) => chansinBody(c, n, time, n.coat)), licon: art('licon', (c, n, time) => liconDraw(c, n, time, LICON.blue, {}))});
+// Montado: el Licon y el jinete son un solo dibujo. El jinete va sentado en la montura, quieto (sin caminar), entre
+// la capa de atrás del Licon y su cuello. Si corrés, el Licon vuela: va más alto, con las patas recogidas.
+const SEAT = Z.LICON_SEAT = {x: -3, y: -34};
+function saddle(Y, near) {
+ if (!near) {
+  poly([[-12, Y(-40)], [5, Y(-40)], [6, Y(-33)], [-11, Y(-32)]], '#2e4fa8'); poly([[-11, Y(-39)], [4, Y(-39)], [5, Y(-35)], [-10, Y(-34)]], '#3a6ad8');
+  ln(-11, Y(-33), 5, Y(-34), '#f2c94c'); dot(-3, Y(-33), '#fff0a0');
+  poly([[-9, Y(-44)], [3, Y(-42)], [3, Y(-39)], [-9, Y(-39)]], '#6a3a1e'); poly([[-10, Y(-47)], [-7, Y(-47)], [-7, Y(-40)], [-10, Y(-40)]], '#8a4a24'); ln(-9, Y(-46), -9, Y(-41), '#b06a38');
+  return;
+ }
+ // La cabeza de la montura y la cincha, delante de las piernas del jinete.
+ poly([[2, Y(-45)], [5, Y(-46)], [6, Y(-40)], [2, Y(-40)]], '#8a4a24'); dot(4, Y(-46), '#b06a38');
+ ln(0, Y(-38), 0, Y(-26), '#5a2e16'); ln(1, Y(-38), 1, Y(-26), '#6a3a1e'); dot(0, Y(-31), '#f2c94c', 2, 2);
+}
+function liconRider(c, p, time, face, fly, drawChar) {
+ const A = LICON.orange, n = {x: p.x, y: p.y, homeX: 0, moving: !!p.moving, faceLeft: face}, out = {}, f = face ? -1 : 1, x = Math.round(p.x), y = Math.round(p.y);
+ const layer = part => { c.save(); c.translate(x, y); D().sprite(c, '#1e1626', false, () => { if (face) c.scale(-1, 1); C = c; const Y = v => v + (out.y || 0); if (part === 'front') saddle(Y, true); liconBody(c, n, time, A, {fly, ride: true, part, out}); if (part === 'back') saddle(v => v + (out.y || 0), false); }); c.restore(); };
+ C = c; c.save(); c.translate(x, y); D().shadow(c, 0, 0, fly ? 30 : 40, fly ? 6 : 8); c.restore();
+ layer('back');
+ drawChar(c, {...p, x: x + f * SEAT.x, y: y + (out.y || 0) + SEAT.y, moving: false, walk: 0, roll: 0, dir: face ? 'left' : 'right', noShadow: true}, time);
+ layer('front');
+}
+Z.drawLiconRider = liconRider;
 Z.drawLicon = (c, n, time, orange, opts) => liconDraw(c, n, time, orange ? LICON.orange : LICON.blue, opts);
 Z.PET_ART.chansin = (c, n, time, opts = {}) => {
  const g = game(), follower = !n.pet && !n.kennel && g && g.pet && g.pet.id === 'chansin', dance = !!(opts.dance || (follower && g.pet.dance > 0));
