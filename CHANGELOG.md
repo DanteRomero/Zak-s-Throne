@@ -8,6 +8,10 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.81 — 2026-12-17
+* Change
+    - **Volver de La tierra de los dioses:** si ya revivió alguno de los jefes del templo (el Tritón, la Medusa o el Centauro), el portal celeste te deja en la plaza de Palihue City, delante de la fuente, en vez de en la sala del altar al lado de ellos.
+
 ## v2.80 — 2026-12-17
 * Feature
     - **Colores para los compañeros:** después del nivel 10 siguen subiendo hasta el 30, y cada dos niveles desbloquean un color de pelaje nuevo: Azabache (12), Nieve (14), Ceniza (16), Dorado (18), Rubí (20), Celeste (22), Lavanda (24), Menta (26), Rosa (28) y Arcoíris (30), que va cambiando de color. Se eligen en la ficha del compañero (C, página «Tu compañero»). Solo cambia el pelaje: los ojos, el collar, los cristales y las alas quedan igual.
@@ -114,8 +118,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - Si te sacan de un mundo mientras jugás en él, también volvés al inicio con un aviso.
     - **Supabase:** para borrar mundos hay que correr una vez el SQL de [docs/WORLDS.md](docs/WORLDS.md#4-borrar-mundos-v267). Mientras tanto, el botón avisa que falta prepararlo.
-
-## v2.66 — 2026-12-07
-* Fix
-    - **Ya no quedás trabado al empezar en Navidad:** Mica, una de los chicos de las estrellitas, aparecía justo en el punto donde arranca la partida (también en los mundos compartidos) y no te dejaba moverte. Los cuatro chicos ahora arrancan y pasean lejos de ese lugar.
-    - Si alguna vez quedás encimado con un vecino, podés caminar para salir.

@@ -2248,8 +2248,18 @@
       fixture('gero', true); game.settings.intro = false; game.cutscene = null; game.questFlags.story_temple_portal = true; skyPlace(Z.TEMPLE.altar.x, Z.TEMPLE.altar.y + 40);
       game.crossSkyPortal('sky'); equal(game.cutscene.id, 'skyPortal'); advance(2.8); equal(game.biome, 'skyvillage'); equal(game.cutscene && game.cutscene.id, 'skyArrive', 'first time: a short scene');
       const said = hear(); ok(said.length >= 3, 'lines'); equal(game.cutscene, null); ok(game.questFlags[Z.SKY_FLAGS.arrived]); ok(game.story().finished, 'the story waits at the gate');
+      const templeBosses = game.enemies.filter(e => ['temple-triton', 'temple-medusa', 'temple-centaur'].includes(e.id)); equal(templeBosses.length, 3); for (const e of templeBosses) Object.assign(e, {dead: true, hp: 0, respawn: 9999});
       skyPlace(SK.portal.x, SK.portal.y); advance(.05); equal(game.cutscene && game.cutscene.id, 'skyPortal'); advance(2.8); equal(game.biome, 'templeleft', 'back to the temple'); ok(!game.cutscene || game.cutscene.id !== 'skyPortal', 'arrived'); game.cutscene = null;
       game.crossSkyPortal('sky'); advance(2.8); equal(game.biome, 'skyvillage'); equal(game.cutscene, null);
+    });
+    test('v2.81: if a temple boss came back, the sky portal leaves you in the Palihue City plaza', () => {
+      fixture('gero', true); game.settings.intro = false; game.cutscene = null; game.questFlags.story_temple_portal = true; game.questFlags[Z.SKY_FLAGS.arrived] = true;
+      const bosses = game.enemies.filter(e => ['temple-triton', 'temple-medusa', 'temple-centaur'].includes(e.id)); for (const e of bosses) Object.assign(e, {dead: true, hp: 0, respawn: 9999});
+      const medusa = bosses.find(e => e.id === 'temple-medusa'); Object.assign(medusa, {dead: false, hp: medusa.maxHp, respawn: 0});
+      const toasts = []; game.onEvent = (t, d) => { if (t === 'toast') toasts.push(d.message); };
+      skyPlace(SK.portal.x, SK.portal.y); advance(.05); equal(game.cutscene && game.cutscene.id, 'skyPortal'); advance(2.8);
+      equal(game.biome, 'village', 'one boss alive is enough'); close(game.player.x, Z.FOUNTAIN_SPAWN.x, 1); close(game.player.y, Z.FOUNTAIN_SPAWN.y, 1); ok(toasts.some(t => /Palihue City/.test(t)), 'says why');
+      game.onEvent = null; game.cutscene = null;
     });
     test('v2.73: angels ask in good faith, guardians remember the human and the gods\' gate does not open', () => {
       fixture('gero', true); const angels = game.world.npcs.filter(n => n.kind === 'angel' && !n.guardian && !n.task);

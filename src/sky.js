@@ -318,14 +318,14 @@ const TRAVEL = Z.SKY_TRAVEL = {travel: 1.3, end: 2.6};
 Z.SCENES.skyPortal = {steps: [
  {at: 0, run() { this.sound.play('telegraph'); }},
  {at: TRAVEL.travel, skip: true, run(s) {
-  const up = s.to === 'sky', spot = up ? SKY.arrive : {x: Z.TEMPLE.altar.x, y: Z.TEMPLE.altar.y + 64};
-  this.travel(spot, up ? 'skyvillage' : 'templeleft'); s.arrived = {...spot}; s.focus = {x: spot.x, y: spot.y - 14}; s.flashAt = s.t; s.flashColor = up ? '236,250,255' : '214,246,255';
+  const up = s.to === 'sky', back = up ? null : this.skyReturn(), spot = up ? SKY.arrive : back.spot;
+  this.travel(spot, up ? 'skyvillage' : back.biome); s.arrived = {...spot}; s.focus = {x: spot.x, y: spot.y - 14}; s.flashAt = s.t; s.flashColor = up ? '236,250,255' : '214,246,255';
   this.player.dir = up ? 'up' : 'down'; this.shake(5, .5); this.effect(spot.x, spot.y, 'wave', .8, {radius: 110}); this.sound.play('portal');
  }},
  {at: TRAVEL.end, skip: true, run(s) {
   this.endCutscene();
   if (s.to === 'sky' && !this.questFlags[Z.SKY_FLAGS.arrived]) { this.questFlags[Z.SKY_FLAGS.arrived] = true; this.startCutscene('skyArrive', {focus: {x: SKY.arrive.x, y: SKY.arrive.y - 20}}); this.checkQuests(); this.emit('progress'); return; }
-  this.emit('toast', {message: s.to === 'sky' ? 'Volviste a La tierra de los dioses.' : 'Volviste al templo sagrado. El portal celeste sigue abierto.'});
+  this.emit('toast', {message: s.to === 'sky' ? 'Volviste a La tierra de los dioses.' : this.biome === 'village' ? 'Los jefes del templo volvieron, así que el portal te dejó en la plaza de Palihue City.' : 'Volviste al templo sagrado. El portal celeste sigue abierto.'});
  }}
 ], tick(s) {
  const p = this.player, t = s.t, spin = t < TRAVEL.travel ? t * t * 9 : (TRAVEL.end - t) * (TRAVEL.end - t) * 6; p.dir = ['down', 'right', 'up', 'left'][Math.floor(Math.max(0, spin)) % 4];
@@ -347,6 +347,7 @@ Z.SCENES.skyArrive = {steps: [
 /* ---------- Lo que pasa en cada cuadro ---------- */
 const LICON_HERD = Z.LICON_HERD = {away: 300, bolts: 2, share: .05, min: 5, reach: 26, scare: 200, flight: 2.6};
 const CHANSIN_FOLLOW = Z.CHANSIN_FOLLOW = {near: 140, chance: .08, time: [5, 9], rest: 6};
+const TEMPLE_BOSS_IDS = ['temple-triton', 'temple-medusa', 'temple-centaur'];
 const emptySky = () => ({chansin: {clouds: 0}, licon: {stone: false, feather: false, back: 0}});
 Object.assign(P, {
  skyData() {
@@ -397,6 +398,12 @@ Object.assign(P, {
     const [a, b] = CHANSIN_FOLLOW.time; n.follow = a + Math.random() * (b - a); this.effect(n.x, n.y - (n.tag || 30), 'miss', .9, {text: '?'});
    }
   }
+ },
+ // Al bajar del cielo: si ya revivió alguno de los jefes del templo (Tritón, Medusa o Centauro), el portal no te deja
+ // al lado de ellos sino en la plaza de Palihue City, delante de la fuente.
+ skyReturn() {
+  const boss = this.enemies.some(e => TEMPLE_BOSS_IDS.includes(e.id) && !e.dead);
+  return boss ? {spot: {...Z.FOUNTAIN_SPAWN}, biome: 'village'} : {spot: {x: Z.TEMPLE.altar.x, y: Z.TEMPLE.altar.y + 64}, biome: 'templeleft'};
  },
  crossSkyPortal(to) {
   const p = this.player, at = to === 'sky' ? {x: Z.TEMPLE.altar.x, y: Z.TEMPLE.altar.y} : {x: SKY.portal.x, y: SKY.portal.y};
