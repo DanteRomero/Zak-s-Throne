@@ -652,6 +652,29 @@
       Object.assign(p, {x: 600, y: 3300}); advance(.05); equal(game.biome, 'magic'); ok(!Z.isSafe('magic'));
       ok(game.enemies.some(e => e.type === 'archmage') && game.enemies.filter(e => e.type === 'mage').length >= 5 && game.enemies.filter(e => e.type === 'armor').length >= 4);
     });
+    test('v2.79: the fountains in the middle of the zones are big, nothing is stuck inside them, and the plaza well still heals', () => {
+      const p = fixture('gero', true), W = game.world, objs = W.objects.filter(o => o.solid);
+      const big = [W.objects.find(o => o.type === 'well' && !o.dark), W.objects.find(o => o.type === 'well' && o.dark), W.objects.find(o => o.type === 'skycrystalfount'), W.objects.find(o => o.type === 'skyfountain')];
+      for (const f of big) {
+        ok(f && f.w >= 68 && f.h >= 30, (f && f.type) + ' is big: ' + (f && f.w) + 'x' + (f && f.h));
+        const inside = objs.filter(o => o !== f && o.x < f.x + f.w && o.x + o.w > f.x && o.y < f.y + f.h && o.y + o.h > f.y);
+        equal(inside.map(o => o.type).join(','), '', f.type + ' does not overlap anything');
+        ok(!W.npcs.some(n => n.x > f.x - 6 && n.x < f.x + f.w + 6 && n.y > f.y - 6 && n.y < f.y + f.h + 6), f.type + ' has no neighbor standing inside');
+      }
+      ok(!Z.collides(W, W.spawn.x, W.spawn.y, 8), 'the plaza spawn is free');
+      const well = big[0]; p.hp = 10; Object.assign(p, {x: well.x + well.w / 2, y: well.y + well.h + 12}); game.biome = Z.biomeAt(p.x, p.y);
+      ok(!Z.collides(W, p.x, p.y, 8), 'you can stand in front of the well'); game.interact(); equal(p.hp, game.stats().maxHealth, 'The plaza well heals');
+    });
+    test('v2.79: a save made next to the old well loads outside the big fountain, and a new game has room to walk', () => {
+      fixture('gero', true); const W = game.world, well = W.objects.find(o => o.type === 'well' && !o.dark);
+      for (let x = W.spawn.x; x <= W.spawn.x + 40; x += 4) ok(!Z.collides({...W, npcs: []}, x, W.spawn.y, 8), 'free to walk right from the start: ' + x);
+      const old = JSON.parse(JSON.stringify(game.snapshot())); Object.assign(old.player, {x: 850, y: 962});
+      game.restore(old, 1); const p = game.player;
+      ok(!Z.collides({...game.world, npcs: []}, p.x, p.y, 8), 'not stuck: ' + Math.round(p.x) + ',' + Math.round(p.y)); equal(Z.biomeAt(p.x, p.y), 'village'); ok(Math.hypot(p.x - 850, p.y - 962) < 60, 'close to where it was');
+      const away = JSON.parse(JSON.stringify(game.snapshot())); Object.assign(away.player, {x: 700, y: 1000}); game.restore(away, 1); equal(game.player.x, 700); equal(game.player.y, 1000);
+      const sky = game.world.objects.find(o => o.type === 'skyfountain'), inSky = JSON.parse(JSON.stringify(game.snapshot())); Object.assign(inSky.player, {x: sky.x + sky.w / 2, y: sky.y + sky.h / 2});
+      game.restore(inSky, 1); ok(Z.biomeAt(game.player.x, game.player.y) === Z.biomeAt(sky.x + sky.w / 2, sky.y + sky.h + 12), 'a save by the sky fountain stays in the sky'); ok(!Z.collides({...game.world, npcs: []}, game.player.x, game.player.y, 8));
+    });
     test('Campfires burn 2 per second for 5 seconds', () => {
       const p = fixture('gero', true); game.enterDimension(); game.enemies = []; const fire = game.world.objects.find(o => o.type === 'campfire');
       Object.assign(p, {x: fire.x + fire.w / 2, y: fire.y + fire.h / 2}); game.biome = 'magic'; advance(.05); ok(p.burn && p.burn.damage === 2, 'Burning');
@@ -2308,7 +2331,7 @@
       const deer = game.world.npcs.find(n => n.kind === 'crystaldeer'); ok(deer, 'there is a crystal deer');
       Object.assign(deer, {mood: {pose: 'sleep', t: 10, len: 10}, wait: 3, moving: false, targetX: deer.x + 40, targetY: deer.y}); const x = deer.x;
       advance(6); equal(pose(deer), 'sleep'); equal(deer.x, x, 'it does not walk away in its sleep');
-      game.talkTo(deer); game.cutscene = null; equal(pose(deer), 'pet', 'petting wakes it up'); advance(3); ok(pose(deer) !== 'pet' && pose(deer) !== 'sleep');
+      game.talkTo(deer); game.cutscene = null; equal(pose(deer), 'pet', 'petting wakes it up'); equal(deer.mood.pose, 'idle', 'no longer asleep'); advance(3); ok(pose(deer) !== 'pet', 'the happy face goes away');
       ok(game.world.npcs.filter(n => n.mood).length >= 15, 'every sky animal picks something to do');
       const c = document.createElement('canvas').getContext('2d');
       for (const kind of ['pegasus', 'crystaldeer', 'phoenixling', 'chansin', 'licon']) for (const p of ['idle', 'walk', 'graze', 'pet', 'rear', 'fly', 'wings', 'leap', 'peck', 'flutter', 'sniff', 'sleep'])

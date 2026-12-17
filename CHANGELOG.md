@@ -8,6 +8,13 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.79 — 2026-12-17
+* Change
+    - **Fuentes grandes en el medio de las zonas:** el pozo de la plaza de Palihue City queda adentro de una fuente con techo de tejas, chorros de agua y macetas con flores; el del Santuario es una fuente de agua violeta de varios pisos con un cristal que flota arriba; en La tierra de los dioses, la plaza tiene una fuente de mármol y oro de tres pisos con el gran cristal violeta, y los jardines, un ángel de mármol que levanta un cántaro, con cisnes. Siguen curando como siempre.
+    - Las partidas nuevas arrancan abajo a la izquierda de la fuente de la plaza, con lugar para caminar.
+* Fix
+    - Una partida guardada al lado de una fuente vieja ya no aparece en la plaza de Palihue City al cargarla: queda delante de la fuente grande, en la misma zona.
+
 ## v2.78 — 2026-12-17
 * Feature
     - **Los animales de La tierra de los dioses hacen cosas cuando están quietos:** pastan, picotean, estiran las alas, se encabritan, saltan o se echan a dormir un rato (con zetas y todo). Si los acariciás, se despiertan y ponen cara de contentos.
@@ -116,12 +123,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - **Juego nuevo** y **Cargar juego** ahora están adentro de **Solo**. Las partidas guardadas siguen igual.
     - La política de privacidad cuenta qué se guarda de los mundos compartidos.
-
-## v2.64 — 2026-12-04
-* Feature
-    - **Historia principal en seis capítulos:** El comienzo, Los que mandan, Bajo tierra, El guardián del altar, La dimensión de Zak y El trono. Cada uno cuenta por qué vas a donde vas y te marca el próximo paso.
-    - **El recuadro del diario en la pantalla** dice el capítulo en el que estás y lo que tenés que hacer ahora.
-    - **La historia en el diario (J):** una tarjeta arriba con el capítulo actual. Al tocarla se ven los capítulos terminados, los pasos del actual y los que faltan, ocultos como «???».
-    - **Final (por ahora):** la primera vez que cruzás el portal de Zak, caés en la aldea y descubrís que no volviste a casa. Zak se ríe: «¿Creíste que ibas a volver? Esta es tu nueva dimensión. ¡Disfrutala!». Después, la historia queda en «Continuará…» y se sigue jugando como siempre.
-* Change
-    - Las partidas guardadas arrancan en el capítulo que les toca según lo que ya hicieron. Quien ya había vencido a Zak ve el final la próxima vez que cruce su portal.

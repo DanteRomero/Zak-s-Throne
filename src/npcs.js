@@ -34,7 +34,7 @@ const PEOPLE=[
   'Cuando sea grande voy a jugar en Primera. O voy a ser herrero. O las dos.',
   '¡La pelota es mía! Si me enojo, me la llevo y se termina el partido.']},
  // Vecinos nuevos.
- {name:'Doña Rosa',x:885,y:955,roam:[12,8],rest:[4,10],speed:14,look:{...PALE,...top('#6d8fb0','#4f6d8a','#8aa9c7'),...skirt('#6d8fb0','#4f6d8a'),shoe:'#3a2c26',hair:'#cfcac0',hairStyle:'bun',apron:'#efe6cf',flowers:'#d9708a'},lines:[
+ {name:'Doña Rosa',x:895,y:958,roam:[12,8],rest:[4,10],speed:14,look:{...PALE,...top('#6d8fb0','#4f6d8a','#8aa9c7'),...skirt('#6d8fb0','#4f6d8a'),shoe:'#3a2c26',hair:'#cfcac0',hairStyle:'bun',apron:'#efe6cf',flowers:'#d9708a'},lines:[
   '¡Ay, nene, estás en los huesos! Pasá que hay empanadas. Y llevate unas para el camino.',
   '¿No vas a tomar nada? Mirá que no es molestia. Sentate, sentate.',
   'Abrigate, que refresca. Sí, ya sé que hace calor. Abrigate igual.']},

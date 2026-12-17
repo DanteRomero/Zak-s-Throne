@@ -265,7 +265,7 @@ Z.createWorld = function () {
  for (const x of [560, 840]) object('skystatue', x - 14, 5150, 28, 16, true, {flip: x > 700});
  for (const x of [480, 920]) object('skybrazier', x - 7, 5220, 14, 10, true);
  // La plaza: la fuente de cristal violeta, faroles dorados y bancos.
- object('skycrystalfount', SKY.plaza.x - 30, SKY.plaza.y - 14, 60, 30, true);
+ object('skycrystalfount', SKY.plaza.x - 54, SKY.plaza.y - 20, 108, 38, true);
  for (const [x, y] of [[600, 5560], [800, 5560], [600, 5730], [800, 5730], [700, 5420], [700, 5880], [380, 5650], [1020, 5650], [230, 5560], [1180, 5560]]) object('skylamp', x - 4, y - 4, 8, 8, true);
  // Las casitas de techo azul, alrededor de la plaza.
  const houses = [[470, 5420, 0], [560, 5395, 1], [850, 5400, 2], [940, 5430, 1], [330, 5520, 2], [1060, 5520, 0], [370, 5770, 1], [1020, 5770, 2], [480, 5810, 0], [920, 5820, 1]];
@@ -273,7 +273,7 @@ Z.createWorld = function () {
  // El puesto de Aurelio: nubes y plumas.
  object('skystall', 420, 5466, 64, 22, true, {label: 'El puesto del cielo'});
  // Jardines de abajo: la fuente con el cristal y los canteros.
- object('skyfountain', SKY.fountain.x - 34, SKY.fountain.y - 16, 68, 32, true);
+ object('skyfountain', SKY.fountain.x - 50, SKY.fountain.y - 22, 100, 38, true);
  for (const x of [560, 840]) object('skyarch', x - 22, 6180, 44, 10, true);
  // Árboles: verdes y de flores rosas. Matas de flores y cristales sueltos, para mirar.
  const trees = [[300, 5460, 0], [1110, 5460, 1], [250, 5740, 1], [1150, 5760, 0], [420, 5320, 1], [980, 5320, 0], [470, 6100, 0], [930, 6120, 1], [370, 6020, 1], [1040, 6020, 0], [640, 6250, 0], [760, 6250, 1],

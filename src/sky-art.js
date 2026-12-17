@@ -335,8 +335,8 @@ Z.drawIndoorLight = function (c, g, ox, oy, W, H, time) {
   const x = o.x - ox + o.w / 2, y = o.y - oy;
   if (o.type === 'skylamp') Px.glow(c, x, y - 22, 26, '#ffe6a0', .35 + Math.sin(time * 3 + o.x) * .04);
   else if (o.type === 'skybrazier') Px.glow(c, x, y - 18, 40, '#9fd8ff', .4 + Math.sin(time * 8 + o.x) * .05);
-  else if (o.type === 'skycrystalfount') Px.glow(c, x, y - 20, 70, '#c69bff', .38 + Math.sin(time * 2) * .05);
-  else if (o.type === 'skyfountain') Px.glow(c, x, y - 18, 56, '#8ff0e0', .3);
+  else if (o.type === 'skycrystalfount') Px.glow(c, x, y - 50, 110, '#c69bff', .22 + Math.sin(time * 2) * .04);
+  else if (o.type === 'skyfountain') Px.glow(c, x, y - 20, 80, '#8ff0e0', .18);
   else if (o.type === 'skycrystal') Px.glow(c, x, y - 4, 18, ['#c69bff', '#8ff0e0', '#ffb3d8'][o.variant % 3], .3);
   else if (o.type === 'skyportal') Px.glow(c, x, y + 10, 44, '#aef0ff', .45 + Math.sin(time * 4) * .08);
   else if (o.type === 'skydoor') Px.glow(c, x, y - 8, 60, '#ffe08a', .3 + Math.sin(time * 1.5) * .06);
@@ -394,20 +394,7 @@ function crystalCluster(c, x, base, s, cols, time) {
  if (shine) R(c, x, base - 20 * s, 1, 3, '#ffffff');
 }
 const CRYSTAL = [['#9a6ae0', '#7a4ac0', '#d8b8ff'], ['#3ab8b0', '#26908a', '#a8f4ea'], ['#e070a8', '#b8508a', '#ffc4e0']];
-function crystalFount(c, o, time) {
- const x = o.x + o.w / 2, base = o.y + o.h;
- OVAL(c, x, base - 8, 31, 13, '#b8ad96'); OVAL(c, x, base - 10, 30, 12, STONE.base); OVAL(c, x, base - 10, 25, 9, '#4f97cf'); OVAL(c, x, base - 9, 23, 7, '#6cb4e6');
- for (let k = 0; k < 5; k++) { const ph = (time * .8 + k * .2) % 1; c.globalAlpha = 1 - ph; OVAL(c, x, base - 10, 6 + ph * 18, (6 + ph * 18) * .38, '#d8f0ff'); c.globalAlpha = 1; OVAL(c, x, base - 10, 5 + ph * 18 - 1, (5 + ph * 18) * .38 - 1, '#6cb4e6'); }
- crystalCluster(c, x, base - 10, 1.4, CRYSTAL[0], time);
- for (let k = 0; k < 4; k++) { const ph = (time * .6 + k * .25) % 1, a = k * 1.6; R(c, x + Math.cos(a) * 10, base - 30 - ph * 20, 1, 2, '#e6d4ff'); }
-}
-function fountain(c, o, time) {
- const x = o.x + o.w / 2, base = o.y + o.h;
- OVAL(c, x, base - 8, 35, 14, '#b8ad96'); OVAL(c, x, base - 10, 34, 13, STONE.base); OVAL(c, x, base - 10, 29, 10, '#4f97cf'); OVAL(c, x, base - 9, 27, 8, '#6cb4e6');
- R(c, x - 4, base - 28, 8, 18, STONE.base); R(c, x + 2, base - 28, 2, 18, STONE.dark); OVAL(c, x, base - 28, 14, 5, STONE.dark); OVAL(c, x, base - 29, 13, 4, '#6cb4e6');
- crystalCluster(c, x, base - 30, .9, CRYSTAL[1], time);
- for (let k = 0; k < 6; k++) { const ph = (time * 1.2 + k / 6) % 1, s = k % 2 ? -1 : 1; R(c, x + s * (6 + ph * 14), base - 30 + ph * ph * 22 - Math.sin(ph * Math.PI) * 6, 1, 2, '#d8f0ff'); }
-}
+// Las dos fuentes (skycrystalfount y skyfountain) se dibujan en fountains.js.
 function lamp(c, o, time) {
  const x = o.x + o.w / 2, base = o.y + o.h;
  D().shadow(c, x, base, 10, 3); R(c, x - 3, base - 3, 6, 3, GOLD.dark); R(c, x - 1, base - 24, 2, 22, GOLD.dark); R(c, x - 1, base - 24, 1, 22, GOLD.base);
@@ -518,8 +505,8 @@ function portal(c, o, time) {
  for (let k = 0; k < 6; k++) { const a = time * 1.5 + k * TAU / 6, ph = (time * .8 + k / 6) % 1; R(c, cx + Math.cos(a) * 14, cy + Math.sin(a) * 6 - ph * 20, 1, 2, '#e6faff'); }
 }
 function puff(c, o, time) { cloud(c, o.x + o.w / 2, o.y + o.h - 6, o.w * .42, o.x | 0); }
-const OBJECTS = {skycastle: castle, skydoor: door, skystatue: statue, skybrazier: brazier, skycrystalfount: crystalFount, skylamp: lamp, skyhouse: house, skystall: stall,
- skyfountain: fountain, skyarch: arch, skytree: tree, skybush: bush, skycrystal: crystal, skyflowers: flowers, skygazebo: gazebo, skytrough: trough, skyorrery: orrery, skyperch: perch, skyportal: portal, skypuff: puff};
+const OBJECTS = {skycastle: castle, skydoor: door, skystatue: statue, skybrazier: brazier, skylamp: lamp, skyhouse: house, skystall: stall,
+ skyarch: arch, skytree: tree, skybush: bush, skycrystal: crystal, skyflowers: flowers, skygazebo: gazebo, skytrough: trough, skyorrery: orrery, skyperch: perch, skyportal: portal, skypuff: puff};
 const SEE_THROUGH = ['skytree', 'skyhouse', 'skygazebo', 'skystatue'];
 const baseObject = Z.drawExtraObject;
 Z.drawExtraObject = function (c, o, time) {

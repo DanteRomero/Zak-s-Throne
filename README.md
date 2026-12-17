@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.78**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.79**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -83,7 +83,7 @@ Los guardados se conservan en el almacenamiento local del navegador usado para j
 
 ## El mundo
 
-- **Palihue City:** zona completamente segura, con casas, árboles, flores, vecinos y animales que caminan y tienen colisión (ver **Vecinos y animales**). Los enemigos no pueden entrar. El pozo permite recuperar vida y el puesto de **El Almacén** vende provisiones. Acá se encuentra el arco.
+- **Palihue City:** zona completamente segura, con casas, árboles, flores, vecinos y animales que caminan y tienen colisión (ver **Vecinos y animales**). Los enemigos no pueden entrar. El pozo del medio de la plaza, adentro de una gran fuente con techo de tejas, chorros y macetas, permite recuperar vida, y el puesto de **El Almacén** vende provisiones. Acá se encuentra el arco.
 - **Cueva:** zona oscura habitada por chorros y perros callejeros. La piedra se encuentra en su interior. En el fondo noroeste, sentado en su trono junto a la bajada, **El Capo del Eco** no deja pasar a nadie.
 - **Yuyos:** pastos altos, serpientes y ratas. Acá se encuentra la espada y Paco recibe su bonificación de Campesino. En el rincón noreste anida **La Yarará Madre**. La valla del límite con la aldea llega hasta arriba de todo: al nido se llega por el camino de los yuyos.
 - **Cueva Profunda (Nvl 2):** se baja por la escalera del fondo noroeste de la Cueva del Eco; **hace falta una antorcha y haber vencido al Capo**. Está a oscuras: ves lo que alumbra la antorcha. Hay murciélagos, arañas, hierro y oro, y **no crecen hierbas medicinales**. En su extremo sureste baja otra escalera, custodiada por **El Chupasangre**.
@@ -91,7 +91,7 @@ Los guardados se conservan en el almacenamiento local del navegador usado para j
 - **El templo sagrado:** debajo de Las Entrañas, detrás de una puerta de piedra escondida (ver **El templo sagrado**). Está lleno de luz y de agua cristalina. Tiene la entrada y tres salas amplias: la de las aguas en el medio, la de las estatuas a la derecha y la del altar circular a la izquierda.
 - **Altar del gobernante:** un cementerio al oeste de la aldea; se entra por el portón al final de la calle principal. Lo pueblan esqueletos con escudo y esqueletos arqueros. **Cerbero** custodia el altar de ofrendas.
 - **Dimensión de Zak:** el portal del altar lleva acá. Para volver, el **portal verde** del Santuario (dice «A CASA») te deja en la plaza de Palihue City; también se sale venciendo o perdiendo contra Zak. Las ofrendas se gastan una sola vez: **el portal queda prendido para siempre** y lo podés volver a cruzar, salvo mientras **Cerbero** esté vivo (se ve rojo y no deja pasar). Tiene cinco partes, con el mismo estilo oscuro y violeta del trono:
-  - **Santuario** (zona segura): el portal verde de salida y una fuente que, como el pozo de la aldea, devuelve la vida y la energía y apaga las quemaduras, y además te llena botellas de **agua bendita** hasta tener 2. Ahí vaga **Ánima**, un alma que tiene un pedido.
+  - **Santuario** (zona segura): el portal verde de salida y una gran fuente de agua violeta, con un cristal que flota arriba, que, como el pozo de la aldea, devuelve la vida y la energía y apaga las quemaduras, y además te llena botellas de **agua bendita** hasta tener 2. Ahí vaga **Ánima**, un alma que tiene un pedido.
   - **Pueblo Mágico** (al norte): carpas, fogatas, magos y armaduras vivientes. **Pisar una fogata quema**: 2 de vida por segundo durante 5 s, ignorando la armadura (rodar no te salva). Con **agua bendita** (E cerca) la apagás durante 45 s; si un mago anda cerca, la vuelve a prender cuatro veces más rápido. Las **carpas** se revisan con E (cada una, cada 5 minutos): guita, agua bendita, vendas, petardos, cristal arcano, un elixir… o un **mimic** (15%). Al fondo, el **Rey Mago** custodia la **puerta del trono**, que se abre con su **Llave del trono** (se gasta al usarla).
   - **Feria de las Almas** (zona segura, al este del Santuario): vecinos de la dimensión, una mesa de truco eterna y el **Mercader del Vacío**.
   - **Biblioteca del Rey Mago** (al norte de la Feria): estantes sueltos, atriles, **libros voladores** y **duendes ilusionistas**.
@@ -546,7 +546,7 @@ Con la Pezuña, el **altar circular** abre un portal celeste a **La tierra de lo
 
 Islas que flotan entre las nubes, con cascadas que caen al vacío. Es siempre de día y casi todo es zona segura.
 
-- **La aldea del cielo** (el medio): la plaza con la fuente de cristal violeta y casitas de techo azul. Los **ángeles** te reciben de buena fe: te preguntan qué hacés ahí, qué buscás, si estás perdido o si necesitás ayuda. **Aurelio** atiende el puesto: nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000). Más abajo, los jardines con otra fuente y el portal de vuelta al templo.
+- **La aldea del cielo** (el medio): la plaza con una fuente de mármol y oro de tres pisos, con el gran cristal violeta arriba, y casitas de techo azul. Los **ángeles** te reciben de buena fe: te preguntan qué hacés ahí, qué buscás, si estás perdido o si necesitás ayuda. **Aurelio** atiende el puesto: nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000). Más abajo, los jardines con la fuente del ángel de mármol que levanta un cántaro, con cisnes, y el portal de vuelta al templo.
 - **Ángeles que trabajan:** Miguelina les da de comer a los caballos alados, Tobías riega, Dalia cepilla chansines, Elías estudia a los Licons, Nerea toca el arpa y Sebastián barre.
 - **Animales fantásticos:** caballos alados, ciervos de cristal, fenicitos de fuego, chansines y Licons. Se los acaricia y nada más. Cuando están quietos hacen lo suyo: pastan, picotean, estiran las alas, se encabritan, saltan o se echan a dormir un rato; si los acariciás, se despiertan y ponen cara de contentos.
 - **Guardianes:** ángeles más grandes, con armadura dorada y lanza, en la puerta, en el muelle y en los puentes. También son buenos, y te reconocen: «Ah… vos sos el que Mera estaba esperando».
@@ -814,6 +814,7 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/sky.js`: La tierra de los dioses: las islas, los ángeles y los animales, el puesto de Aurelio, el portal celeste y la manada de Licons.
 - `src/sky-pets.js`: el Chansín y el Licon: cómo pelean según el arma, la danza curación y la montura.
 - `src/sky-art.js`: los dibujos de La tierra de los dioses (el fondo en su propio lienzo, el castillo, los objetos y los ángeles).
+- `src/fountains.js`: las fuentes grandes del medio de las zonas: el pozo de la plaza, la del Santuario y las dos del cielo.
 - `src/sky-beasts.js`: los animales del cielo (caballos alados, ciervos, fénix, Chansín y Licon) y las alas de plumas de los ángeles, con lo que hace cada animal cuando está quieto.
 - `src/ui-sky.js`: el botón para montar al Licon.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
@@ -839,7 +840,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 330 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 332 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 197 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
