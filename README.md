@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.77**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.78**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -548,7 +548,7 @@ Islas que flotan entre las nubes, con cascadas que caen al vacío. Es siempre de
 
 - **La aldea del cielo** (el medio): la plaza con la fuente de cristal violeta y casitas de techo azul. Los **ángeles** te reciben de buena fe: te preguntan qué hacés ahí, qué buscás, si estás perdido o si necesitás ayuda. **Aurelio** atiende el puesto: nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000). Más abajo, los jardines con otra fuente y el portal de vuelta al templo.
 - **Ángeles que trabajan:** Miguelina les da de comer a los caballos alados, Tobías riega, Dalia cepilla chansines, Elías estudia a los Licons, Nerea toca el arpa y Sebastián barre.
-- **Animales fantásticos:** caballos alados, ciervos de cristal, fenicitos de fuego, chansines y Licons. Se los acaricia y nada más.
+- **Animales fantásticos:** caballos alados, ciervos de cristal, fenicitos de fuego, chansines y Licons. Se los acaricia y nada más. Cuando están quietos hacen lo suyo: pastan, picotean, estiran las alas, se encabritan, saltan o se echan a dormir un rato; si los acariciás, se despiertan y ponen cara de contentos.
 - **Guardianes:** ángeles más grandes, con armadura dorada y lanza, en la puerta, en el muelle y en los puentes. También son buenos, y te reconocen: «Ah… vos sos el que Mera estaba esperando».
 - **La puerta de los dioses** (arriba de todo): detrás están los dioses. Todavía no se abre.
 - **El prado de los chansines** (a la izquierda, cruzando el puente): son mansos y curiosos, y a veces te siguen un rato. El marrón se domestica (ver **Compañeros**).
@@ -813,7 +813,8 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/temple-art.js` y `src/temple-sprites.js`: los dibujos del templo y de las escenas, y los de los jefes y las armas.
 - `src/sky.js`: La tierra de los dioses: las islas, los ángeles y los animales, el puesto de Aurelio, el portal celeste y la manada de Licons.
 - `src/sky-pets.js`: el Chansín y el Licon: cómo pelean según el arma, la danza curación y la montura.
-- `src/sky-art.js`: los dibujos de La tierra de los dioses (el fondo en su propio lienzo, el castillo, los ángeles, los animales, el Chansín y el Licon).
+- `src/sky-art.js`: los dibujos de La tierra de los dioses (el fondo en su propio lienzo, el castillo, los objetos y los ángeles).
+- `src/sky-beasts.js`: los animales del cielo (caballos alados, ciervos, fénix, Chansín y Licon) y las alas de plumas de los ángeles, con lo que hace cada animal cuando está quieto.
 - `src/ui-sky.js`: el botón para montar al Licon.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
 - `src/ui-extras.js`: la mesa de truco, el medallero, la página del compañero en la ficha, la guardería y la puerta del trono.
@@ -838,7 +839,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 329 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 330 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 197 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 

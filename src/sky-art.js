@@ -530,14 +530,8 @@ Z.drawExtraObject = function (c, o, time) {
 };
 
 /* ---------- Los ángeles ---------- */
-function wings(c, x, y, s, time, phase = 0, col = ['#ffffff', '#e4e8f2', '#c9d0e2']) {
- const flap = Math.round(Math.sin(time * 2.2 + phase) * 2 * s);
- for (const f of [-1, 1]) {
-  POLY(c, [[x + f * 3 * s, y - 20 * s], [x + f * 16 * s, y - 30 * s - flap], [x + f * 20 * s, y - 22 * s - flap], [x + f * 16 * s, y - 12 * s], [x + f * 4 * s, y - 10 * s]], col[2]);
-  POLY(c, [[x + f * 3 * s, y - 20 * s], [x + f * 15 * s, y - 29 * s - flap], [x + f * 18 * s, y - 22 * s - flap], [x + f * 13 * s, y - 15 * s], [x + f * 4 * s, y - 13 * s]], col[0]);
-  for (let k = 0; k < 3; k++) R(c, x + f * (8 + k * 3) * s - (f < 0 ? 2 * s : 0), y - (15 + k * 2) * s - flap * .5, 2 * s, 1, col[1]);
- }
-}
+// Las alas de plumas (con su contorno) se dibujan en sky-beasts.js.
+const wings = (c, x, y, s, time, phase, gold, dir) => Z.drawAngelWings(c, x, y, s, time, phase, gold, dir);
 function halo(c, x, y, time) { const bob = Math.round(Math.sin(time * 2) * 1); R(c, x - 5, y + bob, 10, 1, GOLD.base); R(c, x - 6, y + 1 + bob, 1, 1, GOLD.base); R(c, x + 5, y + 1 + bob, 1, 1, GOLD.base); R(c, x - 5, y + 2 + bob, 10, 1, GOLD.dark); R(c, x - 3, y + bob, 4, 1, GOLD.light); }
 function taskProp(c, n, time) {
  const f = n.dir === 'left' ? -1 : 1, x = Math.round(n.x), y = Math.round(n.y);
@@ -554,14 +548,17 @@ const NPC_DRAW = n => ({...n, kind: undefined});
 function angel(c, n, time) {
  if (n.guardian) return guardian(c, n, time);
  const x = Math.round(n.x), y = Math.round(n.y), seed = (n.homeX || 0) * .01;
- D().sprite(c, '#1b2321', false, () => wings(c, x, y, 1, time, seed));
+ // De espaldas, las alas quedan delante del cuerpo.
+ const back = n.dir === 'up', draw = () => wings(c, x, y, 1, time, seed, false, n.dir);
+ if (!back) draw();
  Z.drawNpc(c, NPC_DRAW(n), time);
+ if (back) draw();
  halo(c, x, y - 30, time + seed);
  if (n.task) taskProp(c, n, time);
 }
 function guardian(c, n, time) {
  const x = Math.round(n.x), y = Math.round(n.y), S = 1.4, before = Px.scale, f = n.dir === 'left' ? -1 : 1;
- D().sprite(c, '#1b2321', false, () => wings(c, x, y, S, time, n.homeX || 0, ['#ffffff', '#f2e6c4', '#d9c79a']));
+ wings(c, x, y, S, time, n.homeX || 0, true, n.dir === 'up' ? 'down' : n.dir);
  Px.scale = before * S; Z.drawNpc(c, NPC_DRAW(n), time); Px.scale = before;
  // Armadura dorada, casco y lanza (encima del dibujo de siempre, a la misma escala).
  c.save(); c.translate(x, y); Px.scale = before * S;
@@ -573,190 +570,10 @@ function guardian(c, n, time) {
 }
 
 /* ---------- Los animales ---------- */
-const PEGASUS = {white: {coat: '#f6f4ee', shade: '#d6d2c6', light: '#ffffff', mane: '#c9b6f2'}, cream: {coat: '#f2e2c0', shade: '#d4bf92', light: '#fff4dc', mane: '#f2a6c8'}, silver: {coat: '#dfe4ec', shade: '#b8c0cc', light: '#f6f8fb', mane: '#8fb0f0'}};
-function pegasus(c, n, time) {
- const coat = PEGASUS[n.coat] || PEGASUS.white, x = Math.round(n.x), y = Math.round(n.y), flap = Math.sin(time * (n.moving ? 6 : 1.6) + (n.homeX || 0));
- // Ala de plumas: cobertoras arriba y cinco plumas largas que se abren en abanico hacia atrás.
- const wing = (col, dx) => { c.save(); c.translate(x, y); if (n.faceLeft) c.scale(-1, 1); const up = Math.round(flap * 5), sx = -4 + dx, sy = -27;
-  for (let i = 0; i < 5; i++) {
-   const a = -Math.PI / 2 - .55 - i * .2 - flap * .1, len = 22 - i * 1.5, ex = sx - 8 + Math.cos(a) * len, ey = sy - 10 - up + Math.sin(a) * len * .9;
-   POLY(c, [[sx - 6, sy - 8 - up * .5], [ex - 2, ey + 1], [ex, ey - 1], [ex + 3, ey + 2], [sx - 2, sy - 4]], i % 2 ? col[0] : col[1]);
-   LINE(c, sx - 5, sy - 7 - up * .5, ex, ey, col[2]);
-  }
-  POLY(c, [[sx + 2, sy], [sx - 4, sy - 12 - up * .6], [sx - 14, sy - 16 - up], [sx - 16, sy - 8 - up * .5], [sx - 6, sy + 2]], col[1]);
-  for (let k = 0; k < 3; k++) R(c, sx - 12 + k * 4, sy - 10 - up * .7 + k * 2, 4, 1, col[0]);
-  c.restore(); };
- D().sprite(c, '#2a2a3a', false, () => wing([coat.shade, coat.coat, coat.shade], 4));
- Z.drawNpc(c, {...n, kind: 'horse', coat}, time);
- D().sprite(c, '#2a2a3a', false, () => wing([coat.coat, coat.light, coat.shade], 0));
-}
-function deer(c, n, time) {
- const x = Math.round(n.x), y = Math.round(n.y), seed = n.homeX || 0, step = n.moving ? Math.round(Math.sin(time * 9 + seed) * 2) : 0, cols = n.variant ? CRYSTAL[1] : CRYSTAL[0], glow = Math.sin(time * 2 + seed) > .6;
- c.save(); c.translate(x, y); D().shadow(c, 0, 0, 22, 5);
- D().sprite(c, '#2a2a3a', false, () => {
-  if (n.faceLeft) c.scale(-1, 1);
-  const body = '#f2ecf8', shade = '#cfc4e2';
-  for (const [lx, d] of [[-8, step], [5, -step]]) R(c, lx + d, -10, 2, 10, shade);
-  R(c, -11, -19, 22, 10, body); R(c, -11, -11, 22, 2, shade); R(c, -12, -18, 2, 4, '#ffffff');
-  for (const [lx, d] of [[-10, -step], [7, step]]) R(c, lx + d, -10, 2, 10, body);
-  POLY(c, [[6, -18], [10, -28], [14, -26], [11, -16]], body); R(c, 9, -31, 8, 6, body); R(c, 15, -28, 3, 3, body); R(c, 13, -29, 1, 1, '#4a3a7a'); R(c, 8, -33, 2, 3, shade);
-  POLY(c, [[10, -31], [8, -40], [6, -46], [9, -41], [11, -34]], cols[0]); POLY(c, [[13, -31], [15, -41], [19, -46], [16, -40], [14, -33]], cols[0]);
-  R(c, 7, -43, 1, 3, cols[2]); R(c, 17, -43, 1, 3, cols[2]);
-  for (const [px, py] of [[-6, -17], [-1, -15], [4, -18]]) R(c, px, py, 2, 2, cols[2]);
- });
- if (glow) Px.glow(c, n.faceLeft ? -12 : 12, -40, 10, cols[2], .4);
- c.restore();
-}
-function phoenix(c, n, time) {
- const x = Math.round(n.x), y = Math.round(n.y), seed = n.homeX || 0, hop = n.moving ? Math.abs(Math.round(Math.sin(time * 12 + seed) * 3)) : 0, fl = Math.sin(time * 14 + seed) > 0 ? 1 : 0;
- c.save(); c.translate(x, y); D().shadow(c, 0, 0, 10, 3);
- D().sprite(c, '#3a1a10', false, () => {
-  if (n.faceLeft) c.scale(-1, 1); c.translate(0, -hop);
-  POLY(c, [[-4, -6], [-11, -9 - fl], [-12, -4], [-8, -3]], '#ff8a3a'); R(c, -12, -10 - fl, 2, 3, '#ffd060');
-  R(c, -4, -9, 8, 6, '#e8502a'); R(c, -3, -9, 6, 2, '#ff8a3a'); R(c, -2, -5, 4, 2, '#ffd060');
-  R(c, 2, -13, 5, 5, '#ff6a32'); R(c, 7, -11, 2, 1, '#ffd060'); R(c, 4, -12, 1, 1, '#2a1410'); R(c, 3, -16, 1, 3, '#ffd060'); R(c, 5, -15, 1, 2, '#ff8a3a');
-  R(c, -2, -3, 1, 3, '#d9a03f'); R(c, 1, -3, 1, 3, '#d9a03f');
- });
- Px.glow(c, 0, -8, 10, '#ffb347', .3);
- c.restore();
-}
-
-/* ---------- Chansín ---------- */
-// Una bestia grandota y peluda, encorvada, con alas de plumas tornasoladas (violeta y turquesa) plegadas en el lomo.
-const CHANSIN = {brown: ['#c2a080', '#94765a', '#e2c8a6', '#5e4636'], cream: ['#eedcbc', '#c8b08a', '#fff4de', '#8a7458'], snow: ['#f2f2f6', '#cdd2de', '#ffffff', '#8e94a6'], rose: ['#f2d0dc', '#d2a6b8', '#fff0f6', '#9a7484']};
+// Caballos alados, ciervos, fénix, chansines y Licons se dibujan en sky-beasts.js.
+Z.NPC_ART = Object.assign(Z.NPC_ART || {}, {angel});
+Z.drawSkyCloud = cloud;
 const CH_WING = ['#5a3aa8', '#2aa8a0', '#a88ae8', '#2a1e5a', '#86eadc'];
-// Un ala de plumas: abanico de plumas largas que nacen del hombro. Plegada apunta para atrás; abierta, para arriba.
-function chWing(c, sx, sy, open, flap, far) {
- const n = 6;
- for (let i = 0; i < n; i++) {
-  const k = i / (n - 1), a = open ? -Math.PI / 2 - 1.1 + k * 1.15 - flap * .12 : Math.PI - .15 + k * 1.15 + flap * .04, len = (open ? 19 : 17) + Math.sin(k * Math.PI) * 6;
-  const dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx, col = far ? (i % 2 ? '#3e2a80' : '#1e7a76') : (i % 2 ? CH_WING[0] : CH_WING[1]);
-  const m = [sx + dx * len * .55, sy + dy * len * .55], tip = [sx + dx * len, sy + dy * len];
-  POLY(c, [[sx + px * 1.5, sy + py * 1.5], [m[0] + px * 2.6, m[1] + py * 2.6], tip, [m[0] - px * 2.6, m[1] - py * 2.6], [sx - px * 1.5, sy - py * 1.5]], col);
-  if (!far) { LINE(c, sx + dx * 3, sy + dy * 3, tip[0] - dx * 2, tip[1] - dy * 2, i % 2 ? CH_WING[2] : CH_WING[4]); R(c, tip[0] - 1, tip[1] - 1, 2, 2, CH_WING[3]); }
- }
- // Plumas cortas del hombro.
- OVAL(c, sx - (open ? 1 : 4), sy - (open ? 4 : 0), 5, 4, far ? '#3e2a80' : CH_WING[0]); if (!far) { R(c, sx - 6, sy - 2, 3, 1, CH_WING[2]); R(c, sx - 3, sy - 4, 3, 1, CH_WING[4]); }
-}
-function chansinBody(c, n, time, coat, opts = {}) {
- const A = CHANSIN[coat] || CHANSIN.brown, seed = n.homeX || 0, step = n.moving ? Math.round(Math.sin(time * 10 + seed) * 1.5) : 0, dance = opts.dance, bounce = dance ? Math.abs(Math.round(Math.sin(time * 10) * 4)) : n.moving ? Math.abs(Math.round(Math.sin(time * 10 + seed))) : 0;
- const open = dance || opts.lunge, flap = Math.sin(time * (open ? 14 : 2) + seed), breath = Math.round(Math.sin(time * 1.6 + seed) * .6), lunge = opts.lunge ? 3 : 0;
- c.save(); c.translate(Math.round(n.x), Math.round(n.y)); D().shadow(c, 0, 0, 30, 6);
- D().sprite(c, '#2a1e1a', false, () => {
-  if (!!n.faceLeft !== !!(dance && Math.sin(time * 5) > 0)) c.scale(-1, 1);
-  c.translate(lunge, -bounce);
-  // Ala de atrás y patas de atrás.
-  chWing(c, 0, -22 + breath, open, flap, true);
-  for (const [lx, d] of [[-10, step], [4, -step]]) { R(c, lx + d, -6, 6, 6, A[3]); R(c, lx + d, -1, 6, 1, '#2a1e18'); }
-  // El cuerpo: una bola de pelo grande con mechones.
-  OVAL(c, 0, -14 + breath, 16, 12, A[3]); OVAL(c, 0, -14 + breath, 15, 11, A[1]); OVAL(c, -1, -16 + breath, 13, 9, A[0]);
-  OVAL(c, -4, -20 + breath, 8, 4, A[2]);
-  for (let k = -13; k <= 12; k += 3) POLY(c, [[k, -6], [k + 3, -6], [k + 1 + (k % 2 ? 1 : 0), -2 - (Math.abs(k) % 2)]], A[1]);
-  for (let k = 0; k < 14; k++) { const fx = -12 + hash(seed, k) * 22, fy = -24 + hash(k, seed) * 16 + breath; R(c, fx, fy, 1, 3, k % 3 ? A[1] : A[2]); }
-  // Patas de adelante, cortas y con garritas.
-  for (const [lx, d] of [[-6, -step], [7, step]]) { R(c, lx + d, -7, 6, 7, A[1]); R(c, lx + d, -7, 2, 6, A[0]); for (let q = 0; q < 3; q++) R(c, lx + d + q * 2, 0, 1, 1, '#2a1e18'); }
-  // Cabeza gacha adelante: hocico claro, ojos tranquilos, orejitas y nariz.
-  OVAL(c, 12, -15 + breath, 8, 7, A[3]); OVAL(c, 12, -15 + breath, 7, 6, A[0]); OVAL(c, 15, -12 + breath, 4, 3, A[2]);
-  R(c, 8, -22 + breath, 3, 3, A[1]); R(c, 15, -22 + breath, 3, 3, A[1]); R(c, 9, -21 + breath, 1, 1, '#d89aa8'); R(c, 16, -21 + breath, 1, 1, '#d89aa8');
-  const blink = ((time + seed * .01) % 3.6) < .14 || (dance && Math.sin(time * 5) > .3);
-  R(c, 10, -17 + breath, 3, 1, A[3]); R(c, 15, -17 + breath, 2, 1, A[3]);
-  if (!blink) { R(c, 10, -16 + breath, 2, 2, '#1e1410'); R(c, 15, -16 + breath, 2, 2, '#1e1410'); R(c, 10, -16 + breath, 1, 1, '#ffffff'); R(c, 15, -16 + breath, 1, 1, '#ffffff'); }
-  R(c, 17, -13 + breath, 3, 2, '#3a2620'); R(c, 18, -13 + breath, 1, 1, '#7a5a50'); R(c, 15, -10 + breath, 3, 1, A[3]);
-  // Ala de adelante, sobre el lomo.
-  chWing(c, 2, -21 + breath, open, flap, false);
- });
- c.restore();
-}
-Z.NPC_ART = Object.assign(Z.NPC_ART || {}, {angel, pegasus, crystaldeer: deer, phoenixling: phoenix, chansin: (c, n, time) => chansinBody(c, n, time, n.coat)});
-
-/* ---------- Licon ---------- */
-// Un dragón con cara de pterodáctilo: pico largo, cresta para atrás, alas de membrana con las puntas de color y cola larga.
-const LICON = {orange: {body: '#d8642a', shade: '#9a3a1a', light: '#f49a50', belly: '#f6c27a', crest: '#3a6ad8', crestLight: '#8fc0ff', wing: '#e8843c', web: '#a8441e', dark: '#5a2010'},
- blue: {body: '#4a7ad0', shade: '#2a4a98', light: '#86aef0', belly: '#cfe4ff', crest: '#f2a63a', crestLight: '#ffe08a', wing: '#6a94e0', web: '#2e5aa8', dark: '#1a2a58'}};
-function liconBody(c, n, time, A, opts = {}) {
- const seed = n.homeX || 0, step = n.moving ? Math.round(Math.sin(time * 7 + seed) * 3) : 0, breath = Math.round(Math.sin(time * 1.8 + seed));
- const fly = opts.fly, open = fly || opts.spread, flap = fly ? Math.sin(time * 9 + seed) : Math.sin(time * 1.2 + seed) * .3, mouth = opts.beam ? 3 : 0, claw = opts.claw ? 5 : 0;
- const lift = fly ? -6 : 0;
- // Un ala: hueso del brazo hasta la muñeca, un dedo largo hasta la punta y la membrana hasta la cadera.
- const wing = (dx, near) => {
-  const up = Math.round(flap * 12), S = [6 + dx, -32 + lift];
-  const W = open ? [-4 + dx, -64 - up + lift] : [-2 + dx, -54 + breath + lift], T1 = open ? [-50 + dx, -60 - up * 1.2 + lift] : [-28 + dx, -44 + breath + lift];
-  const T2 = open ? [-42 + dx, -38 - up * .5 + lift] : [-26 + dx, -28 + lift], H = [-10 + dx, -22 + lift];
-  const mem = near ? A.wing : A.web, bone = near ? A.body : A.shade;
-  POLY(c, [S, W, T1, [(T1[0] + T2[0]) / 2 + 3, (T1[1] + T2[1]) / 2 + 2], T2, [(T2[0] + H[0]) / 2, (T2[1] + H[1]) / 2 + 3], H], mem);
-  if (near) {
-   // Venas y el borde de atrás más oscuro, con las manchas de color de las puntas.
-   for (const t of [T1, T2, [(T2[0] + H[0]) / 2, (T2[1] + H[1]) / 2]]) LINE(c, W[0], W[1], t[0], t[1], A.web);
-   LINE(c, T1[0], T1[1], T2[0], T2[1], A.web); LINE(c, T2[0], T2[1], H[0], H[1], A.web);
-   for (let k = 0; k < 4; k++) { const t = k / 4, x = T1[0] + (T2[0] - T1[0]) * t, y = T1[1] + (T2[1] - T1[1]) * t; R(c, x + 2, y - 1, 3, 2, A.crest); R(c, x + 2, y - 1, 1, 1, A.crestLight); }
-   R(c, T1[0], T1[1] - 1, 3, 3, A.crest);
-  }
-  LINE(c, S[0], S[1], W[0], W[1], bone, 3); LINE(c, W[0], W[1], T1[0], T1[1], bone, 2);
-  R(c, W[0] - 1, W[1] - 2, 3, 3, A.light); POLY(c, [[W[0] + 1, W[1]], [W[0] + 4, W[1] + 3], [W[0] + 1, W[1] + 2]], '#f2ede2');
- };
- wing(8, false);
- // Cola larga que se afina, con la punta en rombo.
- const tail = [[-6, -22], [-16, -20], [-26, -15 + breath], [-36, -10 + breath], [-46, -9 + breath * 2]];
- for (let k = 0; k < tail.length - 1; k++) LINE(c, tail[k][0], tail[k][1] + lift, tail[k + 1][0], tail[k + 1][1] + lift, k > 1 ? A.body : A.shade, 6 - k);
- for (let k = 0; k < tail.length - 1; k++) LINE(c, tail[k][0], tail[k][1] - 1 + lift, tail[k + 1][0], tail[k + 1][1] - 1 + lift, A.light, 1);
- const tp = tail[tail.length - 1]; POLY(c, [[tp[0] + 2, tp[1] + lift], [tp[0] - 4, tp[1] - 4 + lift], [tp[0] - 9, tp[1] + lift], [tp[0] - 4, tp[1] + 4 + lift]], A.crest);
- // Patas: muslo, canilla y pie con garras (de pie). Volando, recogidas.
- const leg = (dx, d, col) => {
-  if (fly) { LINE(c, dx, -22 + lift, dx - 8, -14 + lift, col, 4); LINE(c, dx - 8, -14 + lift, dx - 14, -12 + lift, col, 2); return; }
-  LINE(c, dx, -24, dx + 5 + d, -12, col, 5); LINE(c, dx + 5 + d, -12, dx + 1 + d, -3, col, 3);
-  R(c, dx - 2 + d, -2, 8, 2, A.dark); for (let q = 0; q < 3; q++) R(c, dx + 4 + d + q, -1, 1, 1, '#f2ede2');
- };
- leg(-6, -step, A.shade);
- // Cuerpo, con la panza clara y púas en el lomo.
- OVAL(c, 0, -27 + lift, 13, 9, A.body); OVAL(c, 4, -23 + lift, 9, 5, A.belly); OVAL(c, -3, -32 + lift, 8, 3, A.light);
- for (let k = 0; k < 4; k++) POLY(c, [[-10 + k * 5, -34 + lift], [-8 + k * 5, -38 + lift], [-6 + k * 5, -34 + lift]], A.crest);
- leg(2, step, A.body);
- // Cuello largo y curvo.
- LINE(c, 8, -30 + lift, 12, -40 + lift + breath, A.body, 6); LINE(c, 12, -40 + lift + breath, 16, -46 + lift + breath, A.body, 5); LINE(c, 13, -30 + lift, 17, -42 + lift + breath, A.belly, 2);
- // Cabeza: cráneo, pico largo (abierto si tira el rayo), ojo y la cresta azul para atrás.
- const hy = lift + breath;
- OVAL(c, 18, -48 + hy, 6, 5, A.body);
- POLY(c, [[20, -52 + hy], [38, -48 + hy - mouth * .3], [39, -46 + hy], [22, -45 + hy]], A.body); R(c, 22, -51 + hy, 10, 1, A.light);
- POLY(c, [[21, -45 + hy], [36, -45 + hy + mouth], [22, -42 + hy]], A.shade);
- if (mouth) { for (let k = 0; k < 4; k++) R(c, 24 + k * 3, -45 + hy, 1, 1, '#fff6e0'); R(c, 36, -46 + hy, 4, 2, '#fff8d0'); Px.glow(c, 38, -46 + hy, 12, '#fff0a8', .7); }
- R(c, 19, -50 + hy, 3, 2, '#fff6c0'); R(c, 20, -50 + hy, 1, 2, '#1e1410'); R(c, 18, -52 + hy, 5, 1, A.shade); R(c, 35, -48 + hy, 1, 1, A.dark);
- POLY(c, [[17, -50 + hy], [-2, -54 + hy], [8, -55 + hy], [-4, -62 + hy], [10, -58 + hy], [4, -67 + hy], [20, -53 + hy]], A.crest);
- LINE(c, 16, -53 + hy, 0, -61 + hy, A.crestLight); LINE(c, 16, -52 + hy, 2, -54 + hy, A.crestLight);
- // Ala de adelante y, si ataca de cerca, el zarpazo.
- wing(0, true);
- if (claw) { LINE(c, 12, -26 + lift, 24 + claw, -32 + lift, A.body, 3); for (let k = 0; k < 3; k++) LINE(c, 24 + claw, -32 + lift, 29 + claw + k, -36 + k * 3 + lift, '#f2ede2'); }
-}
-function liconDraw(c, n, time, A, opts = {}) {
- c.save(); c.translate(Math.round(n.x), Math.round(n.y)); if (!opts.fly) D().shadow(c, 0, 0, 40, 8);
- const before = Px.scale; if (opts.scale) Px.scale = before * opts.scale;
- D().sprite(c, '#1e1626', false, () => { if (n.faceLeft) c.scale(-1, 1); liconBody(c, n, time, A, opts); });
- Px.scale = before; c.restore();
-}
-Z.NPC_ART.licon = (c, n, time) => liconDraw(c, n, time, LICON.blue, {spread: Math.sin(time * .4 + (n.homeX || 0)) > .9});
-Z.drawLicon = (c, n, time, orange, opts) => liconDraw(c, n, time, orange ? LICON.orange : LICON.blue, opts);
-
-/* ---------- Mascotas ---------- */
-Z.PET_ART.chansin = (c, n, time, opts = {}) => {
- const g = game(), follower = !n.pet && !n.kennel && g && g.pet && g.pet.id === 'chansin';
- chansinBody(c, n, time, 'brown', {...opts, dance: follower && g.pet.dance > 0, lunge: opts.lunge});
- if (n.wild && !(g && g.ownsPet('chansin'))) { const bob = Math.round(Math.sin(time * 3) * 1); cloud(c, n.x + 14, n.y - 28 + bob, 4, 2); }
-};
-Z.PET_ART.licon = (c, n, time, opts = {}) => {
- const g = game(), follower = !n.pet && !n.kennel;
- if (follower && g && g.player && g.player.riding) return;
- const pet = follower && g && g.pet, beam = opts.lunge && pet && Z.PETS.licon.range;
- liconDraw(c, n, time, LICON.orange, {beam, claw: opts.lunge && !beam, spread: n.wild && Math.sin(time * .5) > .8, scale: n.kennel ? .75 : 0});
-};
-// En los retratos (guardería, bolsa) el Licon es muy grande: se achica.
-const basePortrait = Z.drawPetPortrait;
-Z.drawPetPortrait = function (canvas, id) {
- if (id !== 'licon') return basePortrait.apply(this, arguments);
- const c = canvas.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, canvas.width, canvas.height);
- const s = Math.max(1, Math.floor(Math.min(canvas.width / 30, canvas.height / 34))), before = Px.scale;
- c.save(); c.translate(Math.round(canvas.width / 2 - 2 * s), canvas.height - 3 * s); Px.scale = s * .42;
- D().sprite(c, '#1e1626', false, () => liconBody(c, {x: 0, y: 0, homeX: 0}, 0, LICON.orange, {}));
- Px.scale = before; c.restore();
-};
 
 /* ---------- Ataques, vuelos y montura ---------- */
 function bolt(c, x0, y0, x1, y1, seed, width, cols) {
@@ -792,12 +609,12 @@ Z.extraRenderables = function (g, visible, time) {
  for (const b of g.skyBolts || []) list.push({y: Math.max(b.y0, b.y1) + 40, kind: 'custom', draw: c => { const k = b.t / b.life; c.save(); c.globalAlpha = 1 - k * .6; bolt(c, b.x0, b.y0, b.x1, b.y1, b.seed + Math.floor(k * 5), 2, ['#6ab8ff', '#f2faff']); Px.glow(c, b.x1, b.y1, 22, '#bfe6ff', .7 * (1 - k)); c.restore(); }});
  for (const f of g.liconFlights || []) {
   const k = f.t / 2.6, x = f.x + f.dx * k * 260, y = f.y - k * 220 - Math.sin(k * Math.PI) * 30;
-  list.push({y: f.y + 200, kind: 'custom', draw: (c, t) => { c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, k - .6) * 2.5); liconDraw(c, {x, y, homeX: f.x, faceLeft: f.dx < 0}, t, f.orange ? LICON.orange : LICON.blue, {fly: true}); c.restore(); }});
+  list.push({y: f.y + 200, kind: 'custom', draw: (c, t) => { c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, k - .6) * 2.5); Z.drawLicon(c, {x, y, homeX: f.x, faceLeft: f.dx < 0}, t, f.orange, {fly: true}); c.restore(); }});
  }
  // Montado: el Licon va abajo y el jugador, sentado arriba.
  if (p && p.riding && g.pet && g.pet.id === 'licon' && visible(p.x, p.y, 80)) {
   const face = p.dir === 'left' ? true : p.dir === 'right' ? false : !!g.rideFaceLeft; g.rideFaceLeft = face;
-  list.push({y: p.y - .02, kind: 'custom', draw: (c, t) => { liconDraw(c, {x: p.x, y: p.y, homeX: 0, moving: p.moving, faceLeft: face}, t, LICON.orange, {}); c.save(); c.translate(face ? 3 : -3, -RIDE.lift); }});
+  list.push({y: p.y - .02, kind: 'custom', draw: (c, t) => { Z.drawLicon(c, {x: p.x, y: p.y, homeX: 0, moving: p.moving, faceLeft: face}, t, true, {}); c.save(); c.translate(face ? 3 : -3, -RIDE.lift); }});
   list.push({y: p.y + .02, kind: 'custom', draw: c => { c.restore(); }});
  }
  return list;

@@ -2303,6 +2303,20 @@
       ok(game.world.objects.some(o => o.type === 'kfence' && o.plate === 'chansin') && game.world.objects.some(o => o.type === 'kfence' && o.plate === 'licon'));
       equal(Z.KENNEL.pens.licon.y, Z.KENNEL.pens.chansin.y);
     });
+    test('v2.78: the sky animals sleep without wandering off, wake up when petted, and draw in every pose', () => {
+      fixture('gero', true); game.cutscene = null; const pose = Z.skyAnimalPose;
+      const deer = game.world.npcs.find(n => n.kind === 'crystaldeer'); ok(deer, 'there is a crystal deer');
+      Object.assign(deer, {mood: {pose: 'sleep', t: 10, len: 10}, wait: 3, moving: false, targetX: deer.x + 40, targetY: deer.y}); const x = deer.x;
+      advance(6); equal(pose(deer), 'sleep'); equal(deer.x, x, 'it does not walk away in its sleep');
+      game.talkTo(deer); game.cutscene = null; equal(pose(deer), 'pet', 'petting wakes it up'); advance(3); ok(pose(deer) !== 'pet' && pose(deer) !== 'sleep');
+      ok(game.world.npcs.filter(n => n.mood).length >= 15, 'every sky animal picks something to do');
+      const c = document.createElement('canvas').getContext('2d');
+      for (const kind of ['pegasus', 'crystaldeer', 'phoenixling', 'chansin', 'licon']) for (const p of ['idle', 'walk', 'graze', 'pet', 'rear', 'fly', 'wings', 'leap', 'peck', 'flutter', 'sniff', 'sleep'])
+        for (const faceLeft of [false, true]) Z.NPC_ART[kind](c, {x: 60, y: 90, homeX: 3, coat: kind === 'chansin' ? 'rose' : 'cream', variant: 1, pose: p, moving: p === 'walk', faceLeft}, 1.3);
+      for (const o of [{dance: true}, {lunge: true}, {}]) Z.PET_ART.chansin(c, {x: 40, y: 60, kennel: !o.dance}, 1, o);
+      for (const o of [{fly: true}, {beam: true}, {claw: true}, {spread: true}]) Z.drawLicon(c, {x: 60, y: 90}, 1, true, o);
+      for (const dir of ['down', 'left', 'right', 'up']) Z.drawAngelWings(c, 30, 40, dir === 'up' ? 1.4 : 1, 1, 0, dir === 'up', dir);
+    });
     test('v2.73: an old save loads with the meadow and the cliff as new, on foot and without a cooldown', () => {
       fixture('gero', true); const old = JSON.parse(JSON.stringify(game.snapshot())); delete old.player.petProgress.chansin; delete old.player.petProgress.licon; delete old.player.mountCd; delete old.player.riding;
       game.restore(old, 1); equal(game.skyData().chansin.clouds, 0); equal(game.skyData().licon.stone, false); equal(game.liconsAway(), 0); equal(game.player.riding, false); equal(game.mountWait(), 0);

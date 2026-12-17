@@ -8,6 +8,14 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.78 — 2026-12-17
+* Feature
+    - **Los animales de La tierra de los dioses hacen cosas cuando están quietos:** pastan, picotean, estiran las alas, se encabritan, saltan o se echan a dormir un rato (con zetas y todo). Si los acariciás, se despiertan y ponen cara de contentos.
+* Change
+    - **Animales del cielo redibujados:** los caballos alados tienen crin y cola largas de colores, alas de plumas con las puntas de color y patas que se doblan al caminar; los ciervos de cristal son violetas, con el lomo estrellado y cuernos que brillan de turquesa a rosa; los fenicitos tienen cola y copete de llamas.
+    - **El Chansín y el Licon, más lindos:** el Chansín tiene más pelo y alas de plumas tornasoladas, que brillan de verde cuando baila; al Licon se le ve el cuello y el ala plegada, con los dedos de la membrana marcados.
+    - **Las alas de los ángeles son de plumas:** de frente se abren a los dos lados, de perfil van para atrás y de espaldas quedan delante del cuerpo.
+
 ## v2.77 — 2026-12-16
 * Change
     - **El castillo de los dioses es enorme:** un torreón con un rosetón de vitral y un gran arco dorado sobre la puerta, torres gigantes que siguen para arriba hasta perderse, estandartes violetas, enredaderas y una muralla larga. Nunca entra entero en la pantalla.
@@ -117,8 +125,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - **Final (por ahora):** la primera vez que cruzás el portal de Zak, caés en la aldea y descubrís que no volviste a casa. Zak se ríe: «¿Creíste que ibas a volver? Esta es tu nueva dimensión. ¡Disfrutala!». Después, la historia queda en «Continuará…» y se sigue jugando como siempre.
 * Change
     - Las partidas guardadas arrancan en el capítulo que les toca según lo que ya hicieron. Quien ya había vencido a Zak ve el final la próxima vez que cruce su portal.
-
-## v2.63 — 2026-12-03
-* Change
-    - **Onda eléctrica (encantamiento de Rayo):** empuja el doble de lejos (120 en vez de 55), y al final de la onda los enemigos quedan quietos 0,8 s.
-    - Ahora también empuja y deja quietos a los jefes. Zak sentado en el trono queda aturdido sin moverse del trono, y un jefe con escudo o en un momento invulnerable no se mueve.
