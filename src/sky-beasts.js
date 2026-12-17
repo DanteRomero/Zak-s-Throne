@@ -622,7 +622,7 @@ function liconRider(c, p, time, face, fly, drawChar) {
  const layer = part => { c.save(); c.translate(x, y); D().sprite(c, '#1e1626', false, () => { if (face) c.scale(-1, 1); C = c; const Y = v => v + (out.y || 0); if (part === 'front') saddle(Y, true); liconBody(c, n, time, A, {fly, ride: true, part, out}); if (part === 'back') saddle(v => v + (out.y || 0), false); }); c.restore(); };
  C = c; c.save(); c.translate(x, y); D().shadow(c, 0, 0, fly ? 30 : 40, fly ? 6 : 8); c.restore();
  layer('back');
- drawChar(c, {...p, x: x + f * SEAT.x, y: y + (out.y || 0) + SEAT.y, moving: false, walk: 0, roll: 0, dir: face ? 'left' : 'right', noShadow: true}, time);
+ drawChar(c, {...p, x: x + f * SEAT.x, y: y + (out.y || 0) + SEAT.y, moving: false, walk: 0, roll: 0, dir: face ? 'left' : 'right', noShadow: true, noAttackFx: true}, time);
  layer('front');
 }
 Z.drawLiconRider = liconRider;

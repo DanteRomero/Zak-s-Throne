@@ -8,6 +8,10 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.83 — 2026-12-17
+* Fix
+    - **Atacar montado en el Licon:** el tajo del arma se dibuja desde el mismo lugar que el área de ataque y el daño, en vez de salir desde el jinete, más arriba y corrido.
+
 ## v2.82 — 2026-12-17
 * Change
     - **Montar al Licon, redibujado:** el jinete va sentado en una montura sobre el lomo, quieto (sin la animación de caminar), y el Licon y el jinete se dibujan juntos, como un solo personaje.
@@ -111,7 +115,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Change
     - **Los faroles iluminan de verdad:** de noche abren un círculo de luz cálida que deja ver el piso, los vecinos y las casas que tienen alrededor, con un borde tramado en pixel art y un leve temblor de llama. Antes solo se veía un destello encima de la oscuridad.
     - También iluminan dentro de la Cueva del Eco.
-
-## v2.68 — 2026-12-08
-* Fix
-    - **Los regalos de Navidad y los huevos de Pascua ya no aparecen fuera del mapa:** algunos caían arriba del muro del cementerio, donde no se llega. Ahora solo aparecen adentro de las zonas donde se camina, lejos de los bordes.

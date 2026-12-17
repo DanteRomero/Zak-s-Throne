@@ -642,7 +642,8 @@
     const v = { side, back, frame, moving, attacking, weapon: portrait || gathering ? null : weaponId(player), blink, up: moving && frame % 2 ? -1 : breathing ? 1 : 0 };
     const flash = !portrait && (player.hitFlash || player.hurt) > 0 && Math.floor(time * 14) % 2 === 0;
     const rolling = !portrait && player.roll > 0, blade = v.weapon === "sword" || v.weapon === "elemental" || !!(Z.WEAPON_TYPES && Z.WEAPON_TYPES[v.weapon] && Z.WEAPON_TYPES[v.weapon].slash), behind = attacking && blade && ay < -.45;
-    if (behind) drawAttack(c, player, time);
+    // Montado, el tajo lo dibuja el que llama, desde los pies reales (donde se mide el daño).
+    if (behind && !player.noAttackFx) drawAttack(c, player, time);
     // Arriba de todo, la herramienta pasa por detrás de la cabeza.
     const toolBehind = gathering && toolPose(player.gather).lift > .6;
     if (toolBehind) drawTool(c, player, time);
@@ -683,7 +684,7 @@
     }
     if (!portrait && player.stunned > 0 && !(player.frozen > 0)) for (let k = 0; k < 3; k++) { const a = time * 5 + k * 2.1; pixelText(c, "✦", Math.cos(a) * 9, -31 + Math.sin(a) * 3, "#f2d16b", 7); }
     c.restore();
-    if (attacking && !behind) drawAttack(c, player, time);
+    if (attacking && !behind && !player.noAttackFx) drawAttack(c, player, time);
     if (gathering && !toolBehind) drawTool(c, player, time);
   }
   // Espíritu del bosque de Madre tierra: una lucecita de hojas que flota, con brotes y ojitos.
@@ -2890,6 +2891,8 @@
           const glow=!menu&&game.counterGlow>0?game.counterGlow/((Z.COUNTER&&Z.COUNTER.glow)||.6):0;
           if(glow>0)Px.glow(c,p.x,p.y-12,42,"#ffc93a",.9*glow);
           if(!(p.riding&&Z.drawRider&&Z.drawRider(c,p,time,drawCharacter)))drawCharacter(c,p,time);
+          // Montado, el jinete va más arriba: el tajo sale de los pies, igual que el área y el daño.
+          else if(p.attackAnim>0&&!(p.gather&&p.gather.tool))drawAttack(c,p,time);
           if(glow>0){c.save();c.globalCompositeOperation="lighter";Px.glow(c,p.x,p.y-12,26,"#ffe08a",.8*glow);c.restore();
             for(let k=0;k<6;k++){const a=k*Math.PI/3+time*5,r=14+(1-glow)*12;c.globalAlpha=glow;rect(c,Math.round(p.x+Math.cos(a)*r),Math.round(p.y-12+Math.sin(a)*r*.8),2,2,"#fff1b8");}c.globalAlpha=1;}
         }
