@@ -271,15 +271,31 @@ function petSheet(parent, wanted, show) {
  [['⚔', 'Daño por golpe', num(game.petDamage(id))], ['⏱', 'Golpe cada', num(def.every) + ' s'], ['✦', 'Especial cada', num(special) + ' s'], ['⌛', 'Efectos', '+' + Math.round((game.petFactor(id, 'effect') - 1) * 100) + '%'], [def.range ? '🎯' : '✋', 'Alcance', def.range ? 'de lejos' : 'cuerpo a cuerpo'], ['▲', 'Daño por nivel', '+' + num(L.damage * 100) + '%']]
   .forEach(([icon, label, value]) => { const tile = el('div', 'sheet-tile'); tile.append(el('span', 'sheet-tile-icon', icon), el('small', '', label), el('b', '', value)); tiles.append(tile); });
  parent.append(tiles);
- paragraph(parent, 'El daño sale de tu golpe con el arma que tenés en la mano. Al subir de nivel casi no pega más: lo que mejora son sus efectos.', 'hint sheet-hint');
+ paragraph(parent, 'El daño sale de tu golpe con el arma que tenés en la mano. Al subir de nivel casi no pega más: lo que mejora son sus efectos, hasta el nivel ' + L.stats + '.', 'hint sheet-hint');
  parent.append(el('h3', 'sheet-heading', 'Lo que sabe hacer'));
  const skills = el('div', 'traits sheet-traits pet'), skill = Zak.PET_SKILLS[id], learned = lv >= L.skillAt;
  const trait = (title, text, cls) => { const t = el('div', 'trait ' + cls); t.append(el('h3', '', title)); paragraph(t, text); skills.append(t); };
  trait('✦ Especial', def.detail, '');
  trait((learned ? '★ ' : '🔒 ') + skill.name + (learned ? '' : ' · nivel ' + L.skillAt), skill.detail, learned ? 'skill' : 'locked');
  parent.append(skills);
+ coatSection(parent, id, show);
  if (p.pet !== id) paragraph(parent, 'Está en La guardería: para salir con él, hablá con Doña Herminia.', 'hint');
  if (p.carrying === 'snake') paragraph(parent, '🐍 Llevás a la viborita en brazos: llevala con Doña Herminia, en La guardería.', 'hint shop-message');
+}
+// Colores de pelaje: se desbloquean del nivel 12 al 30. Los bloqueados se ven apagados, con el nivel que piden.
+function coatSection(parent, id, show) {
+ if (!game.petCoats) return;
+ const L = Zak.PET_LEVELS, lv = game.petLevel(id), grid = el('div', 'pet-coats');
+ parent.append(el('h3', 'sheet-heading', 'Colores'));
+ for (const coat of game.petCoats(id)) {
+  const b = button('', () => { const r = game.setPetCoat(id, coat.id); toast(r.message, !r.ok); if (r.ok) { updateHud(true); show(id); } }, 'pet-coat' + (coat.selected ? ' selected' : '') + (coat.unlocked ? '' : ' locked'));
+  const c = canvasOf(120, 136, 'pet-coat-portrait'); Zak.drawPetPortrait(c, id, coat.id);
+  b.append(c, el('span', 'pet-coat-name', coat.name), el('small', '', coat.selected ? '✦ Puesto' : coat.unlocked ? 'Elegir' : '🔒 Nivel ' + coat.level));
+  b.dataset.coat = coat.id; b.setAttribute('aria-pressed', String(coat.selected)); if (!coat.unlocked) b.setAttribute('aria-label', coat.name + ': se desbloquea en el nivel ' + coat.level);
+  grid.append(b);
+ }
+ parent.append(grid);
+ paragraph(parent, lv < L.stats ? 'Hasta el nivel ' + L.stats + ' se hace más fuerte. Después sigue subiendo hasta el ' + L.max + ' solo para desbloquear colores: uno cada dos niveles.' : lv < L.max ? 'Ya no se hace más fuerte, pero cada dos niveles desbloquea un color nuevo, hasta el ' + L.max + '.' : 'Desbloqueó todos los colores.', 'hint sheet-hint');
 }
 function statusTags(list) {
  const p = game.player;

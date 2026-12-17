@@ -1363,9 +1363,9 @@
       const thief = enemy('thief', p.x + 30); game.hitEnemy(thief, 1, true, false, 'pet'); game.hitEnemy(thief, 1e7, true);
       equal(game.petXp('dog'), Math.round(rat.stats.xp * Z.PET_LEVELS.assist) + thief.stats.xp, 'all of it if it did');
       game.petGainXp('dog', 400); equal(game.petLevel('dog'), 2, '400 for level 2');
-      game.petGainXp('dog', 1e7); equal(game.petLevel('dog'), 10); equal(game.petXp('dog'), 0); ok(game.hasMedal('bestfriend'));
+      game.petGainXp('dog', 1e7); equal(game.petLevel('dog'), Z.PET_LEVELS.max); equal(game.petXp('dog'), 0); ok(game.hasMedal('bestfriend'));
       const save = JSON.parse(JSON.stringify(game.snapshot())); save.player.pets.dog = {name: 'Toby'}; save.player.pets.bat = {name: 'Dra', level: 99, xp: -5}; save.player.pet = 'dog';
-      game.restore(save, 1); equal(game.petLevel('dog'), 1, 'old save: level 1'); equal(game.petXp('dog'), 0); equal(game.petLevel('bat'), 10, 'clamped'); equal(game.petXp('bat'), 0);
+      game.restore(save, 1); equal(game.petLevel('dog'), 1, 'old save: level 1'); equal(game.petXp('dog'), 0); equal(game.petLevel('bat'), Z.PET_LEVELS.max, 'clamped'); equal(game.petXp('bat'), 0);
     });
     test('v2.31: the experience a companion needs grows with your level, like the experience enemies give', () => {
       const p = fixture('gero'); keepPet('dog'); equal(game.petXpNeeded(1), 400, 'level 1: as before');
@@ -2357,6 +2357,47 @@
       const p = fixture('gero'); game.tamePet('bunny'); game.player.pets.bunny.level = 5; advance(.05); const pet = game.pet;
       const a = enemy('thief', pet.x + 30, pet.y), boss = enemy('capo', pet.x - 30, pet.y); for (const e of [a, boss]) { e.hp = e.maxHp = 1e9; e.alert = true; e.stun = 0; }
       const bx = boss.x; ok(game.petSkill(pet)); close(a.stun, 2 * game.petFactor('bunny', 'effect'), .01, 'stunned 2 s'); ok(!(boss.stun > 0), 'bosses are not stunned'); ok(boss.x < bx, 'but they are pushed');
+    });
+    test('v2.80: companions keep leveling up to 30, but their stats stop at 10; the medal still comes at 10', () => {
+      const p = fixture('gero'); keepPet('dog'); const L = Z.PET_LEVELS; equal(L.max, 30); equal(L.stats, 10);
+      p.pets.dog.level = 10; const dmg = game.petDamage('dog'), eff = game.petFactor('dog', 'effect'), cd = game.petFactor('dog', 'cooldown');
+      p.pets.dog.level = 25; equal(game.petDamage('dog'), dmg, 'same damage'); equal(game.petFactor('dog', 'effect'), eff); equal(game.petFactor('dog', 'cooldown'), cd);
+      equal(game.petXpNeeded(20), game.petXpNeeded(10), 'after 10, every level costs the same');
+      p.pets.dog = {name: 'Toby', level: 9, xp: 0}; p.medals = (p.medals || []).filter(m => m !== 'bestfriend'); game.petGainXp('dog', game.petXpNeeded(9)); equal(game.petLevel('dog'), 10); ok(game.hasMedal('bestfriend'));
+      game.petGainXp('dog', game.petXpNeeded(10)); equal(game.petLevel('dog'), 11, 'goes past 10'); ok(game.petXp('dog') >= 0);
+      p.coins = 1e6; p.pets.bat = {name: 'Dra', level: 12, xp: 0}; ok(game.trainPet('bat').ok, 'Herminia trains past 10 too');
+      p.pets.bat.level = 30; equal(game.trainPet('bat').ok, false, 'but not past 30');
+    });
+    test('v2.80: pet colors unlock by level, are saved with the pet, and old saves keep the original color', () => {
+      const p = fixture('gero'); keepPet('dog'); const C = Z.PET_COLORS; equal(C[0].id, 'base'); ok(C.length >= 10); equal(C[C.length - 1].level, 30);
+      equal(game.petCoat('dog'), 'base'); p.pets.dog.level = 11; equal(game.setPetCoat('dog', 'black').ok, false, 'locked before level 12');
+      equal(game.petCoats('dog').filter(c => c.unlocked).length, 1);
+      p.pets.dog.level = 12; ok(game.setPetCoat('dog', 'black').ok); equal(game.petCoat('dog'), 'black'); equal(game.setPetCoat('dog', 'nope').ok, false); equal(game.setPetCoat('bat', 'base').ok, false, 'not yours');
+      const save = JSON.parse(JSON.stringify(game.snapshot())); equal(save.player.pets.dog.coat, 'black');
+      game.restore(save, 1); equal(game.petCoat('dog'), 'black', 'kept after loading');
+      const old = JSON.parse(JSON.stringify(save)); delete old.player.pets.dog.coat; old.player.pets.bat = {name: 'Dra', level: 3, coat: 'gold'}; old.player.pets.golem = {name: 'G', level: 20, coat: '<x>'};
+      game.restore(old, 1); equal(game.petCoat('dog'), 'base', 'old save: original'); equal(game.petCoat('bat'), 'base', 'a locked color is not kept'); equal(game.petCoat('golem'), 'base');
+      ok(!('coat' in game.player.pets.bat), 'nothing invalid stays in the save');
+      p.pets.dog.level = 9; equal(game.petCoat('dog'), 'base', 'shown only while unlocked');
+    });
+    test('v2.80: a colored pet changes only its fur, wild ones keep theirs, and drawing leaves no tint behind', () => {
+      const p = fixture('gero'); const px = (id, coat) => { const cv = document.createElement('canvas'); cv.width = 120; cv.height = 136; Z.drawPetPortrait(cv, id, coat); return cv.getContext('2d').getImageData(0, 0, 120, 136).data; };
+      const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++; return n; };
+      for (const id of Z.PET_ORDER) { ok(Z.PET_FUR[id], 'fur for ' + id); const a = px(id, 'base'); ok(differ(a, px(id, 'gold')) > 30, id + ' changes color'); ok(differ(a, px(id, 'base')) === 0); }
+      equal(Z.Pixel.tint, null); equal(Z.Pixel.tintKey, null);
+      const collar = Z.PET_COATS.dog.collar, gold = Z.PET_COLORS.find(c => c.id === 'gold'), Px = Z.Pixel; let seen = null;
+      Z.withPetCoat('dog', 'gold', 0, () => { seen = Px.tint(collar); }); equal(seen, collar, 'the collar keeps its color'); ok(gold);
+      Z.withPetCoat('dog', 'gold', 0, () => { seen = Px.tint(Z.PET_FUR.dog.base); }); ok(seen !== Z.PET_FUR.dog.base, 'the fur changes');
+      game.tamePet('licon'); p.pets.licon.level = 30; game.setPetCoat('licon', 'rainbow'); const cv = document.createElement('canvas'); cv.width = 200; cv.height = 140; const c = cv.getContext('2d');
+      for (const t of [0, 1, 2]) { Z.PET_ART.licon(c, {x: 100, y: 120, homeX: 1}, t, {}); Z.drawLicon(c, {x: 100, y: 120}, t, true, {fly: true}); Z.drawPetNpc(c, {kind: 'pet', pet: 'licon', kennel: true, x: 100, y: 120}, t); }
+      let tinted = false; const before = Px.tint; Z.PET_ART.chansin(c, {x: 40, y: 60, wild: true}, 1, {}); equal(Px.tint, before); Px.tint = null;
+      equal(Px.tint, null); equal(Px.tintKey, null, 'no tint left after drawing'); ok(!tinted);
+    });
+    test('v2.80: the Licon walks on four legs and draws in every pose', () => {
+      const cv = document.createElement('canvas'); cv.width = 200; cv.height = 140; const c = cv.getContext('2d');
+      for (const pose of ['idle', 'walk', 'wings', 'sleep', 'pet']) for (const faceLeft of [false, true]) Z.NPC_ART.licon(c, {kind: 'licon', x: 100, y: 120, homeX: 2, pose, moving: pose === 'walk', faceLeft}, 1.1);
+      for (const o of [{fly: true}, {beam: true}, {claw: true}, {spread: true}, {scale: .75}]) Z.drawLicon(c, {x: 100, y: 120}, 1, true, o);
+      const pc = document.createElement('canvas'); pc.width = 120; pc.height = 136; for (const id of ['licon', 'chansin']) { Z.drawPetPortrait(pc, id, 'base'); const d = pc.getContext('2d').getImageData(0, 0, 120, 3).data; let top = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) top++; equal(top, 0, id + ' fits in its portrait'); }
     });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};

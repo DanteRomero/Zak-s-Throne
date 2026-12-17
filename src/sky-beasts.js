@@ -429,92 +429,123 @@ function chansinBody(c, n, time, coat, opts = {}) {
 }
 
 /* ---------- Licon ---------- */
-// Un dragón con cara de pterodáctilo: pico largo, cresta de plumas para atrás, alas de membrana con las puntas de color y cola con punta de rombo.
+// Un dragón de cuatro patas con cara de pterodáctilo: pico largo con dientes, cresta de plumas azules para atrás,
+// cuello largo, alas de membrana con las puntas azules y cola larga con una aleta en la punta.
 const LICON = {
- orange: {body: '#d8642a', shade: '#9a3a1a', dark: '#5a2010', light: '#f49a50', belly: '#f6c27a', bellyShade: '#d8964e', crest: '#3a6ad8', crestDark: '#1e3a90', crestLight: '#8fc0ff', wing: '#f08a3c', wingLight: '#ffb064', web: '#b04a1e', eye: '#ffe066'},
- blue: {body: '#4a7ad0', shade: '#2a4a98', dark: '#1a2a58', light: '#86aef0', belly: '#cfe4ff', bellyShade: '#9ab8e6', crest: '#f2a63a', crestDark: '#b0601a', crestLight: '#ffe08a', wing: '#6a96e2', wingLight: '#9cc0f6', web: '#2e5aa8', eye: '#fff0a0'}
+ orange: {body: '#d8642a', shade: '#9a3a1a', dark: '#5a2010', light: '#f49a50', belly: '#f6c27a', bellyShade: '#d8964e', crest: '#3a6ad8', crestDark: '#1e3a90', crestLight: '#8fc0ff', wing: '#f08a3c', wingLight: '#ffb064', web: '#b04a1e', eye: '#fff2b0', claw: '#f2ede2'},
+ blue: {body: '#4a7ad0', shade: '#2a4a98', dark: '#1a2a58', light: '#86aef0', belly: '#cfe4ff', bellyShade: '#9ab8e6', crest: '#f2a63a', crestDark: '#b0601a', crestLight: '#ffe08a', wing: '#6a96e2', wingLight: '#9cc0f6', web: '#2e5aa8', eye: '#fff0a0', claw: '#f2ede2'}
 };
 function liconBody(c, n, time, A, opts = {}) {
- const seed = n.homeX || 0, pose = opts.fly ? 'fly' : poseOf(n), fly = pose === 'fly', sleep = pose === 'sleep';
+ const seed = n.homeX || 0, pose = opts.fly ? 'fly' : poseOf(n), fly = pose === 'fly', sleep = pose === 'sleep', walk = pose === 'walk';
  const [since, left] = moodTimes(n), asleep = sleep && since > 1.6 && left > 1.2;
- const step = pose === 'walk' ? Math.sin(time * 7 + seed) : 0, breath = Math.sin(time * 1.8 + seed);
+ const breath = Math.sin(time * 1.8 + seed), ph = time * 1.7 + hash(seed, 3);
  const open = fly || opts.spread ? 1 : pose === 'wings' ? envelope(n, .5, .5) : 0;
- const flap = fly ? Math.sin(time * 9 + seed) : pose === 'wings' ? Math.sin(time * 3 + seed) * .4 : Math.sin(time * 1.2 + seed) * .2;
- const mouth = opts.beam ? 3 : pose === 'pet' ? 1 : 0, claw = opts.claw ? 5 : 0, lift = fly ? -6 : 0, low = sleep ? 12 : 0;
- const Y = v => v + lift + low;
- // Un ala: el brazo hasta la muñeca, un dedo largo hasta la punta, otros dos dedos y la membrana hasta el lomo.
- // Plegada queda arriba del lomo, sin tapar el cuerpo; abierta se despliega para atrás y arriba.
+ const flap = fly ? Math.sin(time * 9 + seed) : pose === 'wings' ? Math.sin(time * 3 + seed) * .5 : Math.sin(time * 1.2 + seed) * .15;
+ const jaw = opts.beam ? 1 : pose === 'pet' ? .35 : 0, lift = fly ? -10 : 0, low = sleep ? 13 : 5;
+ const bob = walk ? Math.abs(Math.sin(ph * TAU)) : 0, Y = v => v + lift + low + bob;
+ // La cabeza: parado la lleva alta; volando, estirada adelante; echado, apoyada en el piso.
+ const rest = asleep ? 1 : sleep ? .55 : 0, nod = pose === 'pet' ? 2 : 0;
+ let H = fly ? [29, Y(-44)] : [20, Y(-56 + breath * .6 + nod)];
+ if (rest) H = mix(H, [31, -11], rest);
+ // Un ala: brazo hasta la muñeca, un dedo largo hasta la punta y otros dos que sostienen la membrana.
+ // Quieto la lleva medio levantada detrás del lomo; abierta se despliega para atrás y arriba.
  const wingAt = (dx, near) => {
-  const up = flap * 12, S = [lerp(1, 6, open) + dx, Y(-33)], k = open;
-  let Wr = mix([-3 + dx, Y(-56 + breath)], [-4 + dx, Y(-64 - up)], k), T1 = mix([-15 + dx, Y(-50 + breath)], [-50 + dx, Y(-60 - up * 1.2)], k);
-  let F2 = mix([-13 + dx, Y(-38)], [-42 + dx, Y(-38 - up * .5)], k), H = mix([-8 + dx, Y(-33)], [-10 + dx, Y(-24)], k);
-  if (sleep) { Wr = [-4 + dx, Y(-46)]; T1 = [-18 + dx, Y(-41)]; F2 = [-15 + dx, Y(-32)]; H = [-8 + dx, Y(-30)]; }
-  const F3 = mix(F2, H, .5), dip = (a, b) => mix(mix(a, b, .5), Wr, .16);
-  poly([S, Wr, T1, dip(T1, F2), F2, dip(F2, H), H], near ? A.web : A.dark);
+  const up = flap * 13, S = [3 + dx, Y(-37)], k = open;
+  let Wr = mix([1 + dx, Y(-62 + breath)], [-3 + dx, Y(-72 - up)], k), T1 = mix([-12 + dx, Y(-70 + breath)], [-54 + dx, Y(-66 - up * 1.2)], k);
+  let F2 = mix([-21 + dx, Y(-48)], [-42 + dx, Y(-42 - up * .5)], k), F3 = mix([-13 + dx, Y(-39)], [-24 + dx, Y(-34 - up * .2)], k), B = mix([-6 + dx, Y(-36)], [-8 + dx, Y(-32)], k);
+  if (sleep) { Wr = [-2 + dx, Y(-47)]; T1 = [-18 + dx, Y(-43)]; F2 = [-16 + dx, Y(-34)]; F3 = [-10 + dx, Y(-32)]; B = [-6 + dx, Y(-31)]; }
+  const dip = (a, b, d = .2) => mix(mix(a, b, .5), Wr, d);
+  poly([S, Wr, T1, dip(T1, F2), F2, dip(F2, F3, .12), F3, dip(F3, B, .1), B], near ? A.web : A.dark);
   if (near) {
-   // Membrana: más clara cerca del brazo, con los dedos marcados y las puntas de color en el borde.
-   poly([S, Wr, mix(Wr, T1, .5), mix(Wr, dip(T1, F2), .45), mix(Wr, F2, .42), mix(Wr, F3, .45), mix(S, H, .4)], A.wing);
-   poly([Wr, mix(Wr, T1, .3), mix(Wr, F2, .28), mix(S, H, .2)], A.wingLight);
-   for (const t of [F2, F3]) { ln(Wr[0], Wr[1], t[0], t[1], A.shade); ln(Wr[0] + 1, Wr[1], t[0] + 1, t[1], A.web); }
-   for (let i = 0; i < 4; i++) { const p = mix(T1, F2, i / 4); poly([[p[0], p[1] - 1], [p[0] + 2.5, p[1] + 1], [p[0], p[1] + 3], [p[0] - 2, p[1] + 1]], A.crest); dot(p[0], p[1], A.crestLight); }
-   for (const p of [F2, F3]) poly([[p[0], p[1] - 1], [p[0] + 2, p[1] + 1], [p[0], p[1] + 2.5], [p[0] - 2, p[1] + 1]], A.crest);
+   poly([S, Wr, mix(Wr, T1, .55), mix(Wr, dip(T1, F2), .5), mix(Wr, F2, .5), mix(Wr, F3, .5), mix(S, B, .5)], A.wing);
+   poly([Wr, mix(Wr, T1, .28), mix(Wr, F2, .25), mix(S, B, .15)], A.wingLight);
+   for (const t of [F2, F3]) { ln(Wr[0], Wr[1], t[0], t[1], A.shade); ln(Wr[0] + 1, Wr[1] + 1, t[0] + 1, t[1], A.web); }
   }
+  // Puntas azules en el borde, como plumas.
+  const tip = (p, q, s) => { const d = [q[0] - p[0], q[1] - p[1]], l = Math.hypot(d[0], d[1]) || 1, u = [d[0] / l, d[1] / l];
+   poly([[p[0] - u[1] * s * .5, p[1] + u[0] * s * .5], [p[0] + u[0] * s * 1.6, p[1] + u[1] * s * 1.6], [p[0] + u[1] * s * .5, p[1] - u[0] * s * .5]], near ? A.crest : A.crestDark);
+   if (near) dot(p[0] + u[0] * s * .6, p[1] + u[1] * s * .6, A.crestLight); };
+  tip(T1, [T1[0] + (T1[0] - Wr[0]) * .2, T1[1] + (T1[1] - Wr[1]) * .2 + 1], 3);
+  for (let i = 1; i < 4; i++) { const p = mix(T1, F2, i / 4); tip(p, [p[0] + (p[0] - Wr[0]) * .3, p[1] + (p[1] - Wr[1]) * .3], 2.2); }
+  tip(F2, [F2[0] + (F2[0] - Wr[0]) * .3, F2[1] + (F2[1] - Wr[1]) * .3], 2.6); tip(F3, [F3[0] + (F3[0] - Wr[0]) * .3, F3[1] + (F3[1] - Wr[1]) * .3], 2.2);
   limb(S[0], S[1], Wr[0], Wr[1], near ? 4 : 3, 2.6, near ? A.body : A.shade); limb(Wr[0], Wr[1], T1[0], T1[1], 2.4, 1.2, near ? A.body : A.shade);
-  if (near) { ln(S[0], S[1] - 1, Wr[0], Wr[1] - 1, A.light); ln(Wr[0], Wr[1] - 1, T1[0], T1[1] - 1, A.light); poly([[T1[0] - 3, T1[1]], [T1[0] + 1, T1[1] - 3], [T1[0] + 2, T1[1] + 1]], A.crest); }
-  ell(Wr[0], Wr[1], 2, 2, near ? A.light : A.shade); poly([[Wr[0] + 1, Wr[1]], [Wr[0] + 4, Wr[1] + 3], [Wr[0] + 1, Wr[1] + 2]], '#f2ede2');
+  if (near) { ln(S[0], S[1] - 1, Wr[0], Wr[1] - 1, A.light); ln(Wr[0], Wr[1] - 1, T1[0], T1[1] - 1, A.light); }
+  ell(Wr[0], Wr[1], 2, 2, near ? A.light : A.shade); poly([[Wr[0] + 1, Wr[1] - 1], [Wr[0] + 4, Wr[1] - 4], [Wr[0] + 2, Wr[1] + 1]], A.claw);
  };
- wingAt(8, false);
- // Cola larga que se afina, con púas y la punta en rombo.
+ // Patas. Las de atrás, gruesas y con el talón alto; las de adelante, más finas. Caminando van en diagonal.
+ const legs = (far) => {
+  const col = far ? A.shade : A.body, dk = far ? A.dark : A.shade, ox = far ? 4 : 0, ws = far ? .85 : 1;
+  const step = q => walk ? stride(ph + q, 4, 3) : [0, 0];
+  // Atrás: cadera, rodilla adelante, talón atrás, pie.
+  const hind = q => {
+   const hip = [-10 + ox, Y(-29)];
+   if (fly) { limb(hip[0], hip[1], hip[0] - 7, hip[1] + 6, 7 * ws, 4, col); limb(hip[0] - 7, hip[1] + 6, hip[0] - 15, hip[1] + 8, 3.4, 2.4, col); for (let k = 0; k < 3; k++) dot(hip[0] - 16 - k, hip[1] + 7 + k, A.claw); return; }
+   if (sleep) { ell(hip[0] + 2, Y(-24), 7 * ws, 6, col); limb(hip[0] + 4, Y(-19), hip[0] + 12, Y(-18), 3.4, 2.6, col); for (let k = 0; k < 3; k++) dot(hip[0] + 12 + k, Y(-19) + k, A.claw); return; }
+   const [sx, sy] = step(q), foot = [hip[0] + 2 + sx, sy], ank = [foot[0] - 5, foot[1] - 6], kn = knee(hip[0], hip[1], ank[0], ank[1], 10, 9, -1);
+   ell(hip[0], hip[1] + 1, 6.5 * ws, 7 * ws, col); limb(hip[0], hip[1], kn[0], kn[1], 9 * ws, 5 * ws, col); limb(kn[0], kn[1], ank[0], ank[1], 4 * ws, 2.8, col); limb(ank[0], ank[1], foot[0], foot[1] - 1, 2.8, 2.4, col);
+   if (!far) ell(hip[0] + 1, hip[1] + 2, 4, 5, A.light);
+   poly([[foot[0] - 2, foot[1] - 2], [foot[0] + 4, foot[1] - 2], [foot[0] + 5, foot[1]], [foot[0] - 2, foot[1]]], dk); for (let k = 0; k < 3; k++) dot(foot[0] + 3 + k, foot[1] - 1, A.claw);
+  };
+  // Adelante: hombro, codo para atrás, muñeca y mano con garras.
+  const front = q => {
+   const sh = [9 + ox, Y(-30)];
+   if (fly) { limb(sh[0], sh[1], sh[0] + 3, sh[1] + 7, 4.4 * ws, 3, col); limb(sh[0] + 3, sh[1] + 7, sh[0] - 2, sh[1] + 11, 3, 2.2, col); for (let k = 0; k < 3; k++) dot(sh[0] - 3 + k, sh[1] + 11 + (k % 2), A.claw); return; }
+   if (sleep) { limb(sh[0], Y(-24), sh[0] + 10, Y(-21), 4.4 * ws, 3, col); poly([[sh[0] + 9, Y(-23)], [sh[0] + 15, Y(-22)], [sh[0] + 15, Y(-20)], [sh[0] + 9, Y(-20)]], dk); for (let k = 0; k < 3; k++) dot(sh[0] + 15, Y(-23) + k, A.claw); return; }
+   if (!far && opts.claw) { const t = [sh[0] + 17, Y(-40)], el = [sh[0] + 6, Y(-29)]; limb(sh[0], sh[1], el[0], el[1], 5, 3.4, col); limb(el[0], el[1], t[0], t[1], 3.4, 2.4, col); for (let k = 0; k < 3; k++) ln(t[0], t[1], t[0] + 5 + k, t[1] - 5 + k * 3, A.claw); return; }
+   const [sx, sy] = step(q), foot = [sh[0] + 2 + sx, sy], wr = [foot[0] - 1, foot[1] - 4], el = knee(sh[0], sh[1], wr[0], wr[1], 11, 10, 1);
+   ell(sh[0], sh[1] + 1, 4.5 * ws, 5 * ws, col); limb(sh[0], sh[1], el[0], el[1], 6.4 * ws, 4 * ws, col); limb(el[0], el[1], wr[0], wr[1], 3.4 * ws, 2.6, col); limb(wr[0], wr[1], foot[0] + 1, foot[1] - 1, 2.6, 2.2, col);
+   poly([[foot[0] - 2, foot[1] - 2], [foot[0] + 3, foot[1] - 2], [foot[0] + 4, foot[1]], [foot[0] - 2, foot[1]]], dk); for (let k = 0; k < 3; k++) dot(foot[0] + 2 + k, foot[1] - 1, A.claw);
+  };
+  hind(far ? .5 : 0); front(far ? 0 : .5);
+ };
+ // Cola larga y fina que se mece, con una aleta azul en la punta.
  const sway = Math.sin(time * 1.5 + seed) * 2;
- const T = (sleep ? [[-6, -22], [-14, -16], [-22, -13], [-30, -12.5], [-37, -13.5]] : [[-6, -22], [-16, -20], [-26, -15 + breath], [-36, -10 + breath + sway * .5], [-46, -9 + breath * 2 + sway]]).map(([x, y]) => [x, Y(y)]);
- strand(T, 7, 2, A.shade); strand(T.map(([x, y]) => [x, y - 1]), 5, 1.4, A.body); strand(T.slice(0, 3).map(([x, y]) => [x, y - 2]), 2, 1, A.light);
- for (let k = 1; k < 4; k++) { const p = T[k]; poly([[p[0] - 2, p[1] - 2], [p[0], p[1] - 5 + k * .5], [p[0] + 1, p[1] - 2]], A.crest); }
- const tip = T[T.length - 1]; poly([[tip[0] + 2, tip[1]], [tip[0] - 4, tip[1] - 4], [tip[0] - 9, tip[1]], [tip[0] - 4, tip[1] + 4]], A.crest); poly([[tip[0] - 1, tip[1] - 1], [tip[0] - 4, tip[1] - 3], [tip[0] - 6, tip[1]]], A.crestLight);
- // Patas: muslo, canilla y pie con garras. Volando, recogidas; echado, dobladas abajo.
- const leg = (dx, d, col) => {
-  if (fly) { limb(dx, Y(-22), dx - 8, Y(-14), 5, 3.4, col); limb(dx - 8, Y(-14), dx - 14, Y(-12), 3, 2, col); for (let q = 0; q < 3; q++) dot(dx - 15 - q, Y(-12) + q - 1, '#f2ede2'); return; }
-  if (sleep) { limb(dx, Y(-24), dx + 6, Y(-14), 6, 4, col); limb(dx + 6, Y(-14), dx - 2, Y(-12), 3.4, 2.6, col); dot(dx - 4, Y(-13), A.dark, 3, 2); return; }
-  const fx = dx + 3 + d * 3, fy = d < 0 ? d * 2.5 : 0, kn = knee(dx, -24, fx, fy - 2, 12, 11, 1);
-  limb(dx, -24, kn[0], kn[1], 6.5, 3.6, col); limb(kn[0], kn[1], fx, fy - 2, 3.4, 2.4, col);
-  poly([[fx - 3, fy - 2.5], [fx + 4, fy - 2.5], [fx + 5, fy], [fx - 3, fy]], A.dark); for (let q = 0; q < 3; q++) dot(fx + 3 + q, fy - 1, '#f2ede2');
- };
- leg(-6, -step, A.shade);
- // Cuerpo con panza de escamas claras y púas en el lomo.
- ell(0, Y(-26), 14, 9.5, A.shade); ell(0, Y(-27.5), 13, 8, A.body); ell(4, Y(-22.5), 9, 5, A.belly);
- for (let k = 0; k < 4; k++) ln(-2 + k * 3, Y(-25), -1 + k * 3, Y(-19), A.bellyShade);
- ell(-3, Y(-32), 8, 3, A.light);
- for (let k = 0; k < 4; k++) { poly([[-10 + k * 5, Y(-34)], [-8 + k * 5, Y(-39 + (k % 2))], [-6 + k * 5, Y(-34)]], A.crest); dot(-8 + k * 5, Y(-37 + (k % 2)), A.crestLight); }
- leg(2, step, A.body);
- // Cuello largo y curvo; echado y dormido, apoya la cabeza adelante.
- const hb = asleep ? 24 : sleep ? 8 : 0, hxo = hb * .55, hy0 = breath + hb;
- const neck = [[8, Y(-30)], [12 + hxo * .4, Y(-40 + hy0 * .5)], [16 + hxo, Y(-46 + hy0)]];
- strand(neck, 7.5, 5.5, A.shade); strand(neck.map(([x, y]) => [x - .5, y - .5]), 6, 4.5, A.body); strand(neck.map(([x, y]) => [x + 2.5, y + 1]), 2.4, 1.8, A.belly);
- // Cabeza: cráneo, pico largo (abierto si tira el rayo), ojo y la cresta de plumas para atrás.
- const hx = hxo, hy = lift + low + hy0;
- ell(18 + hx, -48 + hy, 6.5, 5.2, A.shade); ell(18 + hx, -48.5 + hy, 6, 4.6, A.body);
- poly([[20 + hx, -52 + hy], [39 + hx, -48 + hy - mouth * .3], [40 + hx, -46.5 + hy], [22 + hx, -45 + hy]], A.body);
- poly([[22 + hx, -51.5 + hy], [36 + hx, -48.5 + hy], [22 + hx, -49.5 + hy]], A.light);
- poly([[21 + hx, -45 + hy], [37 + hx, -45 + hy + mouth], [22 + hx, -42 + hy]], A.shade); dot(37 + hx, -47.5 + hy, A.dark, 3, 1);
- if (mouth) { for (let k = 0; k < 4; k++) dot(24 + k * 3 + hx, -45 + hy, '#fff6e0'); }
- if (opts.beam) dot(36 + hx, -46 + hy, '#fff8d0', 4, 2);
- if (asleep || pose === 'pet') ln(17 + hx, -49 + hy, 20 + hx, -49 + hy, A.dark);
- else { ell(19.5 + hx, -49.5 + hy, 2.2, 1.6, A.eye); dot(20 + hx, -50 + hy, '#1e1410', 1, 2); dot(18 + hx, -51 + hy, '#ffffff'); ln(16 + hx, -52 + hy, 22 + hx, -52.5 + hy, A.dark); }
- const cw = Math.sin(time * 2 + seed) * .8;
- poly([[17 + hx, -50 + hy], [-4 + hx, -56 + hy + cw], [6 + hx, -55 + hy], [-6 + hx, -63 + hy + cw], [8 + hx, -58 + hy], [2 + hx, -69 + hy + cw], [14 + hx, -56 + hy], [21 + hx, -53 + hy]], A.crestDark);
- poly([[17 + hx, -51 + hy], [-1 + hx, -56 + hy + cw], [7 + hx, -56 + hy], [-3 + hx, -62 + hy + cw], [9 + hx, -58.5 + hy], [4 + hx, -66 + hy + cw], [15 + hx, -56 + hy], [20 + hx, -53.5 + hy]], A.crest);
- ln(16 + hx, -53 + hy, 1 + hx, -60 + hy + cw, A.crestLight); ln(16 + hx, -52 + hy, 3 + hx, -55 + hy + cw, A.crestLight); ln(16 + hx, -54 + hy, 6 + hx, -64 + hy + cw, A.crestLight);
- // Ala de adelante y, si ataca de cerca, el zarpazo.
+ const T = (sleep ? [[-12, -27], [-21, -22], [-30, -18], [-40, -17], [-50, -18]] : fly ? [[-12, -31], [-23, -31], [-34, -30 + sway * .5], [-45, -28 + sway], [-56, -28 + sway * 1.5]] : [[-12, -30], [-22, -27], [-31, -20 + breath * .5], [-41, -15 + breath + sway * .5], [-52, -14 + breath + sway]]).map(([x, y]) => [x, Y(y)]);
+ wingAt(-5, false);
+ strand(T, 7, 2, A.shade); strand(T.map(([x, y]) => [x + .5, y - 1]), 5, 1.2, A.body); strand(T.slice(0, 3).map(([x, y]) => [x, y - 2]), 2, 1, A.light);
+ const e = T[T.length - 1], e2 = T[T.length - 2], ang = Math.atan2(e[1] - e2[1], e[0] - e2[0]);
+ turn(ang, e[0], e[1], () => { poly([[e[0] - 3, e[1]], [e[0] - 1, e[1] - 4], [e[0] + 7, e[1]], [e[0] - 1, e[1] + 4]], A.crestDark); poly([[e[0] - 1, e[1]], [e[0], e[1] - 2.5], [e[0] + 5, e[1]], [e[0], e[1] + 1]], A.crest); dot(e[0] + 1, e[1] - 1, A.crestLight); });
+ legs(true);
+ // Cuerpo: lomo, pecho alto y la panza de escamas claras.
+ ell(-1, Y(-30), 15, 9, A.shade); ell(-1, Y(-31), 14, 8, A.body); ell(8, Y(-33), 8, 8.5, A.shade); ell(8, Y(-33.5), 7.4, 7.8, A.body);
+ ell(4, Y(-25.5), 10, 4, A.belly); ell(10, Y(-29), 4, 5, A.belly);
+ for (let k = 0; k < 4; k++) ln(-2 + k * 3, Y(-27), -1 + k * 3, Y(-23), A.bellyShade);
+ ell(-3, Y(-36), 8, 2.4, A.light);
  wingAt(0, true);
- if (claw) { limb(12, Y(-26), 24 + claw, Y(-32), 3.4, 2.4, A.body); for (let k = 0; k < 3; k++) ln(24 + claw, Y(-32), 29 + claw + k, Y(-36 + k * 3), '#f2ede2'); }
+ // Cuello largo y curvo, con la garganta clara y púas azules en la nuca.
+ const N0 = [11, Y(-35)], N1 = fly ? [20, Y(-40)] : rest ? mix([15, Y(-45)], [22, Y(-24)], rest) : [14, Y(-45 + breath * .3)], N2 = [H[0] - 3, H[1] + 2];
+ const neck = [N0, mix(N0, N1, .6), N1, mix(N1, N2, .5), N2];
+ strand(neck, 9, 5.5, A.shade); strand(neck.map(([x, y]) => [x - .5, y - .5]), 7.4, 4.4, A.body); strand(neck.slice(1).map(([x, y]) => [x + 2.5, y + 1]), 2.6, 1.6, A.belly);
+ for (let k = 1; k < 4; k++) { const p = neck[k]; poly([[p[0] - 4, p[1] - 1], [p[0] - 6, p[1] - 4], [p[0] - 2, p[1] - 2.5]], A.crest); }
+ legs(false);
+ // Cabeza: la cresta de plumas para atrás y para arriba, el cráneo, el pico largo con dientes y el ojo bravo.
+ const [hx, hy] = H, cw = Math.sin(time * 2 + seed) * .8;
+ // Penacho: tres plumas grandes para atrás y para arriba, unidas en la nuca.
+ const crest = [[1, -4], [-8, -21], [-7, -12], [-22, -16], [-12, -6], [-22, -3], [-8, -1], [-2, 1]];
+ const at = (k, q) => [hx + crest[k][0] * q, hy + crest[k][1] * q + (crest[k][0] < -12 ? cw : 0)];
+ poly(crest.map((_, k) => at(k, 1)), A.crestDark); poly(crest.map((_, k) => at(k, .82)).map(([x, y]) => [x - 1, y]), A.crest);
+ ln(hx - 1, hy - 5, hx - 7, hy - 17 + cw * .5, A.crestLight); ln(hx - 3, hy - 3, hx - 18, hy - 13 + cw, A.crestLight); ln(hx - 3, hy - 1, hx - 17, hy - 3 + cw, A.crestLight);
+ ell(hx, hy, 6, 4.6, A.shade); ell(hx, hy - .5, 5.4, 4, A.body); ell(hx - 1, hy - 2.5, 3, 1.4, A.light);
+ // Mandíbula de abajo (se abre al tirar el rayo) y pico de arriba con la punta en gancho.
+ const o = jaw * 6;
+ poly([[hx + 2, hy + 1], [hx + 19, hy + 2 + o], [hx + 18, hy + 4 + o], [hx + 1, hy + 4]], A.shade);
+ if (jaw) { poly([[hx + 3, hy + 1.6], [hx + 18, hy + 1.8 + o * .9], [hx + 18, hy + 2], [hx + 4, hy + 2]], '#5a1018'); for (let k = 0; k < 4; k++) { dot(hx + 6 + k * 3, hy + 1, '#fff6e0'); dot(hx + 7 + k * 3, hy + 2 + o * (k + 1) / 5, '#fff6e0'); } }
+ poly([[hx + 1, hy - 4], [hx + 9, hy - 2.5], [hx + 22, hy + 1], [hx + 21, hy + 2.6], [hx + 2, hy + 1.5]], A.body);
+ ln(hx + 4, hy - 3, hx + 20, hy + .5, A.light); dot(hx + 21, hy + 2, A.dark, 2, 1); dot(hx + 12, hy - 1, A.dark);
+ if (!jaw) ln(hx + 2, hy + 1.6, hx + 19, hy + 2.2, A.dark);
+ if (asleep || pose === 'pet') { ln(hx - 1, hy - 1, hx + 2, hy - 1, A.dark); dot(hx - 2, hy - 2, A.dark); dot(hx + 3, hy - 2, A.dark); }
+ else { ell(hx + .5, hy - 1.5, 2, 1.5, A.eye); dot(hx + 1, hy - 2, '#1e1410', 1, 2); ln(hx - 2, hy - 4, hx + 4, hy - 2.6, A.dark); }
+ if (opts.beam) dot(hx + 21, hy + 1 + o * .5, '#fff8d0', 4, 2);
+ return H;
 }
 function liconDraw(c, n, time, A, opts = {}) {
  C = c; c.save(); c.translate(Math.round(n.x), Math.round(n.y)); if (!opts.fly) D().shadow(c, 0, 0, 40, 8);
  const before = Px.scale, s = opts.scale || 1; if (opts.scale) Px.scale = before * opts.scale;
- D().sprite(c, '#1e1626', false, () => { if (n.faceLeft) c.scale(-1, 1); C = c; liconBody(c, n, time, A, opts); });
+ let H = [20, -56]; D().sprite(c, '#1e1626', false, () => { if (n.faceLeft) c.scale(-1, 1); C = c; H = liconBody(c, n, time, A, opts); });
  Px.scale = before;
  const pose = opts.fly ? 'fly' : poseOf(n), [since, left] = moodTimes(n), f = n.faceLeft ? -1 : 1;
- if (pose === 'sleep' && since > 1.6 && left > 1.2) snore(c, f * 34 * s, -26 * s, time, hash(n.homeX || 0, 2));
- if (opts.beam) Px.glow(c, f * 38 * s, -46 * s, 12, '#fff0a8', .7);
+ if (pose === 'sleep' && since > 1.6 && left > 1.2) snore(c, f * (H[0] + 4) * s, (H[1] - 10) * s, time, hash(n.homeX || 0, 2));
+ if (opts.beam) Px.glow(c, f * (H[0] + 23) * s, (H[1] + 2) * s, 12, '#fff0a8', .7);
  c.restore();
 }
 
@@ -529,11 +560,11 @@ function angelWings(x, y, s, flap, gold, dir) {
   const f = dir === 'left' ? 1 : -1;
   for (const far of [true, false]) {
    const o = far ? -2 : 0;
-   wing(at(f * 2, -21 + o), at(f * (9 + (far ? 2 : 0)), -32 + o - flap * 2), at(f * 19, -36 + o - flap * 3), {n: 7, len: [6 * s, 13 * s], drop: [f * .4, 1], cols: far ? farCols(cols) : cols});
+   wing(at(f * 2, -14 + o), at(f * (9 + (far ? 2 : 0)), -24 + o - flap * 2), at(f * 19, -28 + o - flap * 3), {n: 7, len: [6 * s, 13 * s], drop: [f * .4, 1], cols: far ? farCols(cols) : cols});
   }
   return;
  }
- for (const f of [-1, 1]) wing(at(f * 3, -20), at(f * 11, -29 - flap * 2), at(f * 20, -32 - flap * 3), {n: 7, len: [6 * s, 12 * s], drop: [f * .35, 1], cols});
+ for (const f of [-1, 1]) wing(at(f * 3, -14), at(f * 11, -22 - flap * 2), at(f * 20, -25 - flap * 3), {n: 7, len: [6 * s, 12 * s], drop: [f * .35, 1], cols});
 }
 // Con contorno incluido. Como solo cambian con el aleteo, se guardan unas pocas posiciones y las comparten todos.
 const WINGS = new Map();
@@ -554,9 +585,9 @@ Z.drawAngelWings = function (c, x, y, s, time, phase, gold, dir) {
 const FPS = 10, FRAMES = new Map();
 const BOX = {pegasus: [100, 100, 50, 86], crystaldeer: [72, 84, 36, 74], phoenixling: [48, 56, 24, 44], chansin: [88, 88, 44, 74], licon: [140, 110, 70, 96]};
 function framed(kind, c, n, time, extra, draw) {
- if (Px.scale !== 1 || Px.mode || Px.tint || typeof document === 'undefined') return draw(c, n, time);
+ if (Px.scale !== 1 || Px.mode || (Px.tint && !Px.tintKey) || typeof document === 'undefined') return draw(c, n, time);
  const [w, h, ax, ay] = BOX[kind], id = n.id || kind + (n.kennel ? ':kennel' : ':pet'), off = hash(n.homeX || 0, 7) * FPS;
- const frame = Math.floor(time * FPS + off), key = [frame, poseOf(n), n.faceLeft ? 1 : 0, n.coat || '', n.variant || 0, extra].join('|');
+ const frame = Math.floor(time * FPS + off), key = [frame, poseOf(n), n.faceLeft ? 1 : 0, n.coat || '', n.variant || 0, extra, Px.tint ? Px.tintKey : ''].join('|');
  let e = FRAMES.get(id);
  if (!e) { if (FRAMES.size > 120) FRAMES.clear(); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; e = {cv, key: null}; FRAMES.set(id, e); }
  if (e.key !== key) { const x = e.cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, w, h); draw(x, {...n, x: ax, y: ay}, (frame - off) / FPS); e.key = key; }
@@ -577,14 +608,15 @@ Z.PET_ART.licon = (c, n, time, opts = {}) => {
  const pet = follower && g && g.pet, beam = !!(opts.lunge && pet && Z.PETS.licon.range), claw = !!(opts.lunge && !beam), scale = n.kennel ? .75 : 0;
  framed('licon', c, n, time, [beam, claw, scale].join(), (x, m, t) => liconDraw(x, m, t, LICON.orange, {beam, claw, scale}));
 };
-// En los retratos (guardería, bolsa) el Licon es muy grande: se achica.
+// En los retratos (guardería, bolsa, ficha) el Licon y el Chansín son muy grandes: se achican.
 const basePortrait = Z.drawPetPortrait;
 Z.drawPetPortrait = function (canvas, id) {
- if (id !== 'licon') return basePortrait.apply(this, arguments);
+ if (id !== 'licon' && id !== 'chansin') return basePortrait.apply(this, arguments);
  const c = canvas.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, canvas.width, canvas.height);
  const s = Math.max(1, Math.floor(Math.min(canvas.width / 30, canvas.height / 34))), before = Px.scale;
- C = c; c.save(); c.translate(Math.round(canvas.width / 2 - 2 * s), canvas.height - 3 * s); Px.scale = s * .42;
- D().sprite(c, '#1e1626', false, () => { C = c; liconBody(c, {x: 0, y: 0, homeX: 0}, 0, LICON.orange, {}); });
+ C = c; c.save(); c.translate(Math.round(canvas.width / 2 - 2 * s), canvas.height - 3 * s); Px.scale = s * (id === 'licon' ? .42 : .44);
+ if (id === 'licon') D().sprite(c, '#1e1626', false, () => { C = c; liconBody(c, {x: 0, y: 0, homeX: 0}, 0, LICON.orange, {}); });
+ else chansinBody(c, {x: 0, y: 0, homeX: 0}, 0, 'brown', {});
  Px.scale = before; c.restore();
 };
 })();

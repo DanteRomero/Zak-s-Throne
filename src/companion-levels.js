@@ -1,6 +1,7 @@
-/* Niveles de los compañeros (v2.25). Suben con los enemigos que vencés mientras te acompañan, hasta el nivel 10.
+/* Niveles de los compañeros (v2.25). Suben con los enemigos que vencés mientras te acompañan.
    La idea es que ayuden un poco: el daño casi no crece; lo que mejora son sus efectos (duran más y salen más seguido),
-   y al nivel 5 aprenden una habilidad que no hace daño. Al nivel 10 brillan y dan una medalla. */
+   y al nivel 5 aprenden una habilidad que no hace daño. Al nivel 10 brillan, dan una medalla y ya no se hacen más fuertes.
+   Desde v2.80 siguen subiendo hasta el 30, solo para desbloquear colores de pelaje (pet-coats.js). */
 (function () {
 'use strict';
 const Z = window.Zak;
@@ -8,10 +9,11 @@ const finite = n => Number.isFinite(Number(n)) ? Number(n) : 0;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const isBoss = e => !!(Z.ENEMY_TYPES[e.type] && Z.ENEMY_TYPES[e.type].boss);
 // `damage`: +1,5% de daño por nivel (+13,5% al 10). `cooldown`: especiales 3% más seguido por nivel. `effect`: efectos 4% más largos por nivel.
-// `xp`: experiencia para pasar del nivel n al n+1 con un personaje de nivel 1. `scale` la agranda según tu nivel, al mismo ritmo
+// `stats`: hasta qué nivel mejoran; `max`: hasta dónde suben. `xp`: experiencia para pasar del nivel n al n+1 con un personaje de nivel 1
+// (después del 10, siempre la misma). `scale` la agranda según tu nivel, al mismo ritmo
 // que crece la experiencia de los enemigos comunes (+6% por nivel): se necesitan más o menos los mismos enemigos a cualquier altura.
 // `assist`: parte de la experiencia si el compañero no le pegó a ese enemigo.
-const L = Z.PET_LEVELS = {max: 10, damage: .015, cooldown: .03, effect: .04, xp: n => 400 * n, scale: lv => 1 + .06 * (Math.max(1, Math.floor(finite(lv)) || 1) - 1), assist: .4, skillAt: 5, skillEvery: 24,
+const L = Z.PET_LEVELS = {max: 30, stats: 10, damage: .015, cooldown: .03, effect: .04, xp: n => 400 * Math.min(n, 10), scale: lv => 1 + .06 * (Math.max(1, Math.floor(finite(lv)) || 1) - 1), assist: .4, skillAt: 5, skillEvery: 24,
  howl: {radius: 100, time: 3}, coil: {time: 2.5, bossTime: 1}, rocks: {radius: 55, time: 1.5, bossTime: .6, hit: .3}, leech: .3, leechCap: .02,
  train: {price: n => 150 * n, part: .5}};
 Z.PET_SKILLS = {
@@ -27,19 +29,20 @@ Object.assign(P, {
  petXp(id) { const pet = this.player.pets && this.player.pets[id]; return pet ? Math.max(0, finite(pet.xp)) : 0; },
  // Experiencia que le falta al compañero para pasar de `lv` a `lv + 1`, según tu nivel.
  petXpNeeded(lv, playerLevel = this.player.level) { return Math.round(L.xp(lv) * L.scale(playerLevel)); },
- petFactor(id, kind) { return 1 + L[kind] * (Math.max(1, this.petLevel(id)) - 1) * (kind === 'cooldown' ? -1 : 1); },
+ petFactor(id, kind) { return 1 + L[kind] * (Math.min(L.stats, Math.max(1, this.petLevel(id))) - 1) * (kind === 'cooldown' ? -1 : 1); },
  // Suma experiencia al compañero; devuelve cuántos niveles subió.
  petGainXp(id, amount) {
   const pet = this.player.pets && this.player.pets[id]; if (!pet || amount <= 0) return 0;
-  pet.level = this.petLevel(id); pet.xp = this.petXp(id) + amount; let ups = 0;
+  pet.level = this.petLevel(id); pet.xp = this.petXp(id) + amount; let ups = 0; const from = pet.level;
   while (pet.level < L.max && pet.xp >= this.petXpNeeded(pet.level)) { pet.xp -= this.petXpNeeded(pet.level); pet.level++; ups++; }
   if (pet.level >= L.max) pet.xp = 0;
   if (ups) {
    const name = this.petName(id), lv = pet.level;
    if (this.pet && this.pet.id === id) { this.effect(this.pet.x, this.pet.y - 30, 'miss', 1.4, {text: '¡Nivel ' + lv + '!'}); this.effect(this.pet.x, this.pet.y - 16, 'heart', 1.2); }
    this.sound.play('legend');
-   this.emit('toast', {message: Z.PETS[id].icon + ' ¡' + name + ' subió al nivel ' + lv + '!' + (lv === L.skillAt ? ' Aprendió «' + Z.PET_SKILLS[id].name + '»: ' + Z.PET_SKILLS[id].detail : lv === L.max ? ' Llegó al máximo: ya son uña y carne.' : ' Sus efectos duran un poco más y salen más seguido.')});
-   if (lv >= L.max && this.awardMedal) this.awardMedal('bestfriend');
+   const coat = (Z.PET_COLORS || []).filter(c => c.level > from && c.level <= lv).pop();
+   this.emit('toast', {message: Z.PETS[id].icon + ' ¡' + name + ' subió al nivel ' + lv + '!' + (coat ? ' Desbloqueó el color «' + coat.name + '»: elegilo en su ficha.' : lv === L.skillAt ? ' Aprendió «' + Z.PET_SKILLS[id].name + '»: ' + Z.PET_SKILLS[id].detail : from < L.stats && lv >= L.stats ? ' Ya son uña y carne: no se hace más fuerte, pero sigue subiendo para desbloquear colores.' : lv > L.stats ? ' Cada dos niveles desbloquea un color nuevo.' : ' Sus efectos duran un poco más y salen más seguido.')});
+   if (lv >= L.stats && this.awardMedal) this.awardMedal('bestfriend');
    this.emit('progress');
   }
   return ups;
@@ -155,12 +158,12 @@ P.tamePet = function (id) { const r = baseTame.call(this, id); if (r && this.pla
 
 /* ---------- Dibujo ---------- */
 const D = () => Z.Draw, Px = Z.Pixel;
-// Nivel 10: brillitos dorados alrededor del compañero. Asustados por el aullido: gotitas de sudor.
+// Desde el nivel 10: brillitos dorados alrededor del compañero. Asustados por el aullido: gotitas de sudor.
 const baseExtras = Z.extraRenderables;
 Z.extraRenderables = function (game, visible, time) {
  const list = baseExtras ? baseExtras(game, visible, time) : [];
  const pet = game.pet;
- if (pet && game.petLevel && game.petLevel(pet.id) >= L.max && visible(pet.x, pet.y, 40)) list.push({y: pet.y + .6, kind: 'custom', draw: (c, t) => {
+ if (pet && game.petLevel && game.petLevel(pet.id) >= L.stats && visible(pet.x, pet.y, 40)) list.push({y: pet.y + .6, kind: 'custom', draw: (c, t) => {
   const {rect} = D();
   for (let k = 0; k < 4; k++) { const a = t * 2.2 + k * Math.PI / 2, x = pet.x + Math.cos(a) * 11, y = pet.y - 10 + Math.sin(a) * 5 - (pet.id === 'bat' ? 12 : 0), on = Math.sin(t * 6 + k * 2) > 0;
    c.globalAlpha = on ? 1 : .5; rect(c, x, y, 1, 1, '#fff0a6'); if (on) { rect(c, x - 1, y, 3, 1, '#e2b23c'); rect(c, x, y - 1, 1, 3, '#e2b23c'); } }

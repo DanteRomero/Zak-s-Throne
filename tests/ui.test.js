@@ -164,6 +164,13 @@
    assert('La página del compañero tiene su retrato, nivel y estadísticas',!!document.querySelector('.sheet-frame.pet canvas')&&text.includes('Batito')&&text.includes('Daño por golpe')&&text.includes('Especial cada')&&text.includes(Zak.PET_SKILLS.bat.name));
    const input=document.getElementById('pet-sheet-name');input.value='Nocturno';clickText('Cambiar nombre');
    assert('Desde la ficha se le cambia el nombre',g.petName('bat')==='Nocturno'&&document.getElementById('pet-sheet-name').value==='Nocturno');
+   // v2.80: colores de pelaje que se desbloquean por nivel.
+   const coat=id=>document.querySelector('.pet-coat[data-coat="'+id+'"]');
+   assert('La ficha muestra los once colores, solo el original desbloqueado',document.querySelectorAll('.pet-coat').length===11&&document.querySelectorAll('.pet-coat.locked').length===10&&coat('base').classList.contains('selected'));
+   coat('black').click();assert('Un color bloqueado no se pone',g.petCoat('bat')==='base'&&/nivel 12/.test(document.getElementById('toast-container').textContent));
+   g.player.pets.bat.level=14;[...document.querySelectorAll('.pet-chip')].find(b=>b.textContent.includes('Nocturno')).click();coat('snow').click();
+   assert('Con nivel, se elige y queda marcado',g.petCoat('bat')==='snow'&&coat('snow').classList.contains('selected')&&document.querySelectorAll('.pet-coat.locked').length===8);
+   g.player.pets.bat.level=1;g.player.pets.bat.coat='base';
    const locked=[...document.querySelectorAll('.pet-chip.locked')];locked[0].click();
    assert('Los compañeros que no tenés se ven como silueta, con la pista',/TODAVÍA NO LO TENÉS/.test(document.getElementById('modal-content').textContent)&&!document.getElementById('pet-sheet-name'));}
   close();

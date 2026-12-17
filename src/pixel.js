@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const Z = window.Zak = window.Zak || {};
-  const Px = Z.Pixel = { scale: 1, mode: null, outlineColor: "#1b2321", flashColor: "#ffffff", tint: null };
+  const Px = Z.Pixel = { scale: 1, mode: null, outlineColor: "#1b2321", flashColor: "#ffffff", tint: null, tintKey: null };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(row => row.map(v => (v + .5) / 16));
   Px.bayer = (x, y) => BAYER[y & 3][x & 3];
   const translucent = color => color.length === 9 || color.length === 5 || color[0] === "r";

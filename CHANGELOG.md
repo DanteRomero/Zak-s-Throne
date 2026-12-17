@@ -8,6 +8,16 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.80 — 2026-12-17
+* Feature
+    - **Colores para los compañeros:** después del nivel 10 siguen subiendo hasta el 30, y cada dos niveles desbloquean un color de pelaje nuevo: Azabache (12), Nieve (14), Ceniza (16), Dorado (18), Rubí (20), Celeste (22), Lavanda (24), Menta (26), Rosa (28) y Arcoíris (30), que va cambiando de color. Se eligen en la ficha del compañero (C, página «Tu compañero»). Solo cambia el pelaje: los ojos, el collar, los cristales y las alas quedan igual.
+* Change
+    - Los compañeros ya no se hacen más fuertes después del nivel 10: los niveles del 11 al 30 son solo para los colores, y todos cuestan la misma experiencia que el 10. La medalla «Uña y carne» sigue llegando al nivel 10.
+    - **El Licon, redibujado como un dragón de cuatro patas:** patas de atrás gruesas y de adelante más finas, cuello largo, cabeza de pterodáctilo con pico largo y dientes, una cresta grande de plumas azules y alas de membrana con las puntas azules. Camina con las patas en diagonal y vuela con las patas recogidas.
+    - Las alas de los ángeles salen de los hombros y no de la cabeza.
+* Fix
+    - El retrato del Chansín ya no se corta en la ficha y en la guardería.
+
 ## v2.79 — 2026-12-17
 * Change
     - **Fuentes grandes en el medio de las zonas:** el pozo de la plaza de Palihue City queda adentro de una fuente con techo de tejas, chorros de agua y macetas con flores; el del Santuario es una fuente de agua violeta de varios pisos con un cristal que flota arriba; en La tierra de los dioses, la plaza tiene una fuente de mármol y oro de tres pisos con el gran cristal violeta, y los jardines, un ángel de mármol que levanta un cántaro, con cisnes. Siguen curando como siempre.
@@ -109,17 +119,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 * Fix
     - **Ya no quedás trabado al empezar en Navidad:** Mica, una de los chicos de las estrellitas, aparecía justo en el punto donde arranca la partida (también en los mundos compartidos) y no te dejaba moverte. Los cuatro chicos ahora arrancan y pasean lejos de ese lugar.
     - Si alguna vez quedás encimado con un vecino, podés caminar para salir.
-
-## v2.65 — 2026-12-04
-* Feature
-    - **Mundos compartidos:** el inicio ahora tiene **Solo** (las tres ranuras de siempre) y **Mundo compartido**. Cada cuenta puede estar en hasta 3 mundos de hasta 8 jugadores. Se crean con un código de 6 letras para pasarles a los amigos, y quedan guardados.
-    - **Cada uno con lo suyo:** en cada mundo empezás con un personaje nuevo y tu progreso se guarda solo en la nube de tu cuenta.
-    - **Se ven en las zonas seguras** (la aldea, la guardería, el Santuario y la Feria), con su nombre en celeste. En las zonas peligrosas cada uno pelea con sus propios enemigos.
-    - **Chat del mundo** (botón 💬) y **gestos** que aparecen arriba del personaje.
-    - **Regalos:** guita, cosas de la bolsa y materiales, desde Pausa → Jugadores. Llegan aunque el otro esté desconectado.
-    - **Pescar juntos:** con alguien del mundo pescando cerca, pican más rápido.
-    - **Ranking de cada mundo**, solo con sus jugadores. Los personajes de los mundos no van al ranking de amigos.
-    - El creador puede cambiarle el nombre al mundo y sacar a alguien.
-* Change
-    - **Juego nuevo** y **Cargar juego** ahora están adentro de **Solo**. Las partidas guardadas siguen igual.
-    - La política de privacidad cuenta qué se guarda de los mundos compartidos.

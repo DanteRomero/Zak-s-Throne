@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.79**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.80**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -408,7 +408,7 @@ Al **nivel 5** aprenden una habilidad, que no hace daño (o casi):
 | 🐉 Licon | **Tormenta** | Caen relámpagos sobre hasta 3 enemigos: los aturde 1,2 s (los jefes, 0,5 s; Zak, nada) y pegan poquito. No la usa mientras lo montás. |
 | 🐒 Monin | **Distracción** | Llama a los enemigos comunes de alrededor: durante 4 s todos van a pegarle a él, y él los esquiva saltando. Mientras tanto no te atacan. A los jefes no les hace nada. |
 
-Al **nivel 10** brillan con unos destellos dorados y dan una medalla. En la guardería, **Doña Herminia entrena** a los que esperan ahí: cada entrenamiento les da medio nivel y cuesta ◉ 150 por su nivel. Al que llevás con vos lo entrenás peleando. El nivel se ve en la ficha (C, página «Tu compañero») y en la guardería.
+Al **nivel 10** brillan con unos destellos dorados, dan una medalla y ya no se hacen más fuertes. Siguen subiendo hasta el **nivel 30**, solo para desbloquear **colores de pelaje**: uno cada dos niveles (Azabache al 12, Nieve, Ceniza, Dorado, Rubí, Celeste, Lavanda, Menta, Rosa y Arcoíris al 30). Se eligen en la ficha del compañero y solo cambian el pelaje. En la guardería, **Doña Herminia entrena** a los que esperan ahí: cada entrenamiento les da medio nivel y cuesta ◉ 150 por su nivel. Al que llevás con vos lo entrenás peleando. El nivel se ve en la ficha (C, página «Tu compañero») y en la guardería.
 
 ## Medallas
 
@@ -815,6 +815,7 @@ Implementado con **HTML, CSS y JavaScript**, sin paquetes externos. El mundo se 
 - `src/sky-pets.js`: el Chansín y el Licon: cómo pelean según el arma, la danza curación y la montura.
 - `src/sky-art.js`: los dibujos de La tierra de los dioses (el fondo en su propio lienzo, el castillo, los objetos y los ángeles).
 - `src/fountains.js`: las fuentes grandes del medio de las zonas: el pozo de la plaza, la del Santuario y las dos del cielo.
+- `src/pet-coats.js`: los colores de pelaje de los compañeros: cuáles hay, en qué nivel se desbloquean y cómo se pintan.
 - `src/sky-beasts.js`: los animales del cielo (caballos alados, ciervos, fénix, Chansín y Licon) y las alas de plumas de los ángeles, con lo que hace cada animal cuando está quieto.
 - `src/ui-sky.js`: el botón para montar al Licon.
 - `src/ui.js`: menús, HUD, ficha, bolsa, diario y misiones, tienda, ranking, guardados y controles táctiles.
@@ -840,9 +841,9 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 332 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 336 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
-También se incluyen 197 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
+También se incluyen 200 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 
 ```sh
 python tests/browser_check.py tests/index.html --script tests/engine.test.js
