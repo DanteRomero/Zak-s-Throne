@@ -2244,6 +2244,22 @@
       ok(sky.filter(n => n.kind === 'pegasus').length >= 4, 'winged horses'); ok(sky.filter(n => n.guardian).length >= 4, 'guardians');
       for (const n of sky) { ok(Z.skyGround(n.x, n.y), n.name + ' stands on an island'); ok(!Z.collides(w, n.x, n.y, n.radius || 9), n.name + ' is not stuck'); }
     });
+    test('v2.84: the land of the gods is bigger, and the village houses are spread over the whole island', () => {
+      skyFixture(); const mid = SK.islands.find(e => e.id === 'mid'); ok(mid.rx * mid.ry > 460 * 270 * 1.8, 'the village island grew');
+      ok(SK.view.x >= Z.WORLD_LEFT && SK.view.x + SK.view.w <= game.world.width, 'inside the map'); ok(SK.islands.every(e => e.x - e.rx > Z.WORLD_LEFT + 20 && e.x + e.rx < game.world.width - 20));
+      const houses = game.world.objects.filter(o => o.type === 'skyhouse'); ok(houses.length >= 18, 'more houses: ' + houses.length);
+      const at = h => ({x: h.x + h.w / 2, y: h.y + h.h}), far = houses.filter(h => Math.hypot(at(h).x - SK.plaza.x, at(h).y - SK.plaza.y) > 380); ok(far.length >= 5, 'not only around the plaza: ' + far.length);
+      for (const h of houses) { const p = at(h); ok(Z.skyGround(h.x, p.y) && Z.skyGround(h.x + h.w, p.y), 'house on the island'); ok(!Z.skyOnPath(p.x, p.y) && !Z.skyOnPath(h.x, h.y) && !Z.skyOnPath(h.x + h.w, h.y), 'house off the paths'); }
+      for (const a of houses) for (const b of houses) if (a !== b) ok(Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y) >= 90, 'houses keep their distance');
+      ok(game.world.objects.filter(o => o.type === 'skytree' && Z.isSky(Z.biomeAt(o.x, o.y))).length >= 150, 'still full of trees');
+    });
+    test('v2.84: a save made in the sky before the islands grew comes back in the same place of the new map', () => {
+      fixture('gero', true); const old = game.snapshot(); delete old.player.skyMap; Object.assign(old.player, {x: 560, y: 5650});
+      game.restore(old, 1); close(game.player.x, SK.grow.SX(560), 1); close(game.player.y, SK.grow.SY(5650), 1); equal(game.biome, 'skyvillage'); equal(game.player.skyMap, Z.SKY_MAP);
+      game.restore(game.snapshot(), 1); close(game.player.x, SK.grow.SX(560), 1, 'not moved twice');
+      Object.assign(old.player, {x: 700, y: 6352}); game.restore(old, 1); close(game.player.x, SK.arrive.x, 1); close(game.player.y, SK.arrive.y, 1, 'the old arrival spot is the new one');
+      Object.assign(old.player, {x: 770, y: 960}); game.restore(old, 1); equal(game.player.x, 770); equal(game.player.y, 960, 'outside the sky nothing moves');
+    });
     test('v2.73: crossing the altar portal leads to the land of the gods, and its own portal takes you back', () => {
       fixture('gero', true); game.settings.intro = false; game.cutscene = null; game.questFlags.story_temple_portal = true; skyPlace(Z.TEMPLE.altar.x, Z.TEMPLE.altar.y + 40);
       game.crossSkyPortal('sky'); equal(game.cutscene.id, 'skyPortal'); advance(2.8); equal(game.biome, 'skyvillage'); equal(game.cutscene && game.cutscene.id, 'skyArrive', 'first time: a short scene');
@@ -2286,7 +2302,7 @@
       ok(!skyNpc('pet-wild-chansin'), 'it leaves the meadow');
     });
     test('v2.73: chansines are curious and sometimes follow you around the meadow', () => {
-      skyFixture(); skyPlace(-200, 5600); const roll = Math.random; Math.random = () => 0;
+      skyFixture(); skyPlace(SK.grow.SX(-200), SK.grow.SY(5600)); const roll = Math.random; Math.random = () => 0;
       try { advance(.1); const n = game.world.npcs.find(m => m.kind === 'chansin' && m.follow > 0); ok(n, 'one comes over'); advance(1); ok(Math.hypot(n.targetX - game.player.x, n.targetY - game.player.y) < 40, 'walks to you'); } finally { Math.random = roll; }
     });
     test('v2.73: hitting near a Licon: a small bolt that does not give a lightning stone, and they fly away for 5 minutes', () => {

@@ -3,6 +3,8 @@
 (function () {
 'use strict';
 const Z = window.Zak, Px = Z.Pixel, SKY = Z.SKY, VIEW = SKY.view;
+// v2.84: la zona se agrandó. SX y SY pasan las medidas de antes a las de ahora; el castillo se corre entero.
+const {SX, SY, k: GROW, castle: CASTLE} = SKY.grow;
 const R = (c, x, y, w, h, col) => Px.rect(c, x, y, w, h, col), POLY = (c, pts, col) => Px.poly(c, pts, col);
 // Px.oval no usa la escala de dibujo (Px.scale) como los rectángulos y polígonos: acá sí, así los retratos y la guardería no se desarman.
 const OVAL = (c, x, y, rx, ry, col) => { const S = Px.scale; Px.oval(c, x * S, y * S, rx * S, ry * S, col); };
@@ -27,7 +29,8 @@ function cloud(c, x, y, size, seed, tint = '#ffffff', shade = '#dbe6f5') {
  for (let k = 0; k < n; k++) { const ox = (k - n / 2) * size * .55 + hash(seed, k + 2) * size * .3, r = size * (.45 + hash(seed, k + 9) * .4); OVAL(c, x + ox, y + 3, r * 1.1, r * .62, shade); }
  for (let k = 0; k < n; k++) { const ox = (k - n / 2) * size * .55 + hash(seed, k + 2) * size * .3, r = size * (.45 + hash(seed, k + 9) * .4); OVAL(c, x + ox, y - r * .15, r, r * .55, tint); }
 }
-const ISLETS = [[-470, 5130, 50], [150, 5180, 34], [1240, 5200, 42], [1930, 5170, 56], [-480, 6150, 60], [190, 6400, 40], [1210, 6420, 46], [1900, 6170, 52], [1050, 6330, 26], [330, 6300, 24], [1960, 5940, 30], [-520, 5930, 28]];
+const ISLETS = [[-470, 5130, 50], [150, 5180, 34], [1240, 5200, 42], [1930, 5170, 56], [-480, 6150, 60], [190, 6400, 40], [1210, 6420, 46], [1900, 6170, 52], [1050, 6330, 26], [330, 6300, 24], [1920, 5940, 30], [-500, 5930, 28]]
+ .map(([x, y, r]) => [SX(x), SY(y), Math.round(r * 1.15)]);
 // Ruido suave: manchas de pasto, de flores y de musgo que no se repiten.
 function vnoise(x, y, s) {
  const gx = Math.floor(x / s), gy = Math.floor(y / s), fx = x / s - gx, fy = y / s - gy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
@@ -210,21 +213,25 @@ function cWall(c, x0, x1, top, base, seed) {
 function castleWings(c) {
  const top = VIEW.y, H = 620, cv = document.createElement('canvas'); cv.width = VIEW.w; cv.height = H;
  const t = cv.getContext('2d'); t.imageSmoothingEnabled = false; t.translate(-VIEW.x, -top);
- const B = 5400;
- cWall(t, -560, 320, B - 190, B, 11); cWall(t, 1080, 2000, B - 190, B, 12);
- const towers = [[-540, 70, 520, 1], [-420, 44, 330, 1], [-330, 90, 640, 0], [-190, 48, 380, 1], [-80, 64, 470, 1], [40, 40, 300, 1], [150, 76, 560, 0], [250, 46, 360, 1],
-  [1100, 46, 360, 1], [1180, 76, 560, 0], [1300, 40, 300, 1], [1380, 64, 470, 1], [1490, 48, 380, 1], [1590, 90, 640, 0], [1730, 44, 330, 1], [1820, 70, 520, 1], [1930, 50, 400, 1]];
- for (const [x, w, h, roof] of towers) cTower(t, x, B, w, h, x, {roof: !!roof});
+ const B = 5400 + CASTLE.y, L0 = 320 + CASTLE.x, R0 = 1080 + CASTLE.x;
+ cWall(t, VIEW.x, L0, B - 190, B, 11); cWall(t, R0, VIEW.x + VIEW.w, B - 190, B, 12);
+ // Las torres de antes, repartidas a lo ancho de las alas (que ahora son más largas), y otras más chicas entre medio.
+ const left = x => L0 - (320 - x) * (L0 - VIEW.x) / 880, right = x => R0 + (x - 1080) * (VIEW.x + VIEW.w - R0) / 920;
+ const towers = [[-540, 70, 520, 1], [-420, 44, 330, 1], [-330, 90, 640, 0], [-190, 48, 380, 1], [-80, 64, 470, 1], [40, 40, 300, 1], [150, 76, 560, 0], [250, 46, 360, 1]].map(([x, ...r]) => [Math.round(left(x)), ...r])
+  .concat([[1100, 46, 360, 1], [1180, 76, 560, 0], [1300, 40, 300, 1], [1380, 64, 470, 1], [1490, 48, 380, 1], [1590, 90, 640, 0], [1730, 44, 330, 1], [1820, 70, 520, 1], [1930, 50, 400, 1]].map(([x, ...r]) => [Math.round(right(x)), ...r]));
+ const small = [];
+ for (let k = 1; k < towers.length; k++) { const [a, aw] = towers[k - 1], [b] = towers[k]; if (b - a - aw > 70) small.push([Math.round((a + aw + b) / 2 - 18), 36, 240 + Math.round(hash(k, 77) * 160), 1]); }
+ for (const [x, w, h, roof] of [...small, ...towers]) cTower(t, x, B, w, h, x, {roof: !!roof});
  // Puentes que unen las alas con el cuerpo principal.
- for (const [x0, x1] of [[260, 330], [1070, 1140]]) { R(t, x0, B - 250, x1 - x0, 26, CW.wall); R(t, x0, B - 250, x1 - x0, 3, CW.light); for (let k = x0; k < x1; k += 14) { OVAL(t, k + 7, B - 222, 6, 5, CW.shade); } }
+ for (const [x0, x1] of [[260, 330], [1070, 1140]].map(p => p.map(x => x + CASTLE.x))) { R(t, x0, B - 250, x1 - x0, 26, CW.wall); R(t, x0, B - 250, x1 - x0, 3, CW.light); for (let k = x0; k < x1; k += 14) { OVAL(t, k + 7, B - 222, 6, 5, CW.shade); } }
  t.globalCompositeOperation = 'source-atop'; t.fillStyle = 'rgba(196,214,244,.45)'; t.fillRect(VIEW.x, top, VIEW.w, H);
  c.drawImage(cv, VIEW.x, top);
  // Un banco de nubes tapa donde terminan.
- for (let k = 0; k < 34; k++) cloud(c, VIEW.x + k * (VIEW.w / 33) + hash(k, 61) * 40, B - 10 + hash(k, 62) * 30, 40 + hash(k, 63) * 30, 300 + k, '#f6f8ff', '#dfe6f6');
+ for (let k = 0; k < 44; k++) cloud(c, VIEW.x + k * (VIEW.w / 43) + hash(k, 61) * 40, B - 10 + hash(k, 62) * 30, 40 + hash(k, 63) * 30, 300 + k, '#f6f8ff', '#dfe6f6');
 }
 // La base de piedra del castillo: baja por detrás de la isla de la puerta.
 function castlePlinth(c) {
- const x0 = 290, x1 = 1110, top = 5112, stone = 5172, cx = SKY.gate.x;
+ const x0 = 290, x1 = 1110, top = 5112, stone = 5172, cx = SKY.gate.x - CASTLE.x;
  // Una terraza de piedra corta y, debajo, roca que se afina como la de las islas, con musgo y enredaderas.
  for (let x = x0; x < x1; x += 2) {
   const dx = (x - cx) / ((x1 - x0) / 2), depth = 30 + 230 * Math.max(0, 1 - Math.abs(dx)) ** .75 * (.82 + hash(x >> 3, 5) * .3), light = dx < -.2 ? 0 : dx > .3 ? 2 : 1;
@@ -237,7 +244,7 @@ function castlePlinth(c) {
  for (let k = x0 + 10; k < x1; k += 40) { R(c, k, top - 8, 6, 8, CW.wall); R(c, k - 1, top - 10, 8, 2, CG.base); }
 }
 function castleFront(c) {
- const B = 5132, cx = SKY.gate.x;
+ const B = 5132, cx = SKY.gate.x - CASTLE.x;
  // Torres gigantes de las puntas y agujas que sí se ven enteras.
  cTower(c, 296, B + 10, 96, 520, 21, {roof: false, banner: 26}); cTower(c, 1008, B + 10, 96, 520, 22, {roof: false, banner: 26});
  cTower(c, 400, B, 40, 190, 23); cTower(c, 960, B, 40, 190, 24);
@@ -280,20 +287,21 @@ function paintSky() {
  }
  // Nubes de lejos, después las islitas que flotan.
  let seed = 1;
- for (let k = 0; k < 70; k++, seed++) cloud(c, VIEW.x + hash(seed, 3) * VIEW.w, VIEW.y + hash(seed, 4) * VIEW.h, 22 + hash(seed, 5) * 40, seed, '#f3f8ff', '#d6e3f6');
+ for (let k = 0; k < 110; k++, seed++) cloud(c, VIEW.x + hash(seed, 3) * VIEW.w, VIEW.y + hash(seed, 4) * VIEW.h, 22 + hash(seed, 5) * 40, seed, '#f3f8ff', '#d6e3f6');
  castleWings(c);
  // Rayos de luz que bajan desde atrás del castillo.
  c.globalAlpha = .09;
- for (let k = 0; k < 9; k++) { const a = -1.05 + k * .26, w = .07 + hash(k, 3) * .06, top = {x: SKY.gate.x, y: VIEW.y - 60}, L = 1300; POLY(c, [[top.x, top.y], [top.x + Math.sin(a - w) * L, top.y + Math.cos(a - w) * L], [top.x + Math.sin(a + w) * L, top.y + Math.cos(a + w) * L]], '#fffbe6'); }
+ for (let k = 0; k < 9; k++) { const a = -1.05 + k * .26, w = .07 + hash(k, 3) * .06, top = {x: SKY.gate.x, y: VIEW.y - 60}, L = 1300 * GROW; POLY(c, [[top.x, top.y], [top.x + Math.sin(a - w) * L, top.y + Math.cos(a - w) * L], [top.x + Math.sin(a + w) * L, top.y + Math.cos(a + w) * L]], '#fffbe6'); }
  c.globalAlpha = 1;
  ISLETS.forEach(([x, y, r], i) => islet(c, x, y, r, i + 40));
- castlePlinth(c);
+ // La base y el frente del castillo se pintan con las medidas de siempre, corridos con todo el castillo.
+ c.save(); c.translate(CASTLE.x, CASTLE.y); castlePlinth(c); c.restore();
  // Las islas: de atrás para adelante.
  const islands = SKY.islands.slice().sort((a, b) => a.y - b.y);
  for (const e of islands) { cliff(c, e, e.x + e.y); islandTop(c, e, e.x * 3 + e.y); }
- castleFront(c);
+ c.save(); c.translate(CASTLE.x, CASTLE.y); castleFront(c); c.restore();
  // Cascadas: del borde de las islas al vacío.
- const fall = (x, e, len, w) => { const dx = (x - e.x) / e.rx, edge = e.y + e.ry * Math.sqrt(1 - dx * dx); waterfall(c, x, edge - 4, len, w, x); };
+ const fall = (x0, e, len0, w) => { const x = SX(x0), len = Math.round(len0 * GROW), dx = (x - e.x) / e.rx, edge = e.y + e.ry * Math.sqrt(1 - dx * dx); waterfall(c, x, edge - 4, len, w, x); };
  const by = id => SKY.islands.find(e => e.id === id);
  fall(400, by('low'), 240, 16); fall(1000, by('low'), 220, 14); fall(-300, by('left'), 260, 14); fall(1740, by('right'), 230, 12); fall(340, by('mid'), 150, 10); fall(1080, by('mid'), 160, 10);
  fall(-60, by('left'), 200, 10); fall(1460, by('right'), 210, 10); fall(560, by('top'), 90, 8); fall(860, by('top'), 100, 8); fall(1880, by('right'), 140, 8); fall(-440, by('left'), 150, 8);
@@ -302,12 +310,12 @@ function paintSky() {
  rimBushes(c);
  for (const p of SKY.ponds) pond(c, p);
  // Arroyitos de las lagunas a las cascadas.
- for (const [x0, y0, x1] of [[400, 6010, 400], [1000, 6015, 1000], [-300, 5790, -300], [1740, 5795, 1740]]) {
+ for (const [x0, y0, x1] of [[400, 6010, 400], [1000, 6015, 1000], [-300, 5790, -300], [1740, 5795, 1740]].map(([x, y]) => [SX(x), SY(y), SX(x)])) {
   const e = SKY.islands.find(i => Math.abs(i.x - x1) < i.rx && y0 > i.y - i.ry && y0 < i.y + i.ry + 40), dx = (x1 - e.x) / e.rx, edge = e.y + e.ry * Math.sqrt(1 - dx * dx);
   for (let y = y0; y < edge - 2; y += 2) { R(c, x0 - 4, y, 8, 2, '#6cb4e6'); if (y % 6 === 0) R(c, x0 - 2, y, 2, 1, '#d8f0ff'); }
  }
  // Nubes de adelante, abajo de todo.
- for (let k = 0; k < 40; k++, seed++) cloud(c, VIEW.x + k * (VIEW.w / 39) + hash(seed, 7) * 50, VIEW.y + VIEW.h - 40 + hash(seed, 8) * 40, 34 + hash(seed, 9) * 30, seed, '#ffffff', '#e4dcf4');
+ for (let k = 0; k < 52; k++, seed++) cloud(c, VIEW.x + k * (VIEW.w / 51) + hash(seed, 7) * 50, VIEW.y + VIEW.h - 40 + hash(seed, 8) * 40, 34 + hash(seed, 9) * 30, seed, '#ffffff', '#e4dcf4');
  c.restore(); Px.scale = before;
  return cv;
 }

@@ -16,22 +16,31 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), finite = n => Number.isF
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /* ---------- Las medidas ---------- */
+// v2.84: la zona creció un 30 % (y la isla de la aldea, un poco más). Las medidas se siguen escribiendo como eran antes y
+// pasan por SX y SY, que las agrandan y las corren a la derecha para aprovechar el ancho del mapa (de −780 a 2400).
+// Las cosas (casas, árboles, vecinos) no cambian de tamaño: solo se separan. El castillo se corre entero (CASTLE).
+const GROW = 1.3, SX = x => Math.round(810 + (x - 710) * GROW), SY = y => Math.round(4904 + (y - 4904) * GROW);
+const CASTLE = {x: SX(700) - 700, y: 62};
+const at = p => ({...p, x: SX(p.x), y: SY(p.y)});
 // Debajo de todo el mapa, aislada. El fondo general sigue en 3180 × 4900; esta zona tiene su propio lienzo.
-const VIEW = {x: -560, y: 4904, w: 2560, h: 1596};
+const VIEW = {x: -780, y: 4904, w: 3180, h: SY(6500) - 4904};
 const BG_LIMIT = Z.BACKGROUND_LIMIT = 4900;
 // Lo que se pisa: islas (elipses) y escaleras y puentes (rectángulos). Las lagunas no se pisan.
 const ISLANDS = [
- {id: 'top', x: 700, y: 5250, rx: 300, ry: 140}, {id: 'mid', x: 700, y: 5650, rx: 460, ry: 270},
+ {id: 'top', x: 700, y: 5250, rx: 300, ry: 140}, {id: 'mid', x: 700, y: 5650, rx: 460, ry: 270, more: [1.08, 1.05]},
  {id: 'low', x: 700, y: 6060, rx: 360, ry: 190}, {id: 'dock', x: 700, y: 6350, rx: 170, ry: 90},
  {id: 'left', x: -180, y: 5660, rx: 290, ry: 250}, {id: 'right', x: 1580, y: 5660, rx: 310, ry: 260}
-];
+].map(({more = [1, 1], ...e}) => ({...at(e), rx: Math.round(e.rx * GROW * more[0]), ry: Math.round(e.ry * GROW * more[1])}));
+// Las escaleras se alargan y los puentes se estiran; el ancho del paso queda igual.
+const stretch = r => r.kind === 'stairs' ? {...r, x: SX(r.x + r.w / 2) - r.w / 2, y: SY(r.y), h: Math.round(r.h * GROW)} : {...r, x: SX(r.x), y: SY(r.y + r.h / 2) - r.h / 2, w: Math.round(r.w * GROW)};
 const STEPS = [{x: 662, y: 5366, w: 76, h: 40, kind: 'stairs'}, {x: 662, y: 6226, w: 76, h: 54, kind: 'stairs'},
- {x: 96, y: 5630, w: 170, h: 44, kind: 'bridge'}, {x: 1134, y: 5630, w: 160, h: 44, kind: 'bridge'}];
-const PONDS = [{x: 430, y: 5990, rx: 78, ry: 34}, {x: 975, y: 5995, rx: 74, ry: 32}, {x: -300, y: 5770, rx: 70, ry: 34}, {x: 1730, y: 5780, rx: 58, ry: 26}];
+ {x: 96, y: 5630, w: 170, h: 44, kind: 'bridge'}, {x: 1134, y: 5630, w: 160, h: 44, kind: 'bridge'}].map(stretch);
+const PONDS = [{x: 430, y: 5990, rx: 78, ry: 34}, {x: 975, y: 5995, rx: 74, ry: 32}, {x: -300, y: 5770, rx: 70, ry: 34}, {x: 1730, y: 5780, rx: 58, ry: 26}]
+ .map(p => ({...at(p), rx: Math.round(p.rx * GROW), ry: Math.round(p.ry * GROW)}));
 const SKY = Z.SKY = {
- view: VIEW, islands: ISLANDS, steps: STEPS, ponds: PONDS,
- gate: {x: 700, y: 5122}, plaza: {x: 700, y: 5645}, fountain: {x: 700, y: 6040},
- arrive: {x: 700, y: 6352}, portal: {x: 700, y: 6412}, orrery: {x: 1640, y: 5560}, gazebo: {x: -230, y: 5530}
+ view: VIEW, islands: ISLANDS, steps: STEPS, ponds: PONDS, grow: {k: GROW, SX, SY, castle: CASTLE},
+ gate: {x: 700 + CASTLE.x, y: 5122 + CASTLE.y}, plaza: at({x: 700, y: 5645}), fountain: at({x: 700, y: 6040}),
+ arrive: at({x: 700, y: 6352}), portal: at({x: 700, y: 6412}), orrery: at({x: 1640, y: 5560}), gazebo: at({x: -230, y: 5530})
 };
 Z.SKY_FLAGS = {arrived: 'story_sky_arrived'};
 const inView = (x, y) => x >= VIEW.x && x < VIEW.x + VIEW.w && y >= VIEW.y && y < VIEW.y + VIEW.h;
@@ -41,8 +50,11 @@ const inRect = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r
 const ground = Z.skyGround = (x, y) => (ISLANDS.some(e => inEllipse(e, x, y)) || STEPS.some(r => inRect(r, x, y))) && !PONDS.some(e => inEllipse(e, x, y));
 SKY.pond = (x, y) => PONDS.some(e => inEllipse(e, x, y));
 // Caminos de piedra: la calle de la escalera, la que cruza los puentes, la plaza y las rondas de las fuentes.
-const PATHS = SKY.paths = [{x: 676, y: 5130, w: 48, h: 1300}, {x: -430, y: 5626, w: 2280, h: 48}, {x: 540, y: 5140, w: 320, h: 56}, {x: -250, y: 5530, w: 40, h: 110}, {x: 1620, y: 5570, w: 40, h: 80}];
-const DISCS = SKY.discs = [{x: 700, y: 5645, r: 112}, {x: 700, y: 6040, r: 84}, {x: 1640, y: 5560, r: 72}, {x: -230, y: 5530, r: 60}, {x: 700, y: 6350, r: 64}];
+const across = r => ({...r, x: SX(r.x), y: SY(r.y + r.h / 2) - r.h / 2, w: Math.round(r.w * GROW)}), along = r => ({...r, x: SX(r.x + r.w / 2) - r.w / 2, y: SY(r.y), h: Math.round(r.h * GROW)});
+const PATHS = SKY.paths = [{x: 676 + CASTLE.x, y: 5130 + CASTLE.y, w: 48, h: SY(6430) - 5130 - CASTLE.y}, across({x: -430, y: 5626, w: 2280, h: 48}), {x: 540 + CASTLE.x, y: 5140 + CASTLE.y, w: 320, h: 56},
+ along({x: -250, y: 5530, w: 40, h: 110}), along({x: 1620, y: 5570, w: 40, h: 80})];
+const DISCS = SKY.discs = [{x: 700, y: 5645, r: 112}, {x: 700, y: 6040, r: 84}, {x: 1640, y: 5560, r: 72}, {x: -230, y: 5530, r: 60}, {x: 700, y: 6350, r: 64}]
+ .map(d => ({...at(d), r: Math.round(d.r * GROW)}));
 Z.skyOnPath = (x, y) => PATHS.some(r => inRect(r, x, y)) || DISCS.some(d => Math.hypot(x - d.x, (y - d.y) / .8) < d.r);
 
 const ROOMS = {skyvillage: 'La aldea del cielo', skygate: 'La puerta de los dioses', skyleft: 'El prado de los chansines', skyright: 'El risco de los Licons'};
@@ -50,9 +62,9 @@ Z.isSky = biome => Object.hasOwn(ROOMS, biome || '');
 const baseBiome = Z.biomeAt;
 Z.biomeAt = function (x, y) {
  if (!inView(x, y)) return baseBiome(x, y);
- if (x < 170) return 'skyleft';
- if (x > 1230) return 'skyright';
- return y < 5400 ? 'skygate' : 'skyvillage';
+ if (x < SX(170)) return 'skyleft';
+ if (x > SX(1230)) return 'skyright';
+ return y < SY(5400) ? 'skygate' : 'skyvillage';
 };
 Z.WORLD_HEIGHT = Math.max(Z.WORLD_HEIGHT, VIEW.y + VIEW.h + 20);
 Object.assign(Z.BIOME_NAMES, ROOMS);
@@ -129,7 +141,20 @@ const ANGELS = [
  {name: 'Ismael', x: 1000, y: 5640, look: look(3, LILAC, '#bdb7aa', 'short', {mustache: '#bdb7aa'}), lines: [
   '¿Andás buscando algo? Decime qué, que capaz lo encontramos entre los dos.',
   'Estás muy lejos de tu casa, ¿no? Se nota. Acá estás a salvo.',
-  'Los Licons del risco son mansos, pero no les levantes la mano: contestan con un rayo.']}
+  'Los Licons del risco son mansos, pero no les levantes la mano: contestan con un rayo.']},
+ // v2.84: vecinos nuevos, para la aldea más grande.
+ {name: 'Ezequiel', x: 330, y: 5700, look: look(1, WHITE, '#c2562c', 'short'), lines: [
+  '¿Viste mi casa? La del jardín con glicinas. La planté yo, hace como trescientos años.',
+  '¿Te perdiste entre las casas? Es fácil: acá cada uno construyó donde le gustó la vista.',
+  'Si buscás la plaza, seguí el ruido del agua. ¿La escuchás?']},
+ {name: 'Lucía', x: 1000, y: 5480, look: look(3, GOLD, '#1d1a17', 'curly'), lines: [
+  '¡Hola! ¿Sos nuevo por acá? Bueno… «nuevo» es poco: sos el primero en siglos.',
+  '¿Necesitás algo? Tengo té de nube recién hecho. Es casi agua, pero calentita.',
+  'La aldea creció mucho, ¿viste? Antes eran diez casitas alrededor de la fuente.']},
+ {name: 'Damián', x: 760, y: 6130, look: look(2, LILAC, '#f4efe0', 'short'), lines: [
+  '¿Venís de abajo? Contame algo de allá, que acá arriba nunca pasa nada.',
+  '¿Te gustan los jardines? Los cuidamos entre todos. Cada flor tiene su ángel.',
+  'Si estás cansado, el ángel de la fuente siempre tiene agua fresca. ¿Probaste?']}
 ];
 // Los que trabajan: cada uno con lo suyo.
 const WORKERS = [
@@ -224,10 +249,19 @@ const HERD = [
  ['crystaldeer', 'Cuarzo', 300, 5560, {}], ['crystaldeer', 'Ópalo', 960, 5530, {}], ['crystaldeer', 'Jade', 760, 5980, {variant: 1}],
  ['phoenixling', 'Chispa', 700, 5320, {}], ['phoenixling', 'Brasa', 640, 5760, {}], ['phoenixling', 'Ascua', 900, 6150, {}], ['phoenixling', 'Pavesa', 1700, 5500, {zone: 'skyright'}],
  ['chansin', 'Copito', -260, 5620, {coat: 'cream'}], ['chansin', 'Algodón', -120, 5720, {coat: 'snow'}], ['chansin', 'Pompa', -330, 5680, {coat: 'rose'}],
- ['chansin', 'Nubecita', -60, 5560, {coat: 'snow'}], ['chansin', 'Malvavisco', -200, 5800, {coat: 'rose'}]
+ ['chansin', 'Nubecita', -60, 5560, {coat: 'snow'}], ['chansin', 'Malvavisco', -200, 5800, {coat: 'rose'}],
+ // v2.84: más animales, para la zona más grande.
+ ['pegasus', 'Nube', 980, 6100, {coat: 'silver'}], ['pegasus', 'Albor', 900, 5260, {coat: 'cream'}], ['crystaldeer', 'Amatista', -300, 5560, {zone: 'skyleft'}],
+ ['crystaldeer', 'Topacio', 1390, 5650, {variant: 1, zone: 'skyright'}], ['phoenixling', 'Fulgor', 500, 5560, {}], ['phoenixling', 'Bengala', -200, 5500, {zone: 'skyleft'}],
+ ['chansin', 'Merengue', -380, 5700, {coat: 'cream'}], ['chansin', 'Frutilla', 0, 5650, {coat: 'rose'}]
 ];
 const LICONS = [['Trueno', 1460, 5640], ['Centella', 1700, 5680], ['Destello', 1600, 5810], ['Nimbus', 1760, 5560]];
-const WILD = Z.SKY_WILD = {chansin: {x: -120, y: 5490}, licon: {x: 1560, y: 5520}};
+const WILD = Z.SKY_WILD = {chansin: at({x: -120, y: 5490}), licon: at({x: 1560, y: 5520})};
+// Todos se corren con la zona agrandada; los guardianes de la puerta, con el castillo.
+for (const n of [...ANGELS, ...WORKERS, SHOP_ANGEL]) Object.assign(n, at(n));
+for (const g of GUARDIANS) Object.assign(g, g.y < 5300 ? {x: g.x + CASTLE.x, y: g.y + CASTLE.y} : at(g));
+for (const h of HERD) { h[2] = SX(h[2]); h[3] = SY(h[3]); }
+for (const l of LICONS) { l[1] = SX(l[1]); l[2] = SY(l[2]); }
 
 let GREENERY = null;
 function plantGreenery(placedObjects, random) {
@@ -240,15 +274,37 @@ function plantGreenery(placedObjects, random) {
   && !PONDS.some(e => inEllipse(e, x, y, 14)) && !homes.some(h => Math.hypot(h.x - x, h.y - y) < home)
   && !all.some(o => Math.abs(o.x + o.w / 2 - x) < (o.w / 2 + gap) && Math.abs(o.y + o.h - y) < 22 + gap * .4);
  const add = (type, x, y, w, h, solid, extra) => { out.push([type, x, y, w, h, solid, extra]); all.push({x, y, w, h}); };
- for (let i = 0, placed = 0; i < 4000 && placed < 80; i++) {
+ for (let i = 0, placed = 0; i < 8000 && placed < 150; i++) {
   const x = VIEW.x + 40 + random() * (VIEW.w - 80), y = VIEW.y + 120 + random() * (VIEW.h - 160);
   if (!firm(x, y, 30) || !clearOf(x, y, 34, 46, 30)) continue;
   add('skytree', x - 11, y - 8, 22, 14, true, {variant: (r => r < .55 ? 0 : r < .7 ? 3 : r < .85 ? 1 : 2)(random()), size: .9 + random() * .3}); placed++;
  }
- for (let i = 0, placed = 0; i < 4000 && placed < 150; i++) {
+ for (let i = 0, placed = 0; i < 8000 && placed < 280; i++) {
   const x = VIEW.x + 40 + random() * (VIEW.w - 80), y = VIEW.y + 120 + random() * (VIEW.h - 160);
   if (!firm(x, y, 18) || !clearOf(x, y, 14, 26, 14)) continue;
   add('skybush', x - 12, y - 6, 24, 8, false, {variant: Math.floor(random() * 6), size: .8 + random() * .4}); placed++;
+ }
+ return out;
+}
+
+// Las casas de la aldea: repartidas por toda la isla del medio, con lugar para un jardín entre una y otra. Lejos de los
+// caminos, de la plaza, de las lagunas, de los vecinos y de lo que ya está puesto. Salen siempre en el mismo lugar.
+let HOUSES = null;
+const HOUSE_COUNT = 20;
+function placeHouses(placed, random) {
+ const mid = ISLANDS.find(e => e.id === 'mid'), out = [];
+ const homes = [...ANGELS, ...WORKERS, ...GUARDIANS, SHOP_ANGEL, ...HERD.map(([, , x, y]) => ({x, y}))];
+ const free = (x, y) => inEllipse({...mid, rx: mid.rx - 56, ry: mid.ry - 48}, x, y) && ground(x - 34, y) && ground(x + 34, y) && ground(x, y + 20) && ground(x, y - 30)
+  && !PATHS.some(r => x > r.x - 52 && x < r.x + r.w + 52 && y > r.y - 34 && y < r.y + r.h + 46)
+  && !DISCS.some(d => Math.hypot(x - d.x, (y - d.y) / .8) < d.r + 60) && !STEPS.some(r => x > r.x - 70 && x < r.x + r.w + 70 && y > r.y - 60 && y < r.y + r.h + 60)
+  && !PONDS.some(e => inEllipse(e, x, y, 40)) && !homes.some(h => Math.hypot(h.x - x, h.y - y) < 64)
+  && !placed.some(o => Math.abs(o.x + o.w / 2 - x) < o.w / 2 + 50 && Math.abs(o.y + o.h / 2 - y) < o.h / 2 + 40);
+ for (let gap = 150; gap >= 100 && out.length < HOUSE_COUNT; gap -= 10) {
+  for (let i = 0; i < 3000 && out.length < HOUSE_COUNT; i++) {
+   const x = Math.round(mid.x - mid.rx + random() * mid.rx * 2), y = Math.round(mid.y - mid.ry + random() * mid.ry * 2);
+   if (!free(x, y) || out.some(([hx, hy]) => Math.hypot(hx - x, (hy - y) * 1.3) < gap)) continue;
+   out.push([x, y, Math.floor(random() * 3)]);
+  }
  }
  return out;
 }
@@ -260,42 +316,43 @@ Z.createWorld = function () {
  const object = (type, x, y, w, h, solid = true, extra = {}) => { const o = {id: 'sky-' + serial++, type, x, y, w, h, solid, ...extra}; world.objects.push(o); return o; };
  world.zones.push({id: 'sky', ...VIEW, name: 'La tierra de los dioses'});
  // Arriba: el castillo de los dioses, con su puerta. Al costado de la escalera, dos estatuas de ángeles.
- object('skycastle', 430, 5040, 540, 92, true);
- world.skyGate = object('skydoor', 674, 5112, 52, 22, false, {label: 'La puerta de los dioses'});
- for (const x of [560, 840]) object('skystatue', x - 14, 5150, 28, 16, true, {flip: x > 700});
- for (const x of [480, 920]) object('skybrazier', x - 7, 5220, 14, 10, true);
+ const C = CASTLE, put = (type, x, y, w, h, solid, extra) => object(type, SX(x + w / 2) - w / 2, SY(y + h) - h, w, h, solid, extra);
+ object('skycastle', 430 + C.x, 5040 + C.y, 540, 92, true);
+ world.skyGate = object('skydoor', 674 + C.x, 5112 + C.y, 52, 22, false, {label: 'La puerta de los dioses'});
+ for (const x of [560, 840]) object('skystatue', x - 14 + C.x, 5150 + C.y, 28, 16, true, {flip: x > 700});
+ for (const x of [480, 920]) put('skybrazier', x - 7, 5220, 14, 10, true);
  // La plaza: la fuente de cristal violeta, faroles dorados y bancos.
  object('skycrystalfount', SKY.plaza.x - 54, SKY.plaza.y - 20, 108, 38, true);
- for (const [x, y] of [[600, 5560], [800, 5560], [600, 5730], [800, 5730], [700, 5420], [700, 5880], [380, 5650], [1020, 5650], [230, 5560], [1180, 5560]]) object('skylamp', x - 4, y - 4, 8, 8, true);
- // Las casitas de techo azul, alrededor de la plaza.
- const houses = [[470, 5420, 0], [560, 5395, 1], [850, 5400, 2], [940, 5430, 1], [330, 5520, 2], [1060, 5520, 0], [370, 5770, 1], [1020, 5770, 2], [480, 5810, 0], [920, 5820, 1]];
- for (const [x, y, v] of houses) object('skyhouse', x - 30, y - 18, 60, 30, true, {variant: v});
+ for (const [x, y] of [[600, 5560], [800, 5560], [600, 5730], [800, 5730], [700, 5420], [700, 5880], [380, 5650], [1020, 5650], [230, 5560], [1180, 5560]]) put('skylamp', x - 4, y - 4, 8, 8, true);
  // El puesto de Aurelio: nubes y plumas.
- object('skystall', 420, 5466, 64, 22, true, {label: 'El puesto del cielo'});
+ put('skystall', 420, 5466, 64, 22, true, {label: 'El puesto del cielo'});
  // Jardines de abajo: la fuente con el cristal y los canteros.
  object('skyfountain', SKY.fountain.x - 50, SKY.fountain.y - 22, 100, 38, true);
- for (const x of [560, 840]) object('skyarch', x - 22, 6180, 44, 10, true);
+ for (const x of [560, 840]) put('skyarch', x - 22, 6180, 44, 10, true);
  // Árboles: verdes y de flores rosas. Matas de flores y cristales sueltos, para mirar.
  const trees = [[300, 5460, 0], [1110, 5460, 1], [250, 5740, 1], [1150, 5760, 0], [420, 5320, 1], [980, 5320, 0], [470, 6100, 0], [930, 6120, 1], [370, 6020, 1], [1040, 6020, 0], [640, 6250, 0], [760, 6250, 1],
   [-380, 5560, 1], [-40, 5460, 0], [-420, 5760, 0], [20, 5830, 1], [-150, 5880, 0], [1330, 5560, 0], [1820, 5640, 1], [1400, 5820, 1], [1780, 5800, 0], [1660, 5880, 0]];
- for (const [x, y, v] of trees) object('skytree', x - 11, y - 8, 22, 14, true, {variant: v});
+ for (const [x, y, v] of trees) put('skytree', x - 11, y - 8, 22, 14, true, {variant: v});
  const crystals = [[340, 5610, 0], [1060, 5600, 1], [520, 5250, 1], [880, 5250, 0], [650, 6140, 1], [760, 6000, 0], [-440, 5640, 1], [60, 5700, 0], [-260, 5450, 0], [1320, 5700, 1], [1860, 5700, 0], [1450, 5460, 1], [1700, 5900, 1]];
- for (const [x, y, v] of crystals) object('skycrystal', x - 7, y - 6, 14, 8, true, {variant: v});
+ for (const [x, y, v] of crystals) put('skycrystal', x - 7, y - 6, 14, 8, true, {variant: v});
+ // Las casitas de techo azul: desparramadas por toda la isla de la aldea, cada una con su lugar (v2.84).
+ if (!HOUSES) { let h = 5303; HOUSES = placeHouses(world.objects.filter(o => /^sky-/.test(o.id)), () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; }); }
+ for (const [x, y, v] of HOUSES) object('skyhouse', x - 30, y - 18, 60, 30, true, {variant: v});
  let seed = 7741; const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
  // Mucha más vegetación: árboles y arbustos con flores, lejos de los caminos, los puentes y de donde está cada vecino.
  // Las posiciones se calculan una sola vez (siempre salen iguales) y se reusan en cada mundo nuevo.
  if (!GREENERY) { let g = 9127; GREENERY = plantGreenery(world.objects.filter(o => /^sky-/.test(o.id)), () => { g = (Math.imul(g, 1664525) + 1013904223) >>> 0; return g / 4294967296; }); }
  for (const [type, x, y, w, h, solid, extra] of GREENERY) object(type, x, y, w, h, solid, {...extra});
- for (let i = 0, placed = 0; i < 900 && placed < 70; i++) {
+ for (let i = 0, placed = 0; i < 2500 && placed < 130; i++) {
   const x = VIEW.x + 40 + random() * (VIEW.w - 80), y = VIEW.y + 120 + random() * (VIEW.h - 160);
   if (!ground(x, y) || !ground(x + 10, y + 6) || Z.skyOnPath(x, y) || world.objects.some(o => Math.abs(o.x + o.w / 2 - x) < 34 && Math.abs(o.y + o.h / 2 - y) < 26)) continue;
   object('skyflowers', x - 8, y - 4, 16, 8, false, {variant: Math.floor(random() * 4)}); placed++;
  }
  // El prado de los chansines: la glorieta, el bebedero y el comedero. El risco de los Licons: la esfera armilar.
  object('skygazebo', SKY.gazebo.x - 34, SKY.gazebo.y - 12, 68, 28, true);
- object('skytrough', -50, 5700, 40, 12, true);
+ put('skytrough', -50, 5700, 40, 12, true);
  object('skyorrery', SKY.orrery.x - 40, SKY.orrery.y - 16, 80, 34, true);
- object('skyperch', 1460, 5500, 36, 14, true); object('skyperch', 1800, 5760, 36, 14, true, {flip: true});
+ put('skyperch', 1460, 5500, 36, 14, true); put('skyperch', 1800, 5760, 36, 14, true, {flip: true});
  // El portal celeste, abajo de todo: te devuelve al templo.
  world.skyPortal = object('skyportal', SKY.portal.x - 16, SKY.portal.y - 12, 32, 24, false);
  // Los vecinos.
@@ -522,9 +579,19 @@ P.restoreInventory = function (p, source) {
  p.petProgress.licon = {stone: l.stone === true, feather: l.feather === true, back: clamp(finite(l.back), 0, finite(p.playTime) + LICON_HERD.away)};
  this.liconFlights = []; this.skyBolts = []; this.liconsWereAway = undefined;
 };
-P.newGame = function () { const r = baseNew.apply(this, arguments); this.liconFlights = []; this.skyBolts = []; this.liconsWereAway = undefined; this.skyData(); return r; };
+P.newGame = function () { const r = baseNew.apply(this, arguments); this.liconFlights = []; this.skyBolts = []; this.liconsWereAway = undefined; this.skyData(); this.player.skyMap = SKY_MAP; return r; };
+// v2.84: la zona se agrandó. Una partida guardada en el cielo con el mapa de antes pasa al lugar que le corresponde en el
+// nuevo (si justo cae fuera del piso, al lado del portal). La marca skyMap dice con qué mapa se guardó.
+const SKY_MAP = Z.SKY_MAP = 2;
+Z.skyMoveSave = function (data) {
+ const p = data && data.player;
+ if (!p || p.skyMap >= SKY_MAP || !(Number(p.y) >= VIEW.y)) return data;
+ let x = SX(Number(p.x)), y = SY(Number(p.y));
+ if (!ground(x, y)) ({x, y} = SKY.arrive);
+ return {...data, player: {...p, x, y, skyMap: SKY_MAP}};
+};
 // Si el fondo ya estaba hecho, el de la zona se vuelve a pintar con el mundo nuevo.
-P.restore = function () { const r = baseRestoreGame.apply(this, arguments); this.skyWorld = null; return r; };
+P.restore = function (data, ...rest) { const r = baseRestoreGame.call(this, Z.skyMoveSave(data), ...rest); this.skyWorld = null; if (this.player) this.player.skyMap = SKY_MAP; return r; };
 
 /* ---------- El templo: el portal ahora se cruza ---------- */
 const baseAltar = P.useGodsAltar;

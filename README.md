@@ -2,7 +2,7 @@
 
 Una aventura de acción y exploración en pixel art, vista desde arriba. Elegí a uno de siete amigos, preparate en la aldea y salí a explorar la cueva y los Yuyos.
 
-Versión actual: **v2.83**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
+Versión actual: **v2.84**. Los cambios de las últimas 15 versiones están en [CHANGELOG.md](CHANGELOG.md); los anteriores, en el historial de git.
 
 ## Jugar
 
@@ -546,7 +546,7 @@ Con la Pezuña, el **altar circular** abre un portal celeste a **La tierra de lo
 
 Islas que flotan entre las nubes, con cascadas que caen al vacío. Es siempre de día y casi todo es zona segura.
 
-- **La aldea del cielo** (el medio): la plaza con una fuente de mármol y oro de tres pisos, con el gran cristal violeta arriba, y casitas de techo azul. Los **ángeles** te reciben de buena fe: te preguntan qué hacés ahí, qué buscás, si estás perdido o si necesitás ayuda. **Aurelio** atiende el puesto: nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000). Más abajo, los jardines con la fuente del ángel de mármol que levanta un cántaro, con cisnes, y el portal de vuelta al templo.
+- **La aldea del cielo** (el medio): la plaza con una fuente de mármol y oro de tres pisos, con el gran cristal violeta arriba, y una veintena de casitas de techo azul desparramadas por toda la isla, entre árboles, glicinas y jardines. Los **ángeles** te reciben de buena fe: te preguntan qué hacés ahí, qué buscás, si estás perdido o si necesitás ayuda. **Aurelio** atiende el puesto: nubes deliciosas (◉ 1500) y plumas de fénix (◉ 8000). Más abajo, los jardines con la fuente del ángel de mármol que levanta un cántaro, con cisnes, y el portal de vuelta al templo.
 - **Ángeles que trabajan:** Miguelina les da de comer a los caballos alados, Tobías riega, Dalia cepilla chansines, Elías estudia a los Licons, Nerea toca el arpa y Sebastián barre.
 - **Animales fantásticos:** caballos alados, ciervos de cristal, fenicitos de fuego, chansines y Licons. Se los acaricia y nada más. Cuando están quietos hacen lo suyo: pastan, picotean, estiran las alas, se encabritan, saltan o se echan a dormir un rato; si los acariciás, se despiertan y ponen cara de contentos.
 - **Guardianes:** ángeles más grandes, con armadura dorada y lanza, en la puerta, en el muelle y en los puentes. También son buenos, y te reconocen: «Ah… vos sos el que Mera estaba esperando».
@@ -841,7 +841,7 @@ Si ya tenés Node instalado:
 node tests/rules.test.js
 ```
 
-Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 337 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
+Abrí `tests/index.html` para ejecutar las 47 pruebas de reglas y las 339 pruebas de integración del motor en el navegador. El resultado detalla cada caso aprobado o fallido.
 
 También se incluyen 200 pruebas de interfaz y de pixel art, 38 del ranking (con un servidor simulado), 44 de controles táctiles (en el celular horizontal y en vertical) , 48 de la nube y 66 de los mundos compartidos (las dos también con un servidor simulado) con Chrome y Python 3, sin librerías adicionales. El verificador abre un perfil temporal aislado; nunca usa tus guardados personales:
 

@@ -8,6 +8,13 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.84 — 2026-12-18
+* Change
+    - **La tierra de los dioses, mucho más grande:** todas las islas crecieron (la de la aldea, casi el doble), con caminos, puentes, lagunas y cascadas más largos y las alas del castillo más anchas.
+    - **La aldea del cielo:** las casitas de techo azul ya no están solo alrededor de la plaza: hay 20, desparramadas por toda la isla, cada una con lugar para su jardín.
+    - **Más vida:** casi el doble de árboles, arbustos y flores, tres ángeles nuevos (Ezequiel, Lucía y Damián) y más animales: caballos alados, ciervos de cristal, fenicitos y chansines.
+    - Si guardaste la partida en el cielo, aparecés en el mismo lugar del mapa nuevo.
+
 ## v2.83 — 2026-12-17
 * Fix
     - **Atacar montado en el Licon:** el tajo del arma se dibuja desde el mismo lugar que el área de ataque y el daño, en vez de salir desde el jinete, más arriba y corrido.
@@ -110,8 +117,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - La escena final después de vencer a Zak ahora te manda a hablar con Don Ramón.
 * Fix
     - **El contragolpe usa el daño del arma que tenés en la mano:** antes siempre pegaba con el de los puños.
-
-## v2.69 — 2026-12-08
-* Change
-    - **Los faroles iluminan de verdad:** de noche abren un círculo de luz cálida que deja ver el piso, los vecinos y las casas que tienen alrededor, con un borde tramado en pixel art y un leve temblor de llama. Antes solo se veía un destello encima de la oscuridad.
-    - También iluminan dentro de la Cueva del Eco.
