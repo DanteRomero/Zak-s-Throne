@@ -8,6 +8,12 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.85 — 2026-12-23
+* Fix
+    - **La tierra de los dioses ya no se traba:** desde que las islas crecieron, dibujar tantos árboles, arbustos y casas hacía lento el juego. Ahora cada cuadro cuesta alrededor de un tercio que antes, y se ve igual.
+    - **Cruzar el portal celeste:** el cielo se prepara de a poco mientras estás en el templo, así el juego no se congela un momento al llegar.
+    - **La crin de los caballos alados:** cuando bajan la cabeza para comer, sigue el borde del cuello en vez de cruzarlo por el medio.
+
 ## v2.84 — 2026-12-18
 * Change
     - **La tierra de los dioses, mucho más grande:** todas las islas crecieron (la de la aldea, casi el doble), con caminos, puentes, lagunas y cascadas más largos y las alas del castillo más anchas.
@@ -104,16 +110,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
     - **Frenesí del Centauro:** mientras dura, recibe un 35% menos de daño de todo lo que le pegue.
 * Fix
     - **El Tritón y el Centauro ya pueden tirar pegados a una pared o a una columna:** la burbuja y la flecha chocaban apenas salían y desaparecían. Las columnas que están lejos del jefe te siguen tapando.
-
-## v2.70 — 2026-12-12
-* Feature
-    - **La historia sigue después de Zak:** tres capítulos nuevos. Don Ramón (tiene un **!** arriba) te cuenta que él también lo enfrentó, quiénes son los tres dioses y de dónde salió Zak, y te da un mapa y una gema dorada.
-    - **Una puerta escondida en Las Entrañas:** la gema brilla más cuanto más te acercás. Justo debajo del Gólem la mina tiembla y se abre.
-    - **El templo sagrado:** una zona nueva llena de luz, agua, cascadas y columnas, con una entrada y tres salas amplias. Las de los costados están cerradas y se abren con las reliquias que sueltan los jefes, que no se gastan.
-    - **Tres jefes nuevos: el Tritón, Medusa y el Centauro,** cada uno con sus ataques, sus diálogos la primera vez y su lugar en el bestiario. Vuelven a los 60 minutos.
-    - **Tres armas nuevas,** una de cada jefe: Arco de Centauro (Z), Tridente del Tritón (X) y Cabeza de Medusa (V). No se encantan ni se mejoran en El Taller.
-    - **El portal a La tierra de los dioses:** se abre en el altar circular del templo. Es celeste y todavía no se puede cruzar.
-* Change
-    - La escena final después de vencer a Zak ahora te manda a hablar con Don Ramón.
-* Fix
-    - **El contragolpe usa el daño del arma que tenés en la mano:** antes siempre pegaba con el de los puños.

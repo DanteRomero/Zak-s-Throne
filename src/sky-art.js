@@ -59,9 +59,11 @@ function islet(c, x, y, r, seed) {
   waterfallFrom(c, x + r * .3, y + r * .3, 60 + r, 6, seed);
  } else if (r > 26) tree(c, {x: x - 11, y: y - 6, w: 22, h: 8, variant: Math.floor(hash(seed, 3) * 3), size: .55}, 0);
 }
-function cliff(c, e, seed) {
- const deep = e.ry * 1.25 + 30;
+// Lo más pesado del fondo se pinta por tandas: cada `yield` es un lugar donde se puede cortar y seguir después.
+function* cliff(c, e, seed) {
+ const deep = e.ry * 1.25 + 30; let turn = 0;
  for (let x = Math.floor(e.x - e.rx); x < e.x + e.rx; x += 2) {
+  if (++turn % 12 === 0) yield;
   const dx = (x + 1 - e.x) / e.rx, edge = e.y + e.ry * Math.sqrt(Math.max(0, 1 - dx * dx)), cone = Math.pow(Math.max(0, 1 - Math.abs(dx)), .9);
   const depth = deep * cone * (.82 + hash(seed, Math.floor(x / 6)) * .3) + 8, light = dx < -.2 ? 0 : dx > .3 ? 2 : 1;
   for (let y = 0; y < depth; y += 2) {
@@ -85,15 +87,16 @@ function cliff(c, e, seed) {
 }
 const t0 = d => Math.min(1, Math.max(0, Math.abs(d) - .7) * 3);
 const GRASS_TONES = ['#4a8e3e', '#5ea44a', '#72b854', '#84c860', '#9cd872'];
-function islandTop(c, e, seed) {
+function* islandTop(c, e, seed) {
  OVAL(c, e.x, e.y + 6, e.rx, e.ry, '#b48c5c'); OVAL(c, e.x, e.y + 3, e.rx, e.ry, '#8a6a44');
  OVAL(c, e.x, e.y, e.rx, e.ry, GRASS.base);
  // Pasto con manchas: más claro arriba a la izquierda, más oscuro en los bordes.
- for (let y = Math.floor(e.y - e.ry); y < e.y + e.ry; y += 2) for (let x = Math.floor(e.x - e.rx); x < e.x + e.rx; x += 2) {
+ for (let y = Math.floor(e.y - e.ry); y < e.y + e.ry; y += 2) { if (y % 8 === 0) yield; for (let x = Math.floor(e.x - e.rx); x < e.x + e.rx; x += 2) {
   const dx = (x + 1 - e.x) / e.rx, dy = (y + 1 - e.y) / e.ry, r2 = dx * dx + dy * dy; if (r2 > 1) continue;
   const v = vnoise(x, y, 52) * .55 + vnoise(x + 300, y, 16) * .35 + hash(x, y) * .1 - dx * .06 - dy * .1 - Math.max(0, r2 - .75) * .8;
   R(c, x, y, 2, 2, GRASS_TONES[Math.max(0, Math.min(4, Math.floor(v * 5.4 - .4)))]);
- }
+ }}
+ yield;
  const count = Math.round(e.rx * e.ry / 28);
  for (let k = 0; k < count; k++) {
   const a = hash(seed, k) * TAU, d = Math.sqrt(hash(seed + 1, k)) * .96, x = Math.round(e.x + Math.cos(a) * e.rx * d), y = Math.round(e.y + Math.sin(a) * e.ry * d), h = hash(k, seed + 2);
@@ -115,9 +118,11 @@ function bridge(c, s) {
  for (const y of [s.y, s.y + s.h - 4]) { R(c, s.x, y, s.w, 3, '#8a6440'); R(c, s.x, y, s.w, 1, '#b8915e'); for (let x = s.x; x <= s.x + s.w - 3; x += 20) { R(c, x, y - 6, 3, 9, '#7a5634'); R(c, x, y - 7, 3, 1, '#e9c45a'); } }
  for (let x = s.x + 4; x < s.x + s.w; x += 14) { R(c, x, s.y + s.h + 2, 1, 6 + (x % 3) * 3, '#5f9a4a'); }
 }
-function paths(c) {
- const step = 4, on = (x, y) => Z.skyGround(x, y) && Z.skyOnPath(x, y);
- for (let y = VIEW.y; y < VIEW.y + VIEW.h; y += step) for (let x = VIEW.x; x < VIEW.x + VIEW.w; x += step) {
+function* paths(c) {
+ // Siempre se pregunta por los mismos puntos, cada 4 píxeles: cada respuesta se calcula una sola vez.
+ const step = 4, cols = VIEW.w / step + 8, known = new Uint8Array(cols * (Math.ceil(VIEW.h / step) + 8));
+ const on = (x, y) => { const i = ((y - 2 - VIEW.y) / step + 4) * cols + (x - 2 - VIEW.x) / step + 4; if (!known[i]) known[i] = Z.skyGround(x, y) && Z.skyOnPath(x, y) ? 2 : 1; return known[i] === 2; };
+ for (let y = VIEW.y; y < VIEW.y + VIEW.h; y += step) { if ((y - VIEW.y) % 16 === 0) yield; for (let x = VIEW.x; x < VIEW.x + VIEW.w; x += step) {
   if (!on(x + 2, y + 2)) {
    // Al costado del camino: un cordón de piedra y, más afuera, un borde de matas y flores con huecos.
    if (!Z.skyGround(x + 2, y + 2)) continue;
@@ -131,7 +136,7 @@ function paths(c) {
   // Pastito entre las piedras.
   if (grout && hash(x * 3, y) > .9) R(c, x, y, 2, 1, '#78bc5c');
   if (!on(x + 2, y + 6)) R(c, x, y + step - 1, step, 1, '#a99c84');
- }
+ }}
 }
 function pond(c, p) {
  OVAL(c, p.x, p.y + 2, p.rx + 6, p.ry + 5, '#cfc6b0'); OVAL(c, p.x, p.y, p.rx + 5, p.ry + 4, STONE.base); OVAL(c, p.x, p.y, p.rx + 1, p.ry + 1, '#4f97cf');
@@ -274,10 +279,9 @@ function castleFront(c) {
  cBanner(c, kx + 2, B - 300, 22, 80); cBanner(c, kx + kw - 24, B - 300, 22, 80);
  for (let k = 0; k < 8; k++) cIvy(c, kx + 8 + hash(k, 91) * (kw - 16), B, 30 + hash(91, k) * 120, 90 + k);
 }
-function paintSky() {
- const cv = document.createElement('canvas'); cv.width = VIEW.w; cv.height = VIEW.h;
- const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; const before = Px.scale; Px.scale = 1;
- c.save(); c.translate(-VIEW.x, -VIEW.y);
+function* skySteps(cv) {
+ cv.width = VIEW.w; cv.height = VIEW.h;
+ const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.save(); c.translate(-VIEW.x, -VIEW.y);
  // Cielo: celeste arriba, lila y rosado abajo, en franjas con el borde punteado.
  const TOP = '#86c3ee', MID = '#b9d8f4', LOW = '#ecd4ee', bands = 18;
  for (let b = 0; b < bands; b++) {
@@ -288,26 +292,26 @@ function paintSky() {
  // Nubes de lejos, después las islitas que flotan.
  let seed = 1;
  for (let k = 0; k < 110; k++, seed++) cloud(c, VIEW.x + hash(seed, 3) * VIEW.w, VIEW.y + hash(seed, 4) * VIEW.h, 22 + hash(seed, 5) * 40, seed, '#f3f8ff', '#d6e3f6');
- castleWings(c);
+ yield; castleWings(c); yield;
  // Rayos de luz que bajan desde atrás del castillo.
  c.globalAlpha = .09;
  for (let k = 0; k < 9; k++) { const a = -1.05 + k * .26, w = .07 + hash(k, 3) * .06, top = {x: SKY.gate.x, y: VIEW.y - 60}, L = 1300 * GROW; POLY(c, [[top.x, top.y], [top.x + Math.sin(a - w) * L, top.y + Math.cos(a - w) * L], [top.x + Math.sin(a + w) * L, top.y + Math.cos(a + w) * L]], '#fffbe6'); }
  c.globalAlpha = 1;
- ISLETS.forEach(([x, y, r], i) => islet(c, x, y, r, i + 40));
+ for (const [i, [x, y, r]] of ISLETS.entries()) { islet(c, x, y, r, i + 40); yield; }
  // La base y el frente del castillo se pintan con las medidas de siempre, corridos con todo el castillo.
- c.save(); c.translate(CASTLE.x, CASTLE.y); castlePlinth(c); c.restore();
+ c.save(); c.translate(CASTLE.x, CASTLE.y); castlePlinth(c); c.restore(); yield;
  // Las islas: de atrás para adelante.
  const islands = SKY.islands.slice().sort((a, b) => a.y - b.y);
- for (const e of islands) { cliff(c, e, e.x + e.y); islandTop(c, e, e.x * 3 + e.y); }
- c.save(); c.translate(CASTLE.x, CASTLE.y); castleFront(c); c.restore();
+ for (const e of islands) { yield* cliff(c, e, e.x + e.y); yield* islandTop(c, e, e.x * 3 + e.y); }
+ c.save(); c.translate(CASTLE.x, CASTLE.y); castleFront(c); c.restore(); yield;
  // Cascadas: del borde de las islas al vacío.
  const fall = (x0, e, len0, w) => { const x = SX(x0), len = Math.round(len0 * GROW), dx = (x - e.x) / e.rx, edge = e.y + e.ry * Math.sqrt(1 - dx * dx); waterfall(c, x, edge - 4, len, w, x); };
  const by = id => SKY.islands.find(e => e.id === id);
  fall(400, by('low'), 240, 16); fall(1000, by('low'), 220, 14); fall(-300, by('left'), 260, 14); fall(1740, by('right'), 230, 12); fall(340, by('mid'), 150, 10); fall(1080, by('mid'), 160, 10);
  fall(-60, by('left'), 200, 10); fall(1460, by('right'), 210, 10); fall(560, by('top'), 90, 8); fall(860, by('top'), 100, 8); fall(1880, by('right'), 140, 8); fall(-440, by('left'), 150, 8);
  for (const s of SKY.steps) (s.kind === 'stairs' ? stairs : bridge)(c, s);
- paths(c);
- rimBushes(c);
+ yield* paths(c);
+ rimBushes(c); yield;
  for (const p of SKY.ponds) pond(c, p);
  // Arroyitos de las lagunas a las cascadas.
  for (const [x0, y0, x1] of [[400, 6010, 400], [1000, 6015, 1000], [-300, 5790, -300], [1740, 5795, 1740]].map(([x, y]) => [SX(x), SY(y), SX(x)])) {
@@ -316,10 +320,27 @@ function paintSky() {
  }
  // Nubes de adelante, abajo de todo.
  for (let k = 0; k < 52; k++, seed++) cloud(c, VIEW.x + k * (VIEW.w / 51) + hash(seed, 7) * 50, VIEW.y + VIEW.h - 40 + hash(seed, 8) * 40, 34 + hash(seed, 9) * 30, seed, '#ffffff', '#e4dcf4');
- c.restore(); Px.scale = before;
- return cv;
+ c.restore();
 }
-Z.paintSkyBackground = () => (skyCanvas = paintSky());
+// `skyJob` es el fondo a medio pintar. advanceSky sigue hasta terminarlo o hasta que se acaba el tiempo (en ms).
+let skyJob = null;
+function advanceSky(budget = Infinity) {
+ if (!skyJob) { const cv = document.createElement('canvas'); skyJob = {cv, steps: skySteps(cv), timer: null}; }
+ const before = Px.scale, end = performance.now() + budget; let done = false; Px.scale = 1;
+ try { while (!(done = skyJob.steps.next().done) && performance.now() < end); } finally { Px.scale = before; }
+ if (done) { clearTimeout(skyJob.timer); skyCanvas = skyJob.cv; skyJob = null; }
+ return done;
+}
+// Todo de una vez (termina el que esté empezado).
+function paintSky() { advanceSky(); return skyCanvas; }
+Z.paintSkyBackground = () => { if (skyJob) clearTimeout(skyJob.timer); skyJob = null; return paintSky(); };
+// De a poco, en tandas cortas entre cuadro y cuadro. Se puede llamar todas las veces que haga falta.
+Z.prepareSkyBackground = () => {
+ if (skyCanvas || skyJob) return;
+ const work = () => { if (!advanceSky(4)) skyJob.timer = setTimeout(work, 12); };
+ work();
+};
+Z.skyBackgroundReady = () => !!skyCanvas;
 const baseFloor = Z.drawFloorExtras;
 Z.drawFloorExtras = function (c, g, visible, time) {
  const m = c.getTransform(), ox = -m.e, oy = -m.f, W = c.canvas.width, H = c.canvas.height;
@@ -376,6 +397,19 @@ function door(c, o, time) {
  OVAL(c, cx, base - 64, 7, 7, '#fff8d0'); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (k - 1) * .6; LINE(c, cx + Math.cos(a) * 8, base - 64 + Math.sin(a) * 8, cx + Math.cos(a) * 15, base - 64 + Math.sin(a) * 15, '#fff8d0', 2); }
  c.globalAlpha = .25 + pulse * .25; R(c, cx - 26, base - 56, 52, 56, '#fff8d0'); c.globalAlpha = 1;
 }
+// Lo que no se mueve se pinta una vez en un lienzo chico y después solo se copia: dibujar un árbol entero son cientos de
+// rectángulos por cuadro. `look` dice qué lo hace cambiar (el vaivén de la copa); si cambia, se pinta de nuevo.
+// Se guardan los últimos que se vieron. half, up y down: cuánto ocupa el dibujo desde el medio de la base.
+const STILL = new Map(), STILL_MAX = 160;
+function still(c, o, look, half, up, down, paint) {
+ if (!o.id || Px.scale !== 1 || Px.mode || Px.tint) return paint(c);
+ const x = Math.floor(o.x + o.w / 2) - half, y = Math.floor(o.y + o.h) - up, key = [o.type, o.x, o.y, o.w, o.h, o.variant, o.size, o.flip, look].join('|');
+ let e = STILL.get(o.id); if (e) STILL.delete(o.id); else e = {cv: document.createElement('canvas'), key: null};
+ STILL.set(o.id, e); if (STILL.size > STILL_MAX) STILL.delete(STILL.keys().next().value);
+ if (e.key !== key) { e.cv.width = half * 2; e.cv.height = up + down; const t = e.cv.getContext('2d'); t.imageSmoothingEnabled = false; t.translate(-x, -y); paint(t); e.key = key; }
+ c.drawImage(e.cv, x, y);
+}
+const stillArt = (art, half, up, down) => (c, o, time) => still(c, o, '', half, up, down, t => art(t, o, time));
 function statue(c, o, time) {
  const x = o.x + o.w / 2, base = o.y + o.h, f = o.flip ? -1 : 1;
  D().shadow(c, x, base, 30, 6);
@@ -440,7 +474,13 @@ function arch(c, o, time) {
 const LEAVES = [['#2c5e30', '#3d7f3a', '#56a048', '#78c05c', '#a4dc7c'], ['#a04a78', '#cc72a0', '#e494bc', '#f4b8d4', '#ffe0ee'], ['#4a347e', '#6a4ea8', '#8a6cc8', '#ae94e4', '#dccdfc'], ['#245446', '#33705a', '#4a9270', '#68b488', '#9ad8a8']];
 const CANOPY = [[0, -38, 17], [-14, -32, 12], [14, -32, 12], [-9, -48, 13], [9, -48, 13], [0, -57, 11], [-18, -42, 8], [18, -42, 8]];
 function tree(c, o, time) {
- const s = o.size || 1, x = o.x + o.w / 2, base = o.y + o.h, v = (o.variant || 0) % 4, L = LEAVES[v], sway = Math.round(Math.sin(time * .9 + o.x) * 1);
+ const s = o.size || 1, x = o.x + o.w / 2, base = o.y + o.h, v = (o.variant || 0) % 4, sway = Math.round(Math.sin(time * .9 + o.x) * 1);
+ still(c, o, sway, Math.ceil(32 * s) + 4, Math.ceil(74 * s) + 4, Math.ceil(6 * s) + 4, t => treeBody(t, o, sway));
+ // Los pétalos que caen se mueven siempre: van aparte.
+ if (v === 1) for (let k = 0; k < 4; k++) { const ph = (time * .25 + hash(o.x, k)) % 1; R(c, x - 16 * s + hash(k, o.x) * 32 * s + Math.sin(ph * 9) * 4, base - 34 * s + ph * 40 * s, 2, 1, LEAVES[1][3]); }
+}
+function treeBody(c, o, sway) {
+ const s = o.size || 1, x = o.x + o.w / 2, base = o.y + o.h, v = (o.variant || 0) % 4, L = LEAVES[v];
  const at = (dx, dy) => [x + dx * s + (dy < -30 ? sway : 0), base + dy * s];
  D().shadow(c, x, base, 40 * s, 9 * s);
  // Tronco con raíces.
@@ -458,7 +498,6 @@ function tree(c, o, time) {
   const [cx, cy] = at(-20 + k * 5, -30 + hash(k, o.x) * 6), len = (6 + hash(o.x, k) * 8) * s;
   for (let y = 0; y < len; y += 2) R(c, cx - (y < len - 4 ? 1 : 0), cy + y, y < len - 4 ? 3 : 1, 2, y > len * .6 ? L[4] : L[3]);
  }
- if (v === 1) for (let k = 0; k < 4; k++) { const ph = (time * .25 + hash(o.x, k)) % 1; R(c, x - 16 * s + hash(k, o.x) * 32 * s + Math.sin(ph * 9) * 4, base - 34 * s + ph * 40 * s, 2, 1, L[3]); }
  if (v === 0 && hash(o.x, 77) > .5) for (let k = 0; k < 4; k++) { const [cx, cy] = at(-12 + hash(k, o.y) * 24, -52 + hash(o.y, k + 9) * 26); R(c, cx, cy, 2, 2, '#f2a6c8'); }
 }
 function bush(c, o, time) {
@@ -513,8 +552,8 @@ function portal(c, o, time) {
  for (let k = 0; k < 6; k++) { const a = time * 1.5 + k * TAU / 6, ph = (time * .8 + k / 6) % 1; R(c, cx + Math.cos(a) * 14, cy + Math.sin(a) * 6 - ph * 20, 1, 2, '#e6faff'); }
 }
 function puff(c, o, time) { cloud(c, o.x + o.w / 2, o.y + o.h - 6, o.w * .42, o.x | 0); }
-const OBJECTS = {skycastle: castle, skydoor: door, skystatue: statue, skybrazier: brazier, skylamp: lamp, skyhouse: house, skystall: stall,
- skyarch: arch, skytree: tree, skybush: bush, skycrystal: crystal, skyflowers: flowers, skygazebo: gazebo, skytrough: trough, skyorrery: orrery, skyperch: perch, skyportal: portal, skypuff: puff};
+const OBJECTS = {skycastle: castle, skydoor: door, skystatue: stillArt(statue, 34, 70, 8), skybrazier: brazier, skylamp: lamp, skyhouse: stillArt(house, 42, 70, 10), skystall: stall,
+ skyarch: arch, skytree: tree, skybush: (c, o) => still(c, o, '', Math.ceil(16 * (o.size || 1)) + 6, Math.ceil(18 * (o.size || 1)) + 6, Math.ceil(4 * (o.size || 1)) + 4, t => bush(t, o)), skycrystal: crystal, skyflowers: flowers, skygazebo: stillArt(gazebo, 44, 96, 10), skytrough: trough, skyorrery: orrery, skyperch: perch, skyportal: portal, skypuff: puff};
 const SEE_THROUGH = ['skytree', 'skyhouse', 'skygazebo', 'skystatue'];
 const baseObject = Z.drawExtraObject;
 Z.drawExtraObject = function (c, o, time) {

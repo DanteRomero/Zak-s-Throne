@@ -81,13 +81,26 @@ Z.isIndoors = biome => Z.isSky(biome) || (baseIndoors ? baseIndoors(biome) : fal
 
 // Lo que se pisa en la zona: el piso firme, con el ancho del que camina.
 const baseCollides = Z.collides;
-Z.collides = function (world, x, y, radius = 8) {
+Z.collides = function (world, x, y, radius = 8, ignoreNpc = null) {
  if (Number.isFinite(x) && Number.isFinite(y) && inView(x, y)) {
   const r = radius * .75;
   if (!ground(x, y) || !ground(x - r, y) || !ground(x + r, y) || !ground(x, y - r * .6) || !ground(x, y + r * .6)) return true;
  }
+ // Acá abajo solo se puede chocar con las cosas de esta zona: no hace falta revisar las del mapa entero.
+ if (Number.isFinite(x) && Number.isFinite(y) && inView(x, y) && world.objects) return baseCollides.call(this, nearWorld(world), x, y, radius, ignoreNpc);
  return baseCollides.apply(this, arguments);
 };
+// Las cosas de la zona, separadas una sola vez por mapa (y de nuevo si se suma o se saca algo).
+const NEAR = new WeakMap();
+function nearWorld(world) {
+ const list = world.objects; let e = NEAR.get(list);
+ if (!e || e.count !== list.length) {
+  const pad = 80, objects = list.filter(o => o.x + o.w > VIEW.x - pad && o.x < VIEW.x + VIEW.w + pad && o.y + o.h > VIEW.y - pad && o.y < VIEW.y + VIEW.h + pad);
+  NEAR.set(list, e = {count: list.length, world: {objects}});
+ }
+ const w = e.world; w.left = world.left; w.width = world.width; w.height = world.height; w.npcs = world.npcs;
+ return w;
+}
 // El fondo general no crece hasta acá abajo: la zona se pinta aparte (sky-art.js).
 if (Z.Renderer) {
  const baseMake = Z.Renderer.prototype.makeBackground;
@@ -605,6 +618,10 @@ P.nearbyAction = function () {
  if (r && r.item && r.item.type === 'taltar' && this.templeFlag('portal')) r.label = 'Cruzar el portal a La tierra de los dioses';
  return r;
 };
+// Con el portal abierto, el fondo del cielo se va pintando de a poco mientras estás en el templo: así no se traba al cruzar.
+Z.UPDATERS.push(function () {
+ if (/^temple/.test(this.biome || '') && this.templeFlag && this.templeFlag('portal') && Z.prepareSkyBackground) Z.prepareSkyBackground();
+});
 // Pisar el portal abierto también te lleva.
 Z.UPDATERS.push(function () {
  if (this.state !== 'playing' || this.cutscene || this.biome !== 'templeleft' || !this.templeFlag || !this.templeFlag('portal')) return;

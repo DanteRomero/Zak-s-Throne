@@ -2432,6 +2432,27 @@
       for (const o of [{fly: true}, {beam: true}, {claw: true}, {spread: true}, {scale: .75}]) Z.drawLicon(c, {x: 100, y: 120}, 1, true, o);
       const pc = document.createElement('canvas'); pc.width = 120; pc.height = 136; for (const id of ['licon', 'chansin']) { Z.drawPetPortrait(pc, id, 'base'); const d = pc.getContext('2d').getImageData(0, 0, 120, 3).data; let top = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) top++; equal(top, 0, id + ' fits in its portrait'); }
     });
+    test('v2.85: in the sky, collisions only look at the things of the zone and give the same answer', () => {
+      skyFixture(); const V = SK.view, w = {...game.world, npcs: []}, solid = game.world.objects.filter(o => o.solid);
+      const hit = (x, y, r) => solid.some(o => (x - Math.max(o.x, Math.min(x, o.x + o.w))) ** 2 + (y - Math.max(o.y, Math.min(y, o.y + o.h))) ** 2 < r * r);
+      let blocked = 0; for (let y = V.y + 20; y < V.y + V.h; y += 23) for (let x = V.x + 20; x < V.x + V.w; x += 23) {
+        if (![[0, 0], [-6, 0], [6, 0], [0, -3.6], [0, 3.6]].every(([a, b]) => Z.skyGround(x + a, y + b))) continue;
+        const h = hit(x, y, 8); if (h) blocked++; equal(Z.collides(w, x, y, 8), h, x + ',' + y);
+      }
+      ok(blocked > 20, 'some things block');
+      const spot = {x: SK.plaza.x, y: SK.plaza.y + 100}, before = Z.collides(w, spot.x, spot.y, 8); equal(before, false); w.objects = [...w.objects, {type: 'x', solid: true, x: spot.x - 5, y: spot.y - 5, w: 10, h: 10}];
+      ok(Z.collides(w, spot.x, spot.y, 8), 'a new thing counts'); w.objects.pop(); ok(!Z.collides(w, spot.x, spot.y, 8), 'a removed thing does not');
+      const n = skyNpc('sky-shop'); ok(Z.collides(game.world, n.x, n.y, 8), 'neighbours still block'); ok(!Z.collides(game.world, n.x, n.y, 8, n.id), 'except the ignored one');
+    });
+    test('v2.85: trees, bushes and houses of the sky are copied, not painted again in every frame', () => {
+      skyFixture(); const cv = document.createElement('canvas'), c = cv.getContext('2d'); let rects = 0, copies = 0; const fr = c.fillRect.bind(c), di = c.drawImage.bind(c);
+      c.fillRect = (...a) => { rects++; fr(...a); }; c.drawImage = (...a) => { copies++; di(...a); };
+      for (const type of ['skytree', 'skybush', 'skyhouse', 'skystatue', 'skygazebo']) { rects = copies = 0; const o = game.world.objects.find(m => m.type === type); Z.drawExtraObject(c, o, 1); equal(copies, 1, type); ok(rects <= 4, type + ' rects: ' + rects); }
+    });
+    test('v2.85: with the portal open, the sky background is prepared in the temple', () => {
+      fixture('gero', true); const old = Z.prepareSkyBackground; let calls = 0; Z.prepareSkyBackground = () => { calls++; };
+      try { skyPlace(Z.TEMPLE.altar.x, Z.TEMPLE.altar.y + 60); advance(.05); equal(calls, 0, 'closed portal'); game.cutscene = null; game.questFlags.story_temple_portal = true; advance(.05); ok(calls > 0, 'open portal'); } finally { Z.prepareSkyBackground = old; }
+    });
     game.pause(); cancelAnimationFrame(game.frame);
     return {passed: results.filter(r=>r.pass).length, failed: results.filter(r=>!r.pass).length, results};
   };

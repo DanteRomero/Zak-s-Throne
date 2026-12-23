@@ -243,12 +243,14 @@ function pegasus(c, n, time) {
    poly([[Pl[0] - 2 + px * 2, Pl[1] + py * 2], [Pl[0] - 3 + px * 7 - ux, Pl[1] + py * 7 - uy], [Pl[0] + 1 + px * 3, Pl[1] + py * 3]], A.coat);
    dot(Pl[0] - 2 + px * 4, Pl[1] + py * 4, A.shade);
    // Crin: mechones de colores desde la nuca hasta la cruz, y el flequillo.
-   // Nace en el borde de arriba del cuello y cae para abajo, con la cabeza alta o baja.
-   const nx = Pl[0] - 1, ny = Pl[1] - 1, cx = 1, cy = -32, nl = Math.hypot(nx - cx, ny - cy) || 1, tx = (cx - nx) / nl * .5, ty = (cy - ny) / nl * .5, fl = Math.hypot(tx, 1 + ty) || 1, fall = [tx / fl, (1 + ty) / fl];
-   strand([[nx, ny], mix([nx, ny], [cx, cy], .5), [cx, cy]].map(([x, y]) => [x + fall[0] * 1.5, y + fall[1] * 1.5]), 4, 3, A.mane[1]);
+   // Nace en el borde de arriba del cuello y cae para abajo. Al pastar, el cuello baja y su borde queda más adelante:
+   // la crin lo acompaña por afuera, con mechones más cortos que siguen la línea del cuello.
+   const nx = Pl[0] - 1 + graze * 3.5, ny = Pl[1] - 1 - graze * .5, cx = 1 + graze * 6, cy = -32 - graze * 2, hump = graze * 3, short = 1 - graze * .45, nl = Math.hypot(nx - cx, ny - cy) || 1, tx = (cx - nx) / nl * .5, ty = (cy - ny) / nl * .5, fl = Math.hypot(tx, 1 + ty) || 1, fall = mix([tx / fl, (1 + ty) / fl], [(nx - cx) / nl * .9, (ny - cy) / nl * .9], graze);
+   const crest = k => { const [x, y] = mix([nx, ny], [cx, cy], k), b = Math.sin(k * Math.PI) * hump; return [x - (ny - cy) / nl * -b, y - (nx - cx) / nl * b]; };
+   strand([crest(0), crest(.5), crest(1)].map(([x, y]) => [x + fall[0] * 1.5, y + fall[1] * 1.5]), 4, 3, A.mane[1]);
    for (let j = 0; j < 6; j++) {
-    const k = j / 5, r = mix([nx, ny], [cx, cy], k), w = Math.sin(time * 3 + j + seed) * .8;
-    strand([[r[0] - fall[0] * 1.5, r[1] - fall[1] * 1.5], [r[0] + fall[0] * 3 + tx * 2 + w * .5, r[1] + fall[1] * 3 + ty * 2], [r[0] + fall[0] * 6 + tx * 4 - w * .5, r[1] + fall[1] * 6 + ty * 4]], 3.2, 1, A.mane[[2, 1, 2, 0, 1, 3][j]]);
+    const k = j / 5, r = crest(k), w = Math.sin(time * 3 + j + seed) * .8;
+    strand([[r[0] - fall[0] * 1.5, r[1] - fall[1] * 1.5], [r[0] + (fall[0] * 3 + tx * 2) * short + w * .5, r[1] + (fall[1] * 3 + ty * 2) * short], [r[0] + (fall[0] * 6 + tx * 4) * short - w * .5, r[1] + (fall[1] * 6 + ty * 4) * short]], 3.2, 1, A.mane[[2, 1, 2, 0, 1, 3][j]]);
    }
    strand([[Pl[0] + px * 2, Pl[1] + py * 2], [Pl[0] + ux * 3 + px * 1, Pl[1] + uy * 3 + py * 1], [Pl[0] + ux * 5 - px * 1, Pl[1] + uy * 5 - py]], 2.4, 1, A.mane[2]);
    wingAt(false);
