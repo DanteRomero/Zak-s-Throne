@@ -8,6 +8,10 @@ Cada versión lista sus cambios agrupados por tipo:
 
 Se muestran las últimas 15 versiones; las anteriores están en el historial de git.
 
+## v2.86 — 2026-12-23
+* Change
+    - **Llegar a La tierra de los dioses:** la primera vez que cruzás el portal celeste ya no hay recorrido de cámara ni diálogos: aparecés y seguís jugando.
+
 ## v2.85 — 2026-12-23
 * Fix
     - **La tierra de los dioses ya no se traba:** desde que las islas crecieron, dibujar tantos árboles, arbustos y casas hacía lento el juego. Ahora cada cuadro cuesta alrededor de un tercio que antes, y se ve igual.
@@ -103,10 +107,3 @@ Se muestran las últimas 15 versiones; las anteriores están en el historial de 
 ## v2.72 — 2026-12-12
 * Change
     - **Los efectos por suerte de los encantamientos salen menos:** la ola de Fuego y las raíces de Naturaleza pasan del 35% al 10%; el congelamiento de Hielo y la onda eléctrica de Rayo, del 25% al 5%. Los efectos fijos, cada 3 o 5 golpes, siguen igual.
-
-## v2.71 — 2026-12-12
-* Change
-    - **Arco de Centauro y Tridente del Tritón:** el espíritu del Centauro y la ola con pirañas ahora salen el 5% de las veces (antes, 10%). La Cabeza de Medusa sigue igual.
-    - **Frenesí del Centauro:** mientras dura, recibe un 35% menos de daño de todo lo que le pegue.
-* Fix
-    - **El Tritón y el Centauro ya pueden tirar pegados a una pared o a una columna:** la burbuja y la flecha chocaban apenas salían y desaparecían. Las columnas que están lejos del jefe te siguen tapando.

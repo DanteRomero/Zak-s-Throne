@@ -382,7 +382,6 @@ Z.createWorld = function () {
 function liconNpc(name, x, y, i) { const S = ANIMALS.licon; return {id: 'sky-licon-' + i, kind: 'licon', species: 'licon', name, label: S.verb + ' ' + name, x, y, homeX: x, homeY: y, targetX: x, targetY: y, dir: 'down', walk: 0, moving: false, wait: 1 + i, radius: S.radius, tag: S.tag, speed: S.speed, roam: S.roam, rest: S.rest, voice: S.voice, lines: S.lines, said: i, zone: 'skyright', faceLeft: i % 2 === 1}; }
 
 /* ---------- Escenas ---------- */
-const heroName = game => (Z.CHARACTERS.find(c => c.id === game.player.characterId) || Z.CHARACTERS[0]).name;
 // El portal celeste: te chupa girando, la pantalla se pone blanca y aparecés del otro lado.
 const TRAVEL = Z.SKY_TRAVEL = {travel: 1.3, end: 2.6};
 Z.SCENES.skyPortal = {steps: [
@@ -394,25 +393,13 @@ Z.SCENES.skyPortal = {steps: [
  }},
  {at: TRAVEL.end, skip: true, run(s) {
   this.endCutscene();
-  if (s.to === 'sky' && !this.questFlags[Z.SKY_FLAGS.arrived]) { this.questFlags[Z.SKY_FLAGS.arrived] = true; this.startCutscene('skyArrive', {focus: {x: SKY.arrive.x, y: SKY.arrive.y - 20}}); this.checkQuests(); this.emit('progress'); return; }
+  if (s.to === 'sky' && !this.questFlags[Z.SKY_FLAGS.arrived]) { this.questFlags[Z.SKY_FLAGS.arrived] = true; this.checkQuests(); this.emit('progress'); this.emit('toast', {message: 'Llegaste a La tierra de los dioses. Hablá con los ángeles; la puerta de los dioses todavía está cerrada.'}); return; }
   this.emit('toast', {message: s.to === 'sky' ? 'Volviste a La tierra de los dioses.' : this.biome === 'village' ? 'Los jefes del templo volvieron, así que el portal te dejó en la plaza de Palihue City.' : 'Volviste al templo sagrado. El portal celeste sigue abierto.'});
  }}
 ], tick(s) {
  const p = this.player, t = s.t, spin = t < TRAVEL.travel ? t * t * 9 : (TRAVEL.end - t) * (TRAVEL.end - t) * 6; p.dir = ['down', 'right', 'up', 'left'][Math.floor(Math.max(0, spin)) % 4];
  if (s.arrived) return; const k = Math.min(1, t / TRAVEL.travel), ease = k * k * (3 - 2 * k); p.x = s.from.x + (s.at.x - s.from.x) * ease; p.y = s.from.y + (s.at.y - s.from.y) * ease;
 }, stage(c, s, W, H) { if (s.arrived) return; const f = (s.t - (TRAVEL.travel - .35)) / .35; if (f > 0) { c.fillStyle = 'rgba(240,252,255,' + Math.min(1, f) + ')'; c.fillRect(0, 0, W, H); } }};
-// La primera vez: la cámara sube hasta la puerta de los dioses.
-Z.SCENES.skyArrive = {steps: [
- {at: .4, skip: true, run(s) { this.say(s, heroName(this), '¿Dónde estoy…? Esto es… increíble.'); s.line.wait = true; }},
- {at: 1.4, skip: true, run(s) { s.pan = s.t; this.sound.play('legend'); }},
- {at: 3.6, skip: true, run(s) { this.say(s, '', 'La tierra de los dioses. Arriba de todo, detrás de la gran puerta, esperan los dioses.'); s.line.wait = true; }},
- {at: 4.8, skip: true, run(s) { this.say(s, heroName(this), 'Los ángeles parecen buena gente. Mejor pregunto un poco antes de hacer nada.'); s.line.wait = true; }},
- {at: 6, skip: true, run() { this.endCutscene(); this.emit('toast', {message: 'Llegaste a La tierra de los dioses. Hablá con los ángeles; la puerta de los dioses todavía está cerrada.'}); }}
-], tick(s) {
- if (s.pan === undefined) return; const k = clamp((s.t - s.pan) / 2, 0, 1), e = k * k * (3 - 2 * k);
- s.focus = {x: SKY.arrive.x, y: SKY.arrive.y - 20 + (SKY.gate.y + 120 - SKY.arrive.y) * e};
- if (s.line && s.line.speaker === heroName(this)) s.focus = {x: SKY.arrive.x, y: SKY.arrive.y - 20};
-}};
 
 /* ---------- Lo que pasa en cada cuadro ---------- */
 const LICON_HERD = Z.LICON_HERD = {away: 300, bolts: 2, share: .05, min: 5, reach: 26, scare: 200, flight: 2.6};
